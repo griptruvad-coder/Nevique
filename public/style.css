@@ -173,3 +173,7 @@ nav.tabs{gap:25px;overflow-x:auto;scrollbar-width:none}nav.tabs::-webkit-scrollb
 .rating-link[hidden]{display:none}
 .checkout-steps{color:#6a6058}.order-track li{color:#6a6058}
 .kicker,.eyebrow{color:var(--gold-deep)}
+.look-buy{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px;padding:18px 22px;border:1px solid var(--rule);background:#fffdf8}.look-buy p{font-size:13px;color:var(--muted);margin:0}.look-buy b{display:block;font:400 22px Georgia,serif;color:var(--ink);margin-top:4px}.look-buy .cta{margin:0}
+@media(max-width:650px){.look-buy .cta{width:100%;justify-content:center}}
+.view-all{grid-column:1/-1;justify-self:center;display:inline-flex;gap:10px;align-items:center;margin-top:20px;padding:16px 28px;border:1px solid var(--wine);font-size:13px;color:var(--wine)}.view-all:hover{background:var(--wine);color:var(--cream)}.view-all .arrow{width:12px;height:12px}
+.moment-products{grid-template-columns:repeat(2,1fr)}

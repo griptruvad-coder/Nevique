@@ -102,7 +102,27 @@
     if (form) form.onsubmit = async e => { e.preventDefault(); const f = new FormData(form); const btn = form.querySelector('button'); btn.disabled = true; try { await api('reviews', {product: p.id, rating: Number(f.get('rating')), title: f.get('title'), body: f.get('body')}); toast('Thank you for your review.'); reviews(p); } catch (err) { form.querySelector('.form-status').textContent = err.message; btn.disabled = false; } };
   }
 
+  /* ---------- Add the whole look in one tap ---------- */
+  function lookButton(p) {
+    const head = q('.related .section-heading');
+    if (!head || q('#addLook')) return;
+    const ids = [...document.querySelectorAll('#relatedProducts [data-wish]')].map(b => Number(b.dataset.wish)).slice(0, 3);
+    if (!ids.length) return;
+    const pieces = [p, ...ids.map(id => products[id])];
+    const total = pieces.reduce((t, x) => t + x.price, 0);
+    const box = document.createElement('div');
+    box.className = 'look-buy';
+    box.innerHTML = `<p>${pieces.map(x => escapeHtml(x.name.replace(/^The /, ''))).join(' + ')}<b>${money(total)}</b></p><button class="cta solid" id="addLook" type="button">Add the complete look</button>`;
+    head.after(box);
+    q('#addLook').onclick = async () => {
+      const btn = q('#addLook'); btn.disabled = true; btn.textContent = 'Adding…';
+      try { for (const x of pieces) if (!cart.some(c => c.id === x.id)) await addToBag(x.id, x.category === 'Rings' ? 'Size 7' : 'One size', 1); toast('The complete look is in your bag.' + (pieces.some(x => x.category === 'Rings') ? ' Rings default to US 7.' : '')); btn.textContent = 'Added to your bag'; }
+      catch (err) { btn.disabled = false; btn.textContent = 'Add the complete look'; showError(err); }
+    };
+  }
+
   document.addEventListener('nevique:product', ({detail: p}) => {
+    setTimeout(() => lookButton(p), 0);
     trackRecent(p); renderRecent(p.id);
     if (q('#pinCheck')) pinWidget(q('#pinCheck'));
     shareRow(p); zoom(); reviews(p);

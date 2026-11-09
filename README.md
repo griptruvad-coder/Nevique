@@ -119,3 +119,42 @@ Catalogue
 - 8 new sample pieces (ids 4–11, three per category). Their photos are free Unsplash images loaded from images.unsplash.com (Unsplash License: free for commercial use). Replace them with NEVIQUE's own photography before launch; if an image fails to load, `assets/placeholder.svg` is shown.
 - Photo credits: Diego Castañeda (Sculpted Drops, Heirloom Ring), Aniket Sharma (Morning Studs), Syed F Hashemi (Fine Chain), Mathilde Langevin (Layered Muse), Nataliya Melnychuk (The Signet), Zeralton Gallery (Wrist Chain), Zayed Ahmed Zadu (Heritage Bangles).
 - Prices, names and descriptions are samples.
+
+## Edition 11: production storefront (SEO, PDP, checkout, reviews, admin)
+
+### Build
+`npm run build` now runs `scripts/seo.mjs` first, then bundles the Worker. The generator:
+- rewrites every page's `<head>` (title, description, canonical, Open Graph, Twitter card, manifest, icons) and footer;
+- pre-renders the 12 product pages and 4 category landing pages (`earrings.html`, `necklaces.html`, `rings.html`, `bracelets.html`) from `worker/catalogue.js`, so search engines see the name, price and description without JavaScript;
+- adds JSON-LD: Organization + WebSite search + FAQPage (home), Product + BreadcrumbList (products), ItemList + FAQPage (categories);
+- writes `sitemap.xml` (with image entries), `robots.txt`, `site.webmanifest` and `404.html`.
+Generated pages are committed, so Netlify can publish `public/` with no build step. **Edit `templates/shell.html`, `site.config.json` or the catalogue, then run `npm run build`; do not hand-edit generated product/category pages.**
+
+### site.config.json
+Set `siteUrl` to the final domain (canonical URLs, sitemap and social previews use it). Fill `instagram`, `whatsapp` and `email` when real.
+
+### Server environment variables (Render)
+| Variable | Purpose |
+|---|---|
+| `NODE_VERSION` | `22.13.0` or newer |
+| `ALLOWED_ORIGINS` | Netlify front-end origin(s), comma-separated |
+| `ADMIN_EMAILS` | Accounts that can open `/admin.html` (orders, status updates, subscribers CSV, reviews) |
+| `OPENAI_API_KEY`, `AI_MODEL` | Optional, for the AI stylist |
+
+### What customers get
+- Product page: size picker (rings), quantity stepper, trust row, PIN-code delivery estimate, spec table, care and delivery accordions, hover zoom, WhatsApp/copy share, sticky mobile add-to-bag, "Complete the look" with one-tap add, recently viewed, verified-buyer reviews.
+- Collection/category pages: category links, occasion filter, "New in" sort, badges, SEO copy and FAQs.
+- Checkout: delivery details with Indian mobile/PIN/state validation, handwritten gift note, order request → confirmation page → status tracking in "Your account" (requested → confirmed → shipped → delivered).
+- Newsletter with explicit consent; home "Shop by category" tiles and FAQ.
+
+### Hardening
+CSP (`script-src 'self'`, images from self + images.unsplash.com), HSTS, X-Frame-Options, Permissions-Policy, cache headers (images 7 days, HTML no-cache), clean URLs (`/earrings`), a real 404, WCAG AA colour contrast, recompressed images. Netlify gets the same headers from `public/_headers`. 21 automated tests.
+
+### Before taking real orders (owner decisions — not invented here)
+1. **Payment**: orders are *requests*; the team confirms and sends a payment link. To take payment online, add a gateway (e.g. Razorpay) with the owner's account keys.
+2. **Policies**: shipping fees/coverage, COD, return window and refund timeline are still marked as planned on `shipping.html` and `refund.html`. Publish the final terms.
+3. **Legal details** required for Indian e-commerce: registered business name and address, GSTIN if applicable, and a grievance officer contact.
+4. **Delivery estimate zones** in `public/enhance.js` (`ZONES`) are placeholders; align them with the courier.
+5. **Persistent database**: Render free tier resets SQLite on every deploy. Add a persistent disk or hosted database before customers sign up.
+6. **Product truth**: replace sample names, prices and Unsplash photos with NEVIQUE's own pieces and photography; add confirmed material/plating details to the catalogue and spec table.
+7. **Email**: password reset and order emails are not built yet (needs an email provider).

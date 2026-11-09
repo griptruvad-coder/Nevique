@@ -52,7 +52,7 @@
     q('#momentLine').textContent = m.line;
     const list = (products || []).filter(p => p.occasions.includes(m.occ));
     q('#momentCount').textContent = list.length + (list.length === 1 ? ' piece' : ' pieces') + ' for this moment';
-    q('#momentProducts').innerHTML = list.map(card).join('');
+    q('#momentProducts').innerHTML = list.slice(0, 4).map(card).join('');
   }
   if (q('#moments')) {
     q('.moment-chips').addEventListener('click', e => { const b = e.target.closest('[data-moment]'); if (b) renderMoment(Number(b.dataset.moment)); });
