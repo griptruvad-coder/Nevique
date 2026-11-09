@@ -14,7 +14,9 @@ export const catalogue = [
       "office",
       "festive"
     ],
-    "stock": 24
+    "stock": 24,
+    "sku": "NV-ER-001",
+    "badge": "Signature"
   },
   {
     "id": 1,
@@ -31,7 +33,9 @@ export const catalogue = [
       "festive",
       "wedding"
     ],
-    "stock": 24
+    "stock": 24,
+    "sku": "NV-NK-002",
+    "badge": "Signature"
   },
   {
     "id": 2,
@@ -48,7 +52,9 @@ export const catalogue = [
       "party",
       "wedding"
     ],
-    "stock": 24
+    "stock": 24,
+    "sku": "NV-RG-003",
+    "badge": "Signature"
   },
   {
     "id": 3,
@@ -65,7 +71,9 @@ export const catalogue = [
       "festive",
       "wedding"
     ],
-    "stock": 24
+    "stock": 24,
+    "sku": "NV-BR-004",
+    "badge": "Signature"
   },
   {
     "id": 4,
@@ -82,7 +90,9 @@ export const catalogue = [
       "office",
       "party"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-ER-005",
+    "badge": "New in"
   },
   {
     "id": 5,
@@ -99,7 +109,9 @@ export const catalogue = [
       "office",
       "festive"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-ER-006",
+    "badge": "New in"
   },
   {
     "id": 6,
@@ -116,7 +128,9 @@ export const catalogue = [
       "office",
       "party"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-NK-007",
+    "badge": "New in"
   },
   {
     "id": 7,
@@ -133,7 +147,9 @@ export const catalogue = [
       "festive",
       "wedding"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-NK-008",
+    "badge": "New in"
   },
   {
     "id": 8,
@@ -150,7 +166,9 @@ export const catalogue = [
       "office",
       "party"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-RG-009",
+    "badge": "New in"
   },
   {
     "id": 9,
@@ -167,7 +185,9 @@ export const catalogue = [
       "festive",
       "wedding"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-RG-010",
+    "badge": "New in"
   },
   {
     "id": 10,
@@ -184,7 +204,9 @@ export const catalogue = [
       "office",
       "party"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-BR-011",
+    "badge": "New in"
   },
   {
     "id": 11,
@@ -200,6 +222,8 @@ export const catalogue = [
       "festive",
       "wedding"
     ],
-    "stock": 18
+    "stock": 18,
+    "sku": "NV-BR-012",
+    "badge": "New in"
   }
 ];

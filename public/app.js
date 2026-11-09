@@ -6,7 +6,9 @@ const productUrl = id => slugs[id] + '.html';
 // Product photos are either local assets ("hero") or full image URLs (sample stock photography).
 const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
 const PLACEHOLDER = 'assets/placeholder.svg';
-const imgFallback = `onerror="this.onerror=null;this.src='${'assets/placeholder.svg'}'"`;
+const imgFallback = '';
+// Swap any broken product photo for the ivory monogram placeholder (no inline handlers, so CSP can stay strict).
+document.addEventListener('error', event => { const img = event.target; if (img.tagName === 'IMG' && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = PLACEHOLDER; } }, true);
 const statementIds = [1, 3, 7, 9, 11];
 const signinUrl = () => 'signin.html?return_to=' + encodeURIComponent(location.pathname + location.search);
 function read(key, fallback) {
@@ -19,7 +21,8 @@ function persist(key, value) {
 }
 let cart = [], wishes = [], currentUser = null;
 const params = new URLSearchParams(location.search);
-let category = ['Earrings', 'Necklaces', 'Rings', 'Bracelets'].includes(params.get('category')) ? params.get('category') : 'All';
+const pageCategory = document.querySelector('main[data-category]')?.dataset.category;
+let category = pageCategory || (['Earrings', 'Necklaces', 'Rings', 'Bracelets'].includes(params.get('category')) ? params.get('category') : 'All');
 let wishlist = params.get('wishlist') === '1';
 let toastTimer;
 let promoApplied = false;
@@ -35,16 +38,19 @@ function toast(message) {
 }
 function card(p) {
   const saved = wishes.includes(p.id);
-  return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag">${p.label || p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
+  return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag${p.badge === 'New in' ? ' new' : ''}">${p.badge ? p.badge.toUpperCase() : p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
 }
 function renderCatalogue() {
   if (!$('#products')) return;
   const query = ($('#query')?.value || '').toLowerCase().trim();
   const sort = $('#sort')?.value || 'featured';
-  const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!params.get('occasion') || p.occasions.includes(params.get('occasion'))) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
-  if (sort !== 'featured') list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
+  const occasion = $('#occasion')?.value || params.get('occasion') || '';
+  const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!occasion || p.occasions.includes(occasion)) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
+  if (sort === 'new') list.sort((a, b) => (b.badge === 'New in') - (a.badge === 'New in') || b.id - a.id);
+  else if (sort !== 'featured') list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
   $('#products').innerHTML = list.length ? list.map(card).join('') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';
   if ($('#resultCount')) $('#resultCount').textContent = (wishlist ? 'YOUR WISHLIST / ' : '') + `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
+  document.querySelectorAll('[data-cat]').forEach(link => { const on = link.dataset.cat === category; link.classList.toggle('active', on); if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-filter]').forEach(button => {
     const active = button.dataset.filter === category;
     button.classList.toggle('active', active);
@@ -59,21 +65,47 @@ function renderGift() {
   $('#giftResults').innerHTML = list.length ? list.map(card).join('') : '<div class="empty-state"><h3>A little more room?</h3><p>No pieces match this combination. Try another style or a higher budget.</p></div>';
 }
 function renderRelated() {
-  if ($('#relatedProducts')) $('#relatedProducts').innerHTML = products.filter(p => p.id !== Number($('#productPage').dataset.id)).map(card).join('');
+  const list = $('#relatedProducts');
+  if (!list) return;
+  const page = $('#productPage');
+  if (!page) { list.innerHTML = products.slice(4, 8).map(card).join(''); return; }
+  const me = products[Number(page.dataset.id)];
+  // Complete the look: one piece from each other category that shares an occasion, then fill.
+  const picks = [];
+  for (const c of ['Earrings', 'Necklaces', 'Rings', 'Bracelets'].filter(c => c !== me.category)) {
+    const match = products.find(p => p.category === c && p.occasions.some(o => me.occasions.includes(o)));
+    if (match) picks.push(match);
+  }
+  for (const p of products) if (picks.length < 4 && p.id !== me.id && !picks.includes(p)) picks.push(p);
+  list.innerHTML = picks.slice(0, 4).map(card).join('');
 }
 function refreshCards() { renderCatalogue(); renderGift(); renderRelated(); save(); }
+const OCCASION_NAMES = {daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'};
+const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
 function renderProduct() {
   const container = $('#productPage');
   if (!container) return;
   const p = products[Number(container.dataset.id)];
-  container.innerHTML = `<div class="product-gallery"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, full view" ${imgFallback}><div class="gallery-controls"><button data-view="full" class="active">01 / Full view</button><button data-view="detail">02 / Closer look</button></div><p class="demo-note">Illustrative photography · View and detail crop of the same piece</p></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()} / THE FIRST EDITION</div><h1>${p.name.replace('The ', 'The<br>')}</h1><div class="product-price">${money(p.price)} <small>Illustrative price</small></div><p>${p.description}</p><form id="productForm">${p.category === 'Rings' ? '<label for="productSize">Select your size</label><select id="productSize"><option value="Size 6">US 6</option><option value="Size 7">US 7</option><option value="Size 8">US 8</option></select><a class="size-link" href="care.html#sizeGuide">Find your fit →</a>' : '<span class="fit-label">One size · As pictured</span>'}<label for="productQty">Quantity</label><input id="productQty" type="number" value="1" min="1" max="10" required><button class="cta" type="submit">Add to bag ${arrow}</button></form><button class="text-link" id="productWish">${wishes.includes(p.id) ? 'Saved to wishlist' : 'Save to wishlist'}</button><details><summary>Care</summary><p>Keep dry, store separately and wipe gently with a soft cloth. Final care instructions depend on the confirmed product materials.</p><a href="care.html">Read the care guide →</a></details><details><summary>Delivery & returns</summary><p>Purchasing is not active. Delivery timelines and return policies will be confirmed when the store launches.</p></details></div>`;
+  const saved = wishes.includes(p.id);
+  const rows = [['SKU', p.sku || '—'], ['Finish', 'Golden finish'], ['Fit', p.category === 'Rings' ? 'US sizes 6, 7 and 8' : 'One size'], ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')], ['Presented in', 'The ivory NEVIQUE gift box']];
+  const sizePicker = p.category === 'Rings' ? `<fieldset class="size-pick"><legend>Ring size <a class="size-link" href="care.html#sizeGuide">Size guide →</a></legend>${['6', '7', '8'].map((n, i) => `<label><input type="radio" name="size" value="Size ${n}" ${i === 1 ? 'checked' : ''}><span>US ${n}</span></label>`).join('')}</fieldset>` : '<p class="fit-label">One size · Adjusts to most</p>';
+  container.innerHTML = `<div class="product-gallery"><div class="zoom-frame" id="zoomFrame"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, ${p.category.toLowerCase()} in a golden finish" ${imgFallback}></div><div class="gallery-controls"><button data-view="full" class="active" aria-pressed="true">Full view</button><button data-view="detail" aria-pressed="false">Closer look</button></div></div>
+  <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${money(p.price)} <small>Inclusive of all taxes</small></div><p class="product-desc">${p.description}</p>
+  <form id="productForm">${sizePicker}<div class="buy-row"><div class="qty-step" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input id="productQty" type="number" value="1" min="1" max="10" aria-label="Quantity" required><button type="button" data-step="1" aria-label="Increase quantity">+</button></div><button class="cta solid add-bag" type="submit">Add to bag</button><button type="button" class="wish-round" id="productWish" aria-pressed="${saved}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button></div></form>
+  <ul class="trust-row"><li>${icon('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-2-4-7-4-6-1s6 1 6 1c2-4 7-4 6-1s-6 1-6 1"/>')}Ivory gift box</li><li>${icon('<path d="M4 20h4L19 9l-4-4L4 16v4Z M13 7l4 4"/>')}Handwritten note</li><li>${icon('<path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/>')}Private styling</li><li>${icon('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z M9 12l2 2 4-4"/>')}Secure checkout</li></ul>
+  <div class="pin-check" id="pinCheck"></div>
+  <div class="accordions"><details open><summary>Details</summary><table class="spec-table">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></details><details><summary>Care</summary><p>Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it gently with a soft cloth after wearing and store it on its own in the NEVIQUE pouch or box.</p><a class="text-link" href="care.html">Full care guide →</a></details><details><summary>Delivery & returns</summary><p>Delivery timelines and return eligibility are confirmed with your order. Read our <a href="shipping.html">shipping</a> and <a href="refund.html">returns</a> information for details.</p></details></div>
+  <div class="share-row" id="shareRow"></div></div>`;
   $('#productForm').addEventListener('submit', event => {
     event.preventDefault();
     const qty = Number($('#productQty').value);
     if (!Number.isInteger(qty) || qty < 1 || qty > 10) return;
-    addToBag(p.id, $('#productSize')?.value || 'One size', qty).catch(showError);
+    const size = container.querySelector('input[name=size]:checked')?.value || 'One size';
+    addToBag(p.id, size, qty).catch(showError);
   });
-  $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { $('#productWish').textContent=wishes.includes(p.id)?'Saved to wishlist':'Save to wishlist'; }).catch(showError));
+  container.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const q = $('#productQty'); q.value = Math.max(1, Math.min(10, Number(q.value || 1) + Number(b.dataset.step))); });
+  $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { const on = wishes.includes(p.id); const b = $('#productWish'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist'); b.querySelector('svg').style.fill = on ? 'currentColor' : ''; toast(on ? 'Saved to your wishlist.' : 'Removed from your wishlist.'); }).catch(showError));
+  document.dispatchEvent(new CustomEvent('nevique:product', {detail: p}));
 }
 function bagLine(item, index) {
   const p = products[item.id];
@@ -82,12 +114,13 @@ function bagLine(item, index) {
 function subtotal() { return cart.reduce((sum, item) => sum + products[item.id].price * item.qty, 0); }
 function renderBag() {
   $('#bagItems').innerHTML = cart.length ? cart.map(bagLine).join('') : '<p>Your bag is empty.</p><a class="cta" href="collection.html">Explore the collection →</a>';
-  $('#bagSummary').innerHTML = cart.length ? `<div class="total"><span>Subtotal</span><strong>${money(subtotal())}</strong></div><p class="demo-note">Concept collection · No payments collected.</p><a class="cta" href="checkout.html">Review your bag ${arrow}</a>` : '';
+  $('#bagSummary').innerHTML = cart.length ? `<div class="total"><span>Subtotal</span><strong>${money(subtotal())}</strong></div><p class="demo-note">Every piece arrives in the ivory NEVIQUE box.</p><a class="cta solid" href="checkout.html">Checkout ${arrow}</a>` : '';
   renderCheckout();
   save();
 }
 function resetFilters() {
-  category = 'All'; wishlist = false;
+  category = pageCategory || 'All'; wishlist = false;
+  if ($('#occasion')) $('#occasion').value = '';
   if ($('#query')) $('#query').value = '';
   if ($('#sort')) $('#sort').value = 'featured';
   renderCatalogue();
@@ -124,6 +157,7 @@ $('#searchBtn').onclick = () => { $('#searchDialog').showModal(); $('#globalQuer
 $('#menuBtn').onclick = () => $('#menuDialog').showModal();
 if ($('#query')) { $('#query').value = params.get('q') || ''; $('#query').oninput = renderCatalogue; }
 if ($('#sort')) $('#sort').onchange = renderCatalogue;
+if ($('#occasion')) { if (params.get('occasion')) $('#occasion').value = params.get('occasion'); $('#occasion').onchange = renderCatalogue; }
 if ($('#resetFilters')) $('#resetFilters').onclick = resetFilters;
 if ($('#giftStyle')) {
   $('#giftStyle').onchange = renderGift;
@@ -168,12 +202,12 @@ async function renderCheckout() {
  $('#checkoutItems').innerHTML=cart.length?cart.map(bagLine).join(''):'<div class="empty-state"><h2>Your bag is empty.</h2><a class="text-link" href="collection.html">Explore the collection →</a></div>';
  if(!currentUser){$('#checkoutTotal').innerHTML='<a href="signin.html?return_to=%2Fcheckout.html">Sign in to review your bag →</a>';return;}
  const sequence=++quoteSequence;
- try{const q=await api('quote',{promo:promoApplied?'GOLDEN':''});if(sequence!==quoteSequence)return;$('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>GOLDEN · 10% off</span><strong>−${money(q.discount/100)}</strong></div>`:''}<div class="total"><span>Test order total</span><strong>${money(q.total/100)}</strong></div><p class="demo-note">Server-calculated INR total. No payment or shipping.</p>`;$('#placeOrder').disabled=!cart.length;}catch(error){$('#checkoutTotal').textContent=error.message;$('#placeOrder').disabled=true;}
+ try{const q=await api('quote',{promo:promoApplied?'GOLDEN':''});if(sequence!==quoteSequence)return;$('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>GOLDEN · 10% off</span><strong>−${money(q.discount/100)}</strong></div>`:''}<div class="total grand"><span>Total</span><strong>${money(q.total/100)}</strong></div><p class="demo-note">Inclusive of all taxes. Delivery charges, if any, are confirmed with your order.</p>`;if($('#placeRequest'))$('#placeRequest').disabled=!cart.length;}catch(error){$('#checkoutTotal').textContent=error.message;if($('#placeRequest'))$('#placeRequest').disabled=true;}
 }
 function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 async function renderAccount(){if(!$('#accountInfo'))return;const root=$('#accountInfo');root.replaceChildren();if(!currentUser){root.innerHTML='<p>Sign in to keep your bag, wishlist and orders with you on every device.</p><a class="cta" href="signin.html?return_to=%2Faccount.html">Sign in or create an account →</a>';$('#orderHistory').textContent='Your orders appear here after sign-in.';return;}
  root.append(el('h3',currentUser.name),el('p',currentUser.email?'Signed in as '+currentUser.email+'. Your selections are saved to this account.':'Signed in. Your selections are saved securely to this account.'));if(currentUser.platform){const a=el('a','Sign out','text-link');a.href='/signout-with-chatgpt?return_to=%2F';a.target='_top';root.append(a);}else{const b=el('button','Sign out','text-link');b.onclick=signOut;root.append(b);}
- try{const {orders}=await api('orders');const list=$('#orderHistory');list.replaceChildren();if(!orders.length)list.append(el('p','No orders yet. Explore the collection and save a test order.'));for(const order of orders){const card=el('article',undefined,'order-card');card.append(el('span','TEST ORDER · '+order.id.slice(0,8),'eyebrow'),el('h3',money(order.total/100)),el('p',new Date(order.created_at+'Z').toLocaleString()),el('p',order.items.map(p=>`${p.name} · ${p.size} × ${p.qty}`).join(' / ')),el('small','Saved — no payment, fulfilment or inventory reservation.'));list.append(card);}}catch(e){$('#orderHistory').textContent=e.message;}
+ try{const {orders}=await api('orders');const list=$('#orderHistory');list.replaceChildren();if(!orders.length)list.append(el('p','No orders yet. When you place an order request it will appear here with its status.'));const STATUS={requested:'Order requested · we will confirm shortly',confirmed:'Confirmed',shipped:'On its way',delivered:'Delivered',cancelled:'Cancelled',test_saved:'Saved preview order'};const STEPS=['requested','confirmed','shipped','delivered'];for(const order of orders){const card=el('article',undefined,'order-card');const step=STEPS.indexOf(order.status);const track=el('ol',undefined,'order-track');STEPS.forEach((st,i)=>{const li=el('li',st[0].toUpperCase()+st.slice(1));if(step>=i)li.className='done';track.append(li);});card.append(el('span','ORDER · '+order.id.slice(0,8).toUpperCase(),'eyebrow'),el('h3',money(order.total/100)),el('p',STATUS[order.status]||order.status,'order-status s-'+order.status));if(order.status!=='cancelled'&&step>=0)card.append(track);card.append(el('p',new Date(order.created_at+'Z').toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})),el('p',order.items.map(p=>`${p.name} · ${p.size} × ${p.qty}`).join(' / ')));if(order.ship_city)card.append(el('small',`Delivering to ${order.ship_name}, ${order.ship_city} ${order.ship_pincode}${order.gift_wrap?' · Gift note included':''}`));list.append(card);}}catch(e){$('#orderHistory').textContent=e.message;}
 }
 let lastResult=null;
 function displayStylist(result){lastResult=result;const root=$('#stylistResult');root.replaceChildren();root.append(el('span',result.modeLabel,'eyebrow'),el('p',result.text,'stylist-response'));if(result.notice)root.append(el('small',result.notice));
@@ -196,6 +230,7 @@ function setupSignin(){const page=$('#authPage');if(!page)return;
 async function boot(){
  try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
  renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
+ document.dispatchEvent(new CustomEvent('nevique:ready'));
  if($('#stylistMode'))$('#stylistMode').textContent=profile.aiReady?'AI stylist · catalogue-grounded':'Catalogue stylist · AI connection pending';
  if($('#stylistForm')){$('#stylistForm').onsubmit=async event=>{event.preventDefault();const button=$('#askStylist');button.disabled=true;button.textContent='Finding your pieces…';try{const result=await api('stylist',{message:$('#styleMessage').value,budget:Number($('#styleBudget').value),occasion:$('#styleOccasion').value,finish:$('#styleFinish').value,category:$('#styleCategory').value});displayStylist(result);loadHistory();}catch(error){$('#stylistResult').textContent=error.message;if(error.status===401)showError(error);}finally{button.disabled=false;button.textContent='Find my pieces →';}};loadHistory();}
  if($('#promoForm'))$('#promoForm').onsubmit=async event=>{event.preventDefault();try{await api('quote',{promo:$('#promoCode').value});promoApplied=$('#promoCode').value.trim().toUpperCase()==='GOLDEN';$('#promoStatus').textContent=promoApplied?'GOLDEN validated by server.':'Offer removed.';await renderCheckout();}catch(error){promoApplied=false;$('#promoStatus').textContent=error.message;await renderCheckout();}};

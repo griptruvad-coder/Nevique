@@ -22,7 +22,7 @@
   function show(i) {
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('is-on', k === current));
-    dots.forEach((d, k) => { d.classList.toggle('on', k === current); d.setAttribute('aria-selected', k === current); });
+    dots.forEach((d, k) => { d.classList.toggle('on', k === current); d.setAttribute('aria-pressed', k === current); });
     const id = Number(slides[current].dataset.pid);
     if (tag && typeof products !== 'undefined' && products[id]) {
       tag.classList.remove('swap'); void tag.offsetWidth; tag.classList.add('swap');

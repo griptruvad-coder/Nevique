@@ -1,0 +1,177 @@
+'use strict';
+/* NEVIQUE enhancements: recently viewed, PIN-code delivery estimate, share, sticky mobile bag bar,
+   verified reviews, newsletter, checkout (delivery + gift note + order request) and the admin page.
+   Relies on globals from app.js (api, products, currentUser, money, card, toast, addToBag, showError). */
+(() => {
+  const q = s => document.querySelector(s);
+  const store = {
+    get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+  };
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+  /* ---------- Delivery estimate by PIN code ----------
+     Business-day ranges after dispatch, by the first two digits of the PIN.
+     Placeholder zones: confirm them with your courier partner before launch. */
+  const ZONES = [
+    {name: 'Delhi NCR', prefixes: ['11', '12', '20'], days: [2, 3]},
+    {name: 'metro', prefixes: ['40', '41', '56', '60', '70', '50', '38', '30', '22', '14', '16'], days: [3, 5]},
+    {name: 'remote', prefixes: ['18', '19', '78', '79', '74', '73'], days: [6, 9]}
+  ];
+  function estimate(pin) {
+    const zone = ZONES.find(z => z.prefixes.includes(pin.slice(0, 2)));
+    const [lo, hi] = zone ? zone.days : [4, 7];
+    const add = n => { const d = new Date(); let left = n; while (left > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) left--; } return d; };
+    const fmt = d => d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short'});
+    return `Estimated delivery ${fmt(add(lo + 1))} – ${fmt(add(hi + 1))}`;
+  }
+  function pinWidget(root) {
+    const saved = store.get('nevique-pin', '');
+    root.innerHTML = `<form class="pin-form" novalidate><label for="pinInput">Check delivery to your PIN code</label><div class="pin-row"><input id="pinInput" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="e.g. 110001" value="${escapeHtml(saved)}"><button type="submit">Check</button></div><p class="pin-result" role="status"></p></form>`;
+    const form = root.querySelector('form'), input = root.querySelector('input'), out = root.querySelector('.pin-result');
+    const run = () => { const pin = input.value.trim(); if (!/^[1-9]\d{5}$/.test(pin)) { out.textContent = 'Please enter a valid 6-digit PIN code.'; out.className = 'pin-result bad'; return; } store.set('nevique-pin', pin); out.innerHTML = `<b>${estimate(pin)}</b><span>Gift-boxed and dispatched once your order is confirmed.</span>`; out.className = 'pin-result ok'; };
+    input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); });
+    form.addEventListener('submit', e => { e.preventDefault(); run(); });
+    if (saved) run();
+  }
+
+  /* ---------- Recently viewed ---------- */
+  function trackRecent(p) {
+    const list = store.get('nevique-recent', []).filter(id => id !== p.id);
+    list.unshift(p.id); store.set('nevique-recent', list.slice(0, 8));
+  }
+  function renderRecent(currentId) {
+    const root = q('#recentlyViewed');
+    if (!root) return;
+    const ids = store.get('nevique-recent', []).filter(id => id !== currentId && products[id]).slice(0, 4);
+    if (!ids.length) { root.hidden = true; return; }
+    root.hidden = false;
+    root.innerHTML = `<div class="section-heading"><div><div class="eyebrow">RECENTLY VIEWED</div><h2>Still on <em>your mind?</em></h2></div></div><div class="products">${ids.map(id => card(products[id])).join('')}</div>`;
+  }
+
+  /* ---------- Share ---------- */
+  function shareRow(p) {
+    const root = q('#shareRow');
+    if (!root) return;
+    const url = location.href.split('#')[0];
+    const text = `${p.name} from NEVIQUE`;
+    root.innerHTML = `<span>Share</span><a href="https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/></svg>WhatsApp</a><button type="button" id="copyLink"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>Copy link</button>${navigator.share ? '<button type="button" id="nativeShare">More…</button>' : ''}`;
+    q('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Link copied.'); } catch { toast(url); } };
+    if (q('#nativeShare')) q('#nativeShare').onclick = () => navigator.share({title: text, url}).catch(() => {});
+  }
+
+  /* ---------- Sticky add-to-bag on mobile ---------- */
+  function stickyBar(p) {
+    const bar = document.createElement('div');
+    bar.className = 'sticky-buy'; bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = `<div><b>${escapeHtml(p.name)}</b><span>${money(p.price)}</span></div><button class="cta solid" type="button" tabindex="-1">Add to bag</button>`;
+    document.body.append(bar);
+    bar.querySelector('button').onclick = () => q('#productForm .add-bag').click();
+    const target = q('#productForm');
+    if (!target || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([e]) => {
+      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      bar.classList.toggle('up', show); bar.setAttribute('aria-hidden', !show);
+      bar.querySelector('button').tabIndex = show ? 0 : -1;
+      document.body.classList.toggle('buy-up', show);
+    }).observe(target);
+  }
+
+  /* ---------- Hover zoom on the product photo ---------- */
+  function zoom() {
+    const frame = q('#zoomFrame'), img = q('#detailPhoto');
+    if (!frame || !matchMedia('(hover: hover)').matches) return;
+    frame.addEventListener('mousemove', e => { const r = frame.getBoundingClientRect(); img.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; frame.classList.add('zooming'); });
+    frame.addEventListener('mouseleave', () => frame.classList.remove('zooming'));
+  }
+
+  /* ---------- Verified reviews ---------- */
+  const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+  async function reviews(p) {
+    const root = q('#reviews');
+    if (!root) return;
+    let data;
+    try { data = await api('reviews?product=' + p.id); } catch { root.hidden = true; return; }
+    const summary = q('#ratingSummary');
+    if (data.count && summary) { summary.hidden = false; summary.innerHTML = `<span class="stars" aria-hidden="true">${stars(data.average)}</span> ${data.average} · ${data.count} review${data.count > 1 ? 's' : ''}`; summary.setAttribute('aria-label', `Rated ${data.average} out of 5 from ${data.count} reviews`); }
+    const why = {signin: '<a href="signin.html?return_to=' + encodeURIComponent(location.pathname) + '">Sign in</a> to review a piece you have ordered.', purchase: 'Reviews are open to customers who have ordered this piece, so every review here is from a real buyer.', reviewed: 'Thank you — you have reviewed this piece.'};
+    root.innerHTML = `<div class="section-heading"><div><div class="eyebrow">VERIFIED REVIEWS</div><h2>In their <em>words.</em></h2></div>${data.count ? `<div class="review-score"><b>${data.average}</b><span class="stars" aria-hidden="true">${stars(data.average)}</span><small>${data.count} verified review${data.count > 1 ? 's' : ''}</small></div>` : ''}</div>
+      <div class="review-list">${data.count ? data.reviews.map(r => `<article class="review"><span class="stars" aria-label="${r.rating} out of 5">${stars(r.rating)}</span><h3>${escapeHtml(r.title)}</h3><p>${escapeHtml(r.body)}</p><small>${escapeHtml(r.author)} · Verified buyer · ${new Date(r.created_at + 'Z').toLocaleDateString('en-IN', {month: 'short', year: 'numeric'})}</small></article>`).join('') : '<p class="review-empty">No reviews yet. Be the first to share how you wear it.</p>'}</div>
+      ${data.canReview ? `<form class="review-form" id="reviewForm"><h3>Review ${escapeHtml(p.name)}</h3><fieldset class="star-pick"><legend>Your rating</legend>${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rating" id="r${n}" value="${n}" ${n === 5 ? 'checked' : ''}><label for="r${n}" title="${n} star${n > 1 ? 's' : ''}">★</label>`).join('')}</fieldset><label>Title<input name="title" maxlength="80" required></label><label>Your review<textarea name="body" rows="4" maxlength="1000" required></textarea></label><button class="cta solid" type="submit">Post review</button><p class="form-status" role="status"></p></form>` : `<p class="review-note">${why[data.reason] || ''}</p>`}`;
+    const form = q('#reviewForm');
+    if (form) form.onsubmit = async e => { e.preventDefault(); const f = new FormData(form); const btn = form.querySelector('button'); btn.disabled = true; try { await api('reviews', {product: p.id, rating: Number(f.get('rating')), title: f.get('title'), body: f.get('body')}); toast('Thank you for your review.'); reviews(p); } catch (err) { form.querySelector('.form-status').textContent = err.message; btn.disabled = false; } };
+  }
+
+  document.addEventListener('nevique:product', ({detail: p}) => {
+    trackRecent(p); renderRecent(p.id);
+    if (q('#pinCheck')) pinWidget(q('#pinCheck'));
+    shareRow(p); zoom(); reviews(p);
+    if (!q('.sticky-buy')) stickyBar(p);
+  });
+
+  /* ---------- Newsletter ---------- */
+  const news = q('#newsForm');
+  if (news) news.addEventListener('submit', async e => {
+    e.preventDefault();
+    const status = q('#newsStatus'), email = q('#newsEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { status.textContent = 'Please enter a valid email address.'; return; }
+    if (!q('#newsConsent').checked) { status.textContent = 'Please tick the box to agree to receive emails.'; return; }
+    const btn = news.querySelector('button'); btn.disabled = true;
+    try { await api('newsletter', {email, consent: true, source: location.pathname.replace(/^\//, '') || 'home'}); news.classList.add('done'); status.textContent = 'Thank you. The next letter will find you.'; }
+    catch (err) { status.textContent = err.message; btn.disabled = false; }
+  });
+
+  /* ---------- Checkout: delivery details, gift note and order request ---------- */
+  const shipForm = q('#shipForm');
+  if (shipForm) {
+    const draft = store.get('nevique-ship', {});
+    for (const [k, v] of Object.entries(draft)) { const field = shipForm.elements[k]; if (field && field.type !== 'checkbox' && typeof v === 'string') field.value = v; }
+    const gift = q('#giftWrap'), wrap = q('#giftNoteWrap'), note = q('#giftNote');
+    const syncGift = () => { wrap.hidden = !gift.checked; q('#giftCount').textContent = `${note.value.length} / 180`; };
+    gift.onchange = syncGift; note.oninput = syncGift; syncGift();
+    for (const name of ['phone', 'pincode']) shipForm.elements[name].addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+    shipForm.addEventListener('input', () => { const d = {}; for (const k of ['name', 'phone', 'email', 'line1', 'line2', 'city', 'state', 'pincode']) d[k] = shipForm.elements[k].value; store.set('nevique-ship', d); });
+    document.addEventListener('nevique:ready', () => { if (currentUser && !shipForm.elements.email.value) shipForm.elements.email.value = currentUser.email || ''; if (currentUser && !shipForm.elements.name.value) shipForm.elements.name.value = currentUser.name || ''; });
+    let requestId = crypto.randomUUID();
+    q('#placeRequest').addEventListener('click', async () => {
+      const status = q('#orderStatus');
+      if (!currentUser) { location.href = 'signin.html?return_to=%2Fcheckout.html'; return; }
+      if (!cart.length) { status.textContent = 'Your bag is empty.'; return; }
+      const invalid = [...shipForm.elements].find(f => f.willValidate && !f.checkValidity());
+      if (invalid) { invalid.reportValidity(); invalid.focus(); status.textContent = 'Please complete your delivery details.'; return; }
+      const f = shipForm.elements;
+      const btn = q('#placeRequest'); btn.disabled = true; btn.textContent = 'Placing your request…'; status.textContent = '';
+      try {
+        const {order} = await api('orders', {requestId, shipping: {name: f.name.value, phone: f.phone.value, email: f.email.value, line1: f.line1.value, line2: f.line2.value, city: f.city.value, state: f.state.value, pincode: f.pincode.value}, giftWrap: gift.checked, giftNote: gift.checked ? note.value : ''});
+        requestId = crypto.randomUUID();
+        acceptState(await api('state'));
+        const confirm = q('#confirmPage');
+        q('.checkout-page').hidden = true; confirm.hidden = false;
+        confirm.innerHTML = `<div class="confirm-card"><div class="eyebrow">ORDER REQUEST · ${order.id.slice(0, 8).toUpperCase()}</div><h1>Thank you, <em>${escapeHtml(f.name.value.split(' ')[0])}.</em></h1><p>We have your order request for ${money(order.total / 100)}. NEVIQUE will contact you on +91 ${escapeHtml(f.phone.value)} to confirm delivery and share a secure payment link.</p><ol class="order-track"><li class="done">Requested</li><li>Confirmed</li><li>Shipped</li><li>Delivered</li></ol><div class="nf-links"><a class="cta solid" href="account.html">Track your order</a><a class="text-link" href="collection.html">Continue exploring →</a></div></div>`;
+        scrollTo({top: 0, behavior: 'smooth'});
+      } catch (err) { status.textContent = err.message; btn.disabled = false; btn.textContent = 'Place order request'; if (err.status === 401) showError(err); }
+    });
+  }
+
+  /* ---------- Admin ---------- */
+  const admin = q('#adminRoot');
+  if (admin) document.addEventListener('nevique:ready', async () => {
+    if (!currentUser) { admin.innerHTML = '<p>Please <a href="signin.html?return_to=%2Fadmin.html">sign in</a> with an admin account.</p>'; return; }
+    if (!currentUser.admin) { admin.innerHTML = '<p>This account does not have admin access. Add its email to the <code>ADMIN_EMAILS</code> environment variable on the server.</p>'; return; }
+    const load = async () => {
+      const d = await api('admin/summary');
+      const rupee = paise => money(paise / 100);
+      const open = d.orders.filter(o => !['delivered', 'cancelled'].includes(o.status)).length;
+      admin.innerHTML = `<div class="admin-stats"><div><b>${d.orders.length}</b><span>Orders</span></div><div><b>${open}</b><span>Open</span></div><div><b>${d.users}</b><span>Accounts</span></div><div><b>${d.subscribers.length}</b><span>Subscribers</span></div><div><b>${d.reviews.length}</b><span>Reviews</span></div></div>
+      <h2>Orders</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Deliver to</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>${d.orders.map(o => `<tr><td><b>${o.id.slice(0, 8).toUpperCase()}</b><br><small>${new Date(o.created_at + 'Z').toLocaleString('en-IN', {dateStyle: 'medium', timeStyle: 'short'})}</small></td><td>${escapeHtml(o.ship_name || '—')}<br><small>${o.phone ? `<a href="https://wa.me/91${o.phone}" target="_blank" rel="noopener">+91 ${o.phone}</a>` : ''}<br>${escapeHtml(o.ship_email || o.account_email || '')}</small></td><td><small>${escapeHtml([o.line1, o.line2, o.city, o.state, o.pincode].filter(Boolean).join(', '))}${o.gift_wrap ? `<br><b>Gift note:</b> ${escapeHtml(o.gift_note || '(blank)')}` : ''}</small></td><td><small>${o.items.map(i => `${escapeHtml(i.name)} · ${escapeHtml(i.size)} × ${i.qty}`).join('<br>')}</small></td><td>${rupee(o.total)}</td><td><select data-order="${o.id}" aria-label="Status for ${o.id.slice(0, 8)}">${d.statuses.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td colspan="6">No orders yet.</td></tr>'}</tbody></table></div>
+      <h2>Newsletter subscribers</h2><p><button class="text-link" id="exportSubs">Download CSV</button></p><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Source</th><th>Joined</th></tr></thead><tbody>${d.subscribers.map(s => `<tr><td>${escapeHtml(s.email)}</td><td>${escapeHtml(s.source || '')}</td><td>${s.created_at}</td></tr>`).join('') || '<tr><td colspan="3">No subscribers yet.</td></tr>'}</tbody></table></div>
+      <h2>Reviews</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Piece</th><th>Rating</th><th>Review</th><th>Author</th></tr></thead><tbody>${d.reviews.map(r => `<tr><td>${escapeHtml(r.product)}</td><td>${r.rating} ★</td><td><b>${escapeHtml(r.title)}</b><br><small>${escapeHtml(r.body)}</small></td><td>${escapeHtml(r.author)}</td></tr>`).join('') || '<tr><td colspan="4">No reviews yet.</td></tr>'}</tbody></table></div>`;
+      admin.querySelectorAll('[data-order]').forEach(sel => sel.onchange = async () => { try { await api('admin/order-status', {id: sel.dataset.order, status: sel.value}); toast('Order updated.'); } catch (e) { toast(e.message); } });
+      q('#exportSubs').onclick = () => { const csv = 'email,source,joined\n' + d.subscribers.map(s => [s.email, s.source || '', s.created_at].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'nevique-subscribers.csv'; a.click(); };
+    };
+    try { await load(); } catch (e) { admin.textContent = e.message; }
+  });
+
+  /* ---------- 404 suggestions ---------- */
+  if (q('.not-found')) document.addEventListener('nevique:ready', () => { const r = q('#relatedProducts'); if (r) r.innerHTML = products.slice(0, 4).map(card).join(''); });
+})();

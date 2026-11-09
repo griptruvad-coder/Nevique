@@ -1,0 +1,159 @@
+// Static SEO generator. Run before build: `node scripts/seo.mjs`.
+// - Rewrites <head> (title, description, canonical, Open Graph, Twitter, JSON-LD) and <footer> on every page.
+// - Pre-renders one page per product and per category from the catalogue, so crawlers see real content.
+// - Writes sitemap.xml, robots.txt, site.webmanifest and 404.html.
+import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
+import {catalogue} from '../worker/catalogue.js';
+
+const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
+const SITE = config.siteUrl.replace(/\/$/, '');
+const BRAND = config.brand;
+const shell = readFileSync('templates/shell.html', 'utf8');
+const today = new Date().toISOString().slice(0, 10);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const abs = p => /^https?:/.test(p) ? p : SITE + '/' + p.replace(/^\//, '');
+const rupees = paise => '₹' + (paise / 100).toLocaleString('en-IN');
+const imgOf = p => /^https:/.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
+const ldScript = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+export const CATEGORIES = {
+  Earrings: {file: 'earrings.html', singular: 'Earrings', title: 'Golden Earrings for Women — Hoops, Studs & Drops', h1: 'Earrings, <em>considered.</em>',
+    intro: 'Hoops for the commute, studs for the boardroom and drops for the evening. Every pair is chosen to be worn often and kept for years.',
+    seo: ['Finding the right pair', 'Start with how you live. Studs and small hoops sit close to the ear and stay comfortable from the first meeting to the last call. Sculpted drops add movement and light for dinners and celebrations. If you are building a collection, begin with one everyday pair and one pair for occasions, then add texture.'],
+    faq: [['Which earrings can I wear every day?', 'Smaller hoops and studs are the easiest to wear daily. They are light, sit close to the ear and work with both work and weekend outfits.'], ['How should I store my earrings?', 'Keep each pair separately in a dry pouch or lined box, away from perfume and moisture. This keeps the finish bright and stops pieces scratching each other.']]},
+  Necklaces: {file: 'necklaces.html', singular: 'Necklace', title: 'Golden Necklaces & Pendants for Women', h1: 'Necklaces, <em>layered.</em>',
+    intro: 'Fine chains to wear alone, pendants with a single flash of colour, and statement pieces for the moments that call for them.',
+    seo: ['How to layer necklaces', 'Begin with a fine chain that sits just below the collarbone. Add a pendant a few centimetres lower, then finish with a longer or bolder piece. Keep the finishes consistent and let one piece lead.'],
+    faq: [['What necklace length suits an open neckline?', 'Shorter chains and pendants that sit around the collarbone frame an open or V neckline best. Longer pieces work well over high necklines.'], ['Can I wear a pendant every day?', 'Yes. Choose a fine chain and a compact pendant, take it off before bathing or exercise, and wipe it with a soft cloth after wearing.']]},
+  Rings: {file: 'rings.html', singular: 'Ring', title: 'Golden Rings for Women — Bands, Signets & Statement Rings', h1: 'Rings, <em>your signature.</em>',
+    intro: 'Clean bands to stack, a modern signet to make your own and detailed rings for the days worth remembering.',
+    seo: ['Finding your ring size', 'Measure a ring that already fits the finger you plan to wear it on, then compare its inside diameter with our size guide. Fingers are slightly larger in the evening and in warm weather, so measure then for the most comfortable fit.'],
+    faq: [['How do I find my ring size?', 'Use the size guide on our care page. Measure the inside diameter of a ring that already fits, or ask our stylist on WhatsApp for help.'], ['Can I stack different rings?', 'Yes. Pair a plain band with one textured or detailed ring, and keep the finish consistent for a polished stack.']]},
+  Bracelets: {file: 'bracelets.html', singular: 'Bracelet', title: 'Golden Bracelets & Bangles for Women', h1: 'Bracelets, <em>stacked.</em>',
+    intro: 'Delicate chains that catch the light, sculpted links and festive bangles made for celebrations.',
+    seo: ['Building a wrist stack', 'Pair one structured piece, such as a bangle or link bracelet, with a finer chain. Wear the stack on the wrist without a watch, or let a single bracelet sit beside your watch for an understated look.'],
+    faq: [['Bracelet or bangle — which is right for me?', 'Bracelets with a clasp sit closer to the wrist and suit everyday wear. Bangles slide on and make more of a statement, especially in a stack for festive occasions.'], ['How do I keep bracelets looking new?', 'Take them off before washing your hands or applying lotion, and store them flat in a lined box.']]}
+};
+
+export const HOME_FAQ = [
+  ['What is NEVIQUE jewellery made for?', 'Everyday wear. Each piece is designed to move with you from the morning meeting to the evening plan, and to be kept for years rather than a season.'],
+  ['How do I care for my jewellery?', 'Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it with a soft cloth after wearing and store each piece separately in a dry pouch or lined box.'],
+  ['Do you offer gift packaging?', 'Every piece is presented in the ivory NEVIQUE box. You can add a handwritten note when you place your order.'],
+  ['Can someone help me choose?', 'Yes. Request private styling and a NEVIQUE stylist will suggest three pieces for your occasion, outfit or the person you are buying for.'],
+  ['How do I find my ring size?', 'Use the size guide on our care page, which lists the inside diameter and circumference for each size.']
+];
+
+const productTitle = p => `${p.name} — Golden ${CATEGORIES[p.category].singular} for Women | ${BRAND}`;
+const productDesc = p => `${p.description} ${rupees(p.price)}. Presented in the ivory ${BRAND} gift box.`.slice(0, 300);
+
+const PAGES = {
+  'index.html': {title: `${BRAND} — ${config.tagline} | Golden Jewellery for Women`, desc: `${BRAND} designs golden earrings, necklaces, rings and bracelets to be worn every day and kept for years. Gift-boxed, with private styling on WhatsApp.`, path: '', priority: '1.0'},
+  'collection.html': {title: `The Collection — Earrings, Necklaces, Rings & Bracelets | ${BRAND}`, desc: `Explore every ${BRAND} piece: golden earrings, necklaces, rings and bracelets for everyday wear, evenings and celebrations.`, priority: '0.9'},
+  'gifting.html': {title: `Jewellery Gifts for Her — The Gift Edit | ${BRAND}`, desc: 'Thoughtful jewellery gifts, presented in the ivory NEVIQUE box with a handwritten note. Find a piece for birthdays, anniversaries and celebrations.', priority: '0.8'},
+  'edit.html': {title: `The Golden Hour Edit | ${BRAND}`, desc: 'Warm gold, considered shapes. A curated edit of NEVIQUE pieces for long evenings and slow weekends.', priority: '0.7'},
+  'story.html': {title: `Our World — About ${BRAND}`, desc: `Jewellery with feeling. The story behind ${BRAND} and the way we design pieces to be worn every day.`, priority: '0.6'},
+  'stylist.html': {title: `Personal Jewellery Stylist | ${BRAND}`, desc: 'Tell us the occasion and your style. The NEVIQUE stylist suggests pieces and complete pairings from the collection.', priority: '0.6'},
+  'care.html': {title: `Jewellery Care, Ring Size Guide & FAQs | ${BRAND}`, desc: 'How to care for your NEVIQUE jewellery, find your ring size and get answers before you shop.', priority: '0.5'},
+  'contact.html': {title: `Contact Us | ${BRAND}`, desc: `Get in touch with ${BRAND} for help with pieces, sizing, gifting and orders.`, priority: '0.4'},
+  'shipping.html': {title: `Shipping & Delivery | ${BRAND}`, desc: `Delivery information for ${BRAND} orders across India.`, priority: '0.3'},
+  'refund.html': {title: `Returns & Cancellation | ${BRAND}`, desc: `Returns and cancellation information for ${BRAND} orders.`, priority: '0.3'},
+  'privacy.html': {title: `Privacy Policy | ${BRAND}`, desc: `How ${BRAND} handles your personal information.`, priority: '0.2'},
+  'terms.html': {title: `Terms & Conditions | ${BRAND}`, desc: `Terms of use for the ${BRAND} website.`, priority: '0.2'},
+  'account.html': {title: `Your Account | ${BRAND}`, desc: `Your ${BRAND} account: order status, saved pieces and stylist history.`, noindex: true},
+  'checkout.html': {title: `Your Bag | ${BRAND}`, desc: `Review your ${BRAND} bag, add delivery details and a handwritten gift note.`, noindex: true},
+  'signin.html': {title: `Sign In or Create an Account | ${BRAND}`, desc: `Sign in to ${BRAND} to keep your bag, wishlist and orders on every device.`, noindex: true},
+  'admin.html': {title: `Store Admin | ${BRAND}`, desc: `Orders, subscribers and reviews for the ${BRAND} store team.`, noindex: true},
+  '404.html': {title: `Page Not Found | ${BRAND}`, desc: `This page could not be found. Explore golden earrings, necklaces, rings and bracelets from ${BRAND}.`, noindex: true}
+};
+
+function head({title, desc, path, image = config.ogImage, type = 'website', noindex = false, ld = []}) {
+  const url = SITE + '/' + path;
+  return `<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#402327">` +
+    `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">` +
+    (noindex ? '<meta name="robots" content="noindex, nofollow">' : `<link rel="canonical" href="${esc(url)}"><meta name="robots" content="index, follow, max-image-preview:large">`) +
+    `<meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="${config.locale}"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(image))}">` +
+    `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(abs(image))}">` +
+    `<link rel="icon" href="assets/monogram.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="site.webmanifest">` +
+    `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Italiana&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">` +
+    ld.map(ldScript).join('') + '</head>';
+}
+
+const organization = {'@context': 'https://schema.org', '@type': 'Organization', name: BRAND, url: SITE + '/', logo: SITE + '/assets/icon-512.png', ...(config.instagram || config.email ? {sameAs: [config.instagram].filter(Boolean), ...(config.email ? {email: config.email} : {})} : {})};
+const website = {'@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: SITE + '/', potentialAction: {'@type': 'SearchAction', target: SITE + '/collection.html?q={search_term_string}', 'query-input': 'required name=search_term_string'}};
+const faqLd = list => ({'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: list.map(([q, a]) => ({'@type': 'Question', name: q, acceptedAnswer: {'@type': 'Answer', text: a}}))});
+const crumbsLd = items => ({'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({'@type': 'ListItem', position: i + 1, name, item: SITE + '/' + path}))});
+const faqHtml = (list, heading = 'Questions, <em>answered.</em>') => `<section class="section faq-block"><div class="eyebrow">GOOD TO KNOW</div><h2>${heading}</h2><div class="faq-list">${list.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
+
+const footer = () => {
+  const cats = Object.entries(CATEGORIES);
+  return `<footer><section class="newsletter" aria-labelledby="newsTitle"><div><div class="eyebrow">THE NEVIQUE LETTER</div><h2 id="newsTitle">New pieces, <em>first.</em></h2><p>Occasional letters about new pieces, styling notes and private previews. Never more than twice a month.</p></div><form class="news-form" id="newsForm" novalidate><label for="newsEmail" class="sr-only">Email address</label><div class="news-row"><input id="newsEmail" type="email" autocomplete="email" placeholder="Your email address" required maxlength="254"><button class="cta solid" type="submit">Subscribe</button></div><label class="news-consent"><input type="checkbox" id="newsConsent" required> I agree to receive emails from ${BRAND}. I can unsubscribe at any time.</label><p id="newsStatus" role="status"></p></form></section>` +
+    `<div class="footer-grid"><div class="footer-brand"><a href="index.html" class="wordmark">${BRAND}</a><p>Made to be worn. Every day.</p><div class="social-links"><a href="contact.html#instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a><a href="contact.html#whatsapp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/><path d="m8 7 2 3-1 1c1 2 2 3 4 4l1-1 3 2c-1 3-4 2-7 0S5 9 8 7Z"/></svg></a><a href="contact.html#email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a></div></div>` +
+    `<div><h3>Shop</h3>${cats.map(([c, m]) => `<a href="${m.file}">${c}</a>`).join('')}<a href="collection.html">All jewellery</a><a href="gifting.html">Gifting</a></div>` +
+    `<div><h3>Client care</h3><a href="contact.html">Contact us</a><a href="stylist.html">Personal styling</a><a href="care.html">Jewellery care & ring sizes</a><a href="shipping.html">Shipping & delivery</a><a href="refund.html">Returns & cancellation</a><a href="account.html">Track your order</a></div>` +
+    `<div><h3>${BRAND}</h3><a href="story.html">Our world</a><a href="edit.html">The golden hour edit</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms & conditions</a></div></div>` +
+    `<nav class="popular" aria-label="Popular searches"><h3>Popular searches</h3><p>${catalogue.map(p => `<a href="${p.slug}.html">${esc(p.name.replace(/^The /, ''))}</a>`).join('')}<a href="earrings.html">Golden hoop earrings</a><a href="necklaces.html">Layered necklaces</a><a href="rings.html">Signet rings</a><a href="bracelets.html">Festive bangles</a><a href="gifting.html">Jewellery gifts for her</a></p></nav>` +
+    `<div class="footer-bottom"><span>© ${new Date().getFullYear()} ${BRAND}</span><span>INDIA · INR ₹</span></div></footer>`;
+};
+
+const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script>';
+function page({headHtml, main, scripts = SCRIPTS}) {
+  return shell.replace('<!--HEAD-->', headHtml).replace('<!--MAIN-->', main).replace('<!--FOOTER-->', footer()).replace('<!--SCRIPTS-->', scripts);
+}
+
+// ---------- Product pages ----------
+const DETAIL_ROWS = p => [['SKU', p.sku], ['Finish', 'Golden finish'], ['Fit', p.category === 'Rings' ? 'US sizes 6, 7 and 8' : 'One size'], ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')], ['Presented in', `The ivory ${BRAND} gift box`]];
+function productMain(p) {
+  const cat = CATEGORIES[p.category];
+  return `<main id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${cat.file}">${p.category}</a> / <span aria-current="page">${esc(p.name)}</span></nav>` +
+    `<section class="section product-page" id="productPage" data-id="${p.id}"><div class="product-gallery"><img id="detailPhoto" src="${esc(imgOf(p))}" alt="${esc(p.name)}, ${p.category.toLowerCase()} in a golden finish" width="1000" height="1250"></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}</div><h1>${esc(p.name)}</h1><div class="product-price">${rupees(p.price)} <small>Inclusive of all taxes</small></div><p>${esc(p.description)}</p><table class="spec-table">${DETAIL_ROWS(p).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>` +
+    `<section class="section pdp-extra" id="completeLook" hidden></section><section class="section reviews" id="reviews" data-id="${p.id}"></section><section class="section related"><div class="section-heading"><div><div class="eyebrow">BETTER TOGETHER</div><h2>Complete <em>the look.</em></h2></div><a href="${cat.file}">More ${p.category.toLowerCase()} →</a></div><div class="products" id="relatedProducts"></div></section><section class="section recent" id="recentlyViewed" hidden></section></main>`;
+}
+for (const p of catalogue) {
+  const cat = CATEGORIES[p.category];
+  const url = SITE + '/' + p.slug + '.html';
+  const productLd = {'@context': 'https://schema.org', '@type': 'Product', name: p.name, image: [abs(imgOf(p))], description: p.description, sku: p.sku, brand: {'@type': 'Brand', name: BRAND}, category: `Jewellery > ${p.category}`, offers: {'@type': 'Offer', url, priceCurrency: 'INR', price: (p.price / 100).toFixed(2), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@type': 'Organization', name: BRAND}}};
+  const html = page({headHtml: head({title: productTitle(p), desc: productDesc(p), path: p.slug + '.html', image: imgOf(p), type: 'product', ld: [productLd, crumbsLd([['Home', ''], [p.category, cat.file], [p.name, p.slug + '.html']])]}), main: productMain(p)});
+  writeFileSync(`public/${p.slug}.html`, html);
+}
+
+// ---------- Category pages (from the collection page layout) ----------
+const collection = readFileSync('public/collection.html', 'utf8');
+const collectionMain = collection.slice(collection.indexOf('<main id="main"'), collection.indexOf('</main>') + 7);
+for (const [name, c] of Object.entries(CATEGORIES)) {
+  const items = catalogue.filter(p => p.category === name);
+  let main = collectionMain.replace(/<main id="main"[^>]*>/, `<main id="main" data-category="${name}">`);
+  main = main.replace(/<div class="page-intro">[\s\S]*?<\/span><\/div>/, `<section class="page-intro category-hero"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="collection.html">Collection</a> / <span aria-current="page">${name}</span></nav><h1>${c.h1}</h1><p>${esc(c.intro)}</p></section>`);
+  main = main.replace(/<div class="eyebrow">THE COLLECTION \/ \d+ PIECES<\/div><h2>All the little <em>details.<\/em><\/h2>/, `<div class="eyebrow">THE ${name.toUpperCase()} EDIT / ${String(items.length).padStart(2, '0')} PIECES</div><h2>Every <em>${name.toLowerCase()}</em> piece.</h2>`);
+  main = main.replace('</main>', `<section class="section seo-copy"><h2>${esc(c.seo[0])}</h2><p>${esc(c.seo[1])}</p><noscript><ul>${items.map(p => `<li><a href="${p.slug}.html">${esc(p.name)}</a> — ${rupees(p.price)}</li>`).join('')}</ul></noscript></section>${faqHtml(c.faq)}</main>`);
+  const itemList = {'@context': 'https://schema.org', '@type': 'ItemList', itemListElement: items.map((p, i) => ({'@type': 'ListItem', position: i + 1, url: SITE + '/' + p.slug + '.html', name: p.name}))};
+  writeFileSync('public/' + c.file, page({headHtml: head({title: `${c.title} | ${BRAND}`, desc: `${c.intro} Presented in the ivory ${BRAND} gift box.`, path: c.file, ld: [crumbsLd([['Home', ''], ['Collection', 'collection.html'], [name, c.file]]), itemList, faqLd(c.faq)]}), main}));
+  PAGES[c.file] = {priority: '0.9', generated: true};
+}
+
+// ---------- 404 ----------
+writeFileSync('public/404.html', page({headHtml: head({...PAGES['404.html'], path: '404.html'}), main: `<main id="main"><section class="section not-found"><div class="eyebrow">ERROR 404</div><h1>This piece has <em>slipped away.</em></h1><p>The page you are looking for has moved or no longer exists. Let us take you somewhere beautiful instead.</p><div class="nf-links"><a class="cta solid" href="collection.html">Explore the collection</a><a class="text-link" href="index.html">Back to home →</a></div><div class="products" id="relatedProducts"></div></section></main>`}));
+
+// ---------- Rewrite head + footer of every hand-written page ----------
+const skip = new Set(catalogue.map(p => p.slug + '.html').concat(Object.values(CATEGORIES).map(c => c.file), ['404.html']));
+for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !skip.has(f))) {
+  const meta = PAGES[file];
+  if (!meta) { console.warn('No SEO metadata for', file); continue; }
+  let html = readFileSync('public/' + file, 'utf8');
+  const ld = file === 'index.html' ? [organization, website, faqLd(HOME_FAQ)] : file === 'collection.html' ? [crumbsLd([['Home', ''], ['Collection', 'collection.html']])] : [];
+  html = html.replace(/<head>[\s\S]*?<\/head>/, head({...meta, path: meta.path ?? file, ld}));
+  html = html.replace(/<footer>[\s\S]*?<\/footer>/, footer());
+  html = html.replace(/<script src="data\.js"[^>]*><\/script>/, '<script src="data.js" defer></script>').replace(/<script src="app\.js"[^>]*><\/script>/, '<script src="app.js" defer></script>').replace(/<script src="hook\.js"[^>]*><\/script>/, '<script src="hook.js" defer></script>');
+  if (!html.includes('enhance.js')) html = html.replace(/(<script src="app\.js" defer><\/script>)/, '$1<script src="enhance.js" defer></script>');
+  if (file === 'index.html' && !html.includes('id="homeFaq"')) html = html.replace('</main>', faqHtml(HOME_FAQ).replace('<section class="section faq-block">', '<section class="section faq-block" id="homeFaq">') + '</main>');
+  writeFileSync('public/' + file, html);
+}
+
+// ---------- sitemap, robots, manifest ----------
+const urls = [
+  ...Object.entries(PAGES).filter(([, m]) => !m.noindex).map(([f, m]) => [SITE + '/' + (m.path ?? f), m.priority || '0.5']),
+  ...catalogue.map(p => [SITE + '/' + p.slug + '.html', '0.8', abs(imgOf(p)), p.name])
+];
+writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(([loc, pr, img, cap]) => `  <url><loc>${esc(loc)}</loc><lastmod>${today}</lastmod><priority>${pr}</priority>${img ? `<image:image><image:loc>${esc(img)}</image:loc><image:title>${esc(cap)}</image:title></image:image>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+writeFileSync('public/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account.html\nDisallow: /checkout.html\nDisallow: /signin.html\nDisallow: /admin.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
+writeFileSync('public/site.webmanifest', JSON.stringify({name: BRAND, short_name: BRAND, start_url: '/', display: 'standalone', background_color: '#f8f5ee', theme_color: '#402327', icons: [{src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png'}]}, null, 2));
+console.log(`SEO: ${catalogue.length} product pages, ${Object.keys(CATEGORIES).length} category pages, ${urls.length} sitemap URLs`);

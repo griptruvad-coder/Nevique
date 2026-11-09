@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account.html
+Disallow: /checkout.html
+Disallow: /signin.html
+Disallow: /admin.html
+
+Sitemap: https://nevique.onrender.com/sitemap.xml
