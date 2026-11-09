@@ -101,3 +101,21 @@ Catalogue: Everyday Band description now reads "warm golden finish". Hosted D1 s
 Before launch:
 - The private-styling form is a preview: it only remembers the request on that browser and sends the number nowhere. Wire it to WhatsApp Business / a real endpoint and add consent wording before collecting numbers.
 - Do not describe pieces as gold, 18K or "high quality gold" unless the supplier confirms the metal and plating. Copy currently says "golden finish".
+
+## Edition 10: accounts + 12-piece sample catalogue
+Accounts
+- Email + password sign-up / sign-in at `signin.html` (tabs for both), account icon in every header (shows the initial when signed in), sign-out on `account.html`.
+- API: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`; `GET /api/me` returns name + email.
+- Passwords: PBKDF2-SHA256, 100,000 iterations, 16-byte random salt per user. Sessions: random 32-byte token in an `nv_session` cookie (HttpOnly, SameSite=Lax, Secure on HTTPS, 30 days); only its SHA-256 is stored. Login/sign-up limited to 10 attempts per minute per client.
+- Every account has its own bag, wishlist, orders and stylist history. The old shared "local preview" user is gone, and `scripts/dev.mjs` ignores platform identity headers so they cannot be spoofed.
+- Tables `users` and `sessions` (drizzle/0001_auth.sql) are also created automatically on first request.
+
+Deploying (Render backend + Netlify front-end)
+- On Render add the environment variable `ALLOWED_ORIGINS=https://<your-site>.netlify.app` so sign-in and cart requests coming through the Netlify proxy pass the CSRF check.
+- Render free tier keeps SQLite on temporary disk: accounts, bags and orders reset on every deploy/restart. Add a Render persistent disk (or move to a hosted database) before real customers sign up.
+- Not yet included: password reset email, email verification, "sign in with Google".
+
+Catalogue
+- 8 new sample pieces (ids 4–11, three per category). Their photos are free Unsplash images loaded from images.unsplash.com (Unsplash License: free for commercial use). Replace them with NEVIQUE's own photography before launch; if an image fails to load, `assets/placeholder.svg` is shown.
+- Photo credits: Diego Castañeda (Sculpted Drops, Heirloom Ring), Aniket Sharma (Morning Studs), Syed F Hashemi (Fine Chain), Mathilde Langevin (Layered Muse), Nataliya Melnychuk (The Signet), Zeralton Gallery (Wrist Chain), Zayed Ahmed Zadu (Heritage Bangles).
+- Prices, names and descriptions are samples.

@@ -97,8 +97,8 @@
   function drawResult() {
     q('#quizStep').textContent = 'Your match';
     q('#quizBar').style.width = '100%';
-    const vibeIds = answers.vibe === 'statement' ? [1, 3] : [0, 2];
-    const ranked = [...products].map(p => ({p, score: (vibeIds.includes(p.id) ? 2 : 0) + (p.occasions.includes(answers.occ) ? 3 : 0) + (answers.who === 'gift' && ['Necklaces', 'Bracelets'].includes(p.category) ? 1 : 0)})).sort((a, b) => b.score - a.score);
+    const isStatement = p => statementIds.includes(p.id);
+    const ranked = [...products].map(p => ({p, score: (isStatement(p) === (answers.vibe === 'statement') ? 2 : 0) + (p.occasions.includes(answers.occ) ? 3 : 0) + (answers.who === 'gift' && ['Necklaces', 'Bracelets'].includes(p.category) ? 1 : 0)})).sort((a, b) => b.score - a.score);
     let picks = ranked.filter(r => r.score > 0).slice(0, 2).map(r => r.p);
     if (!picks.length) picks = ranked.slice(0, 2).map(r => r.p);
     const first = picks[0];

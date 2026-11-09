@@ -66,5 +66,140 @@ export const catalogue = [
       "wedding"
     ],
     "stock": 24
+  },
+  {
+    "id": 4,
+    "name": "The Sculpted Drops",
+    "category": "Earrings",
+    "price": 249000,
+    "image": "https://images.unsplash.com/photo-1727990865600-91f8cb8b0168?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "THE EVERYDAY EDIT",
+    "description": "Softly sculpted drops that move as you do. Light enough for a full day, considered enough for the evening.",
+    "slug": "sculpted-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 5,
+    "name": "The Morning Studs",
+    "category": "Earrings",
+    "price": 189000,
+    "image": "https://images.unsplash.com/photo-1701777892740-88419a701472?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "THE EVERYDAY EDIT",
+    "description": "Small, polished and quietly confident. The pair you put on first and forget to take off.",
+    "slug": "morning-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "festive"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 6,
+    "name": "The Fine Chain",
+    "category": "Necklaces",
+    "price": 229000,
+    "image": "https://images.unsplash.com/photo-1611107683227-e9060eccd846?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "LAYER IT UP",
+    "description": "A fine, fluid chain that rests just below the collarbone. Wear it alone, or as the first layer of many.",
+    "slug": "fine-chain",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 7,
+    "name": "The Layered Muse",
+    "category": "Necklaces",
+    "price": 349000,
+    "image": "https://images.unsplash.com/photo-1625792508553-5e66a81659fa?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "LAYER IT UP",
+    "description": "A necklace with presence. Made for open necklines, long dinners and the photographs that follow.",
+    "slug": "layered-muse",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 8,
+    "name": "The Signet",
+    "category": "Rings",
+    "price": 269000,
+    "image": "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "YOUR SIGNATURE",
+    "description": "A modern take on a classic signet, with a smooth, weighty face. Made to be worn on any finger, every day.",
+    "slug": "the-signet",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 9,
+    "name": "The Heirloom Ring",
+    "category": "Rings",
+    "price": 299000,
+    "image": "https://images.unsplash.com/photo-1729101913526-e97b1462c3ea?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "YOUR SIGNATURE",
+    "description": "A ring with the feel of something passed down. Detailed, warm and made for the moments worth remembering.",
+    "slug": "heirloom-ring",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 10,
+    "name": "The Wrist Chain",
+    "category": "Bracelets",
+    "price": 219000,
+    "image": "https://images.unsplash.com/photo-1744472457504-f99a96ecbd3e?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "STACK IT YOUR WAY",
+    "description": "A delicate chain that catches the light with every gesture. Stack it, or let it stand alone.",
+    "slug": "wrist-chain",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 18
+  },
+  {
+    "id": 11,
+    "name": "The Heritage Bangles",
+    "category": "Bracelets",
+    "price": 489000,
+    "image": "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=1000&h=1250&q=80",
+    "label": "STACK IT YOUR WAY",
+    "description": "Ornate bangles with a festive glow, made for mehendi nights, wedding mornings and every celebration in between.",
+    "slug": "heritage-bangles",
+    "finish": "Gold tone",
+    "occasions": [
+      "festive",
+      "wedding"
+    ],
+    "stock": 18
   }
 ];
