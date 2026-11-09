@@ -1,0 +1,14 @@
+import {adapter} from './sqlite-adapter.mjs';
+import http from 'node:http';
+import fs from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import {pathToFileURL} from 'node:url';
+fs.mkdirSync('.local',{recursive:true});
+const sqlite = new DatabaseSync('.local/nevique.sqlite');
+sqlite.exec('PRAGMA foreign_keys=ON');
+const exists=sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='products'").get();
+if(!exists) sqlite.exec(fs.readFileSync('drizzle/0000_store.sql','utf8').replaceAll('--> statement-breakpoint',''));
+let worker;
+const env={DB:adapter(sqlite),LOCAL_DEVELOPMENT:true,OPENAI_API_KEY:process.env.OPENAI_API_KEY,AI_MODEL:process.env.AI_MODEL};
+const port=Number(process.env.PORT||4173);
+http.createServer(async(req,res)=>{try{if(!worker)worker=(await import(pathToFileURL(process.cwd()+'/dist/server/index.js'))).default;const chunks=[];for await(const c of req)chunks.push(c);const input=new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});const out=await worker.fetch(input,env);res.writeHead(out.status,Object.fromEntries(out.headers));res.end(Buffer.from(await out.arrayBuffer()));}catch(e){console.error(e.message);res.writeHead(500);res.end('Local server error')}}).listen(port,'0.0.0.0',()=>console.log('Nevique local preview on port '+port+'; local demo identity only.'));

@@ -1,0 +1,195 @@
+'use strict';
+const $ = selector => document.querySelector(selector);
+const money = value => '₹' + value.toLocaleString('en-IN', {minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2});
+const arrow = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
+const productUrl = id => slugs[id] + '.html';
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function persist(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch { return false; }
+}
+let cart = [], wishes = [], currentUser = null;
+const params = new URLSearchParams(location.search);
+let category = ['Earrings', 'Necklaces', 'Rings', 'Bracelets'].includes(params.get('category')) ? params.get('category') : 'All';
+let wishlist = params.get('wishlist') === '1';
+let toastTimer;
+let promoApplied = false;
+function save() {
+  $('#bagCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+  $('#wishCount').textContent = wishes.length;
+}
+function toast(message) {
+  $('#toast').textContent = message;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2600);
+}
+function card(p) {
+  const saved = wishes.includes(p.id);
+  return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="assets/${p.image}.jpg" loading="lazy" alt="${p.name}"></a><span class="tag">${p.label || p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
+}
+function renderCatalogue() {
+  if (!$('#products')) return;
+  const query = ($('#query')?.value || '').toLowerCase().trim();
+  const sort = $('#sort')?.value || 'featured';
+  const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!params.get('occasion') || p.occasions.includes(params.get('occasion'))) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
+  if (sort !== 'featured') list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
+  $('#products').innerHTML = list.length ? list.map(card).join('') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';
+  if ($('#resultCount')) $('#resultCount').textContent = (wishlist ? 'YOUR WISHLIST / ' : '') + `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    const active = button.dataset.filter === category;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', active);
+  });
+}
+function renderGift() {
+  if (!$('#giftResults')) return;
+  const style = $('#giftStyle').value;
+  const budget = Number($('#giftBudget').value);
+  const list = products.filter(p => p.price <= budget && (style === 'all' || (style === 'statement' ? [1, 3] : [0, 2]).includes(p.id)));
+  $('#giftResults').innerHTML = list.length ? list.map(card).join('') : '<div class="empty-state"><h3>A little more room?</h3><p>No pieces match this combination. Try another style or a higher budget.</p></div>';
+}
+function renderRelated() {
+  if ($('#relatedProducts')) $('#relatedProducts').innerHTML = products.filter(p => p.id !== Number($('#productPage').dataset.id)).map(card).join('');
+}
+function refreshCards() { renderCatalogue(); renderGift(); renderRelated(); save(); }
+function renderProduct() {
+  const container = $('#productPage');
+  if (!container) return;
+  const p = products[Number(container.dataset.id)];
+  container.innerHTML = `<div class="product-gallery"><img id="detailPhoto" src="assets/${p.image}.jpg" alt="${p.name}, full view"><div class="gallery-controls"><button data-view="full" class="active">01 / Full view</button><button data-view="detail">02 / Closer look</button></div><p class="demo-note">Illustrative photography · View and detail crop of the same piece</p></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()} / THE FIRST EDITION</div><h1>${p.name.replace('The ', 'The<br>')}</h1><div class="product-price">${money(p.price)} <small>Illustrative price</small></div><p>${p.description}</p><form id="productForm">${p.category === 'Rings' ? '<label for="productSize">Select your size</label><select id="productSize"><option value="Size 6">US 6</option><option value="Size 7">US 7</option><option value="Size 8">US 8</option></select><a class="size-link" href="care.html#sizeGuide">Find your fit →</a>' : '<span class="fit-label">One size · As pictured</span>'}<label for="productQty">Quantity</label><input id="productQty" type="number" value="1" min="1" max="10" required><button class="cta" type="submit">Add to bag ${arrow}</button></form><button class="text-link" id="productWish">${wishes.includes(p.id) ? 'Saved to wishlist' : 'Save to wishlist'}</button><details><summary>Care</summary><p>Keep dry, store separately and wipe gently with a soft cloth. Final care instructions depend on the confirmed product materials.</p><a href="care.html">Read the care guide →</a></details><details><summary>Delivery & returns</summary><p>Purchasing is not active. Delivery timelines and return policies will be confirmed when the store launches.</p></details></div>`;
+  $('#productForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const qty = Number($('#productQty').value);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return;
+    addToBag(p.id, $('#productSize')?.value || 'One size', qty).catch(showError);
+  });
+  $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { $('#productWish').textContent=wishes.includes(p.id)?'Saved to wishlist':'Save to wishlist'; }).catch(showError));
+}
+function bagLine(item, index) {
+  const p = products[item.id];
+  return `<div class="bag-item"><a href="${productUrl(p.id)}"><img src="assets/${p.image}.jpg" alt="${p.name}"></a><div><a href="${productUrl(p.id)}"><strong>${p.name}</strong></a><p>${item.size}<br>${money(p.price)}</p><div class="quantity"><button data-quantity="${index}" data-delta="-1" aria-label="Decrease ${p.name} quantity">−</button><span>${item.qty}</span><button data-quantity="${index}" data-delta="1" aria-label="Increase ${p.name} quantity" ${item.qty >= 99 ? 'disabled' : ''}>+</button><button class="remove" data-remove="${index}">Remove</button></div></div><span class="line-total">${money(p.price * item.qty)}</span></div>`;
+}
+function subtotal() { return cart.reduce((sum, item) => sum + products[item.id].price * item.qty, 0); }
+function renderBag() {
+  $('#bagItems').innerHTML = cart.length ? cart.map(bagLine).join('') : '<p>Your bag is empty.</p><a class="cta" href="collection.html">Explore the collection →</a>';
+  $('#bagSummary').innerHTML = cart.length ? `<div class="total"><span>Subtotal</span><strong>${money(subtotal())}</strong></div><p class="demo-note">Concept collection · No payments collected.</p><a class="cta" href="checkout.html">Review your bag ${arrow}</a>` : '';
+  renderCheckout();
+  save();
+}
+function resetFilters() {
+  category = 'All'; wishlist = false;
+  if ($('#query')) $('#query').value = '';
+  if ($('#sort')) $('#sort').value = 'featured';
+  renderCatalogue();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.dataset.filter) { category = button.dataset.filter; renderCatalogue(); }
+  if (button.hasAttribute('data-reset')) resetFilters();
+  if (button.dataset.wish !== undefined) toggleWish(Number(button.dataset.wish)).catch(showError);
+  if (button.dataset.quantity !== undefined) {
+    const item = cart[Number(button.dataset.quantity)];
+    changeCart(item.id, item.size, item.qty + Number(button.dataset.delta)).catch(showError);
+    return;
+
+    const index = Number(button.dataset.quantity);
+    cart[index].qty = Math.min(99, cart[index].qty + Number(button.dataset.delta));
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    renderBag();
+  }
+  if (button.dataset.remove !== undefined) { const item=cart[Number(button.dataset.remove)]; changeCart(item.id,item.size,0).catch(showError); }
+  if (button.classList.contains('close')) button.closest('dialog').close();
+  if (button.dataset.view) {
+    $('#detailPhoto').classList.toggle('zoomed', button.dataset.view === 'detail');
+    document.querySelectorAll('[data-view]').forEach(control => {
+      const active = control === button;
+      control.classList.toggle('active', active);
+      control.setAttribute('aria-pressed', active);
+    });
+  }
+});
+$('#bagBtn').onclick = () => { renderBag(); $('#bagDialog').showModal(); };
+$('#searchBtn').onclick = () => { $('#searchDialog').showModal(); $('#globalQuery').focus(); };
+$('#menuBtn').onclick = () => $('#menuDialog').showModal();
+if ($('#query')) { $('#query').value = params.get('q') || ''; $('#query').oninput = renderCatalogue; }
+if ($('#sort')) $('#sort').onchange = renderCatalogue;
+if ($('#resetFilters')) $('#resetFilters').onclick = resetFilters;
+if ($('#giftStyle')) {
+  $('#giftStyle').onchange = renderGift;
+  $('#giftBudget').onchange = renderGift;
+  const savedNote = read('nevique-note', '');
+  $('#giftMessage').value = typeof savedNote === 'string' ? savedNote.slice(0, 180) : '';
+  const updateNote = () => {
+    const text = $('#giftMessage').value;
+    $('#notePreview').textContent = text || 'For all the ordinary days you make extraordinary.';
+    $('#noteCount').textContent = `${text.length} / 180`;
+  };
+  $('#giftMessage').oninput = updateNote;
+  $('#saveNote').onclick = () => toast(persist('nevique-note', $('#giftMessage').value) ? 'Gift note saved on this browser.' : 'Browser storage is unavailable. Please copy your note.');
+  updateNote();
+}
+document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+  if (event.target !== dialog) return;
+  const rect = dialog.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+}));
+if (params.get('edit') === 'bestsellers' && $('#resultCount')) {
+  const heading = document.querySelector('#shop h2');
+  if (heading) heading.innerHTML = 'Shop <em>bestsellers.</em>';
+}
+boot();
+
+// Server-backed commerce. Browser totals are display only; quotes/orders are priced in API.
+async function api(path, data) {
+  const response = await fetch('/api/' + path, data === undefined ? {credentials:'same-origin'} : {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const result = await response.json();
+  if (!response.ok) { const error = new Error(result.error || 'Request failed'); error.status=response.status; throw error; }
+  return result;
+}
+function showError(error) { toast(error.message); if(error.status===401)location.href='/signin-with-chatgpt?return_to='+encodeURIComponent(location.pathname+location.search); }
+function acceptState(state) { cart=state.cart; wishes=state.wishes; refreshCards(); if($('#bagDialog').open)renderBag(); if($('#checkoutItems'))renderCheckout(); }
+async function changeCart(id,size,qty) { const state=await api('cart',{id,size,qty:Math.max(0,Math.min(10,qty))});acceptState(state); }
+async function addToBag(id,size,qty) { const previous=cart.find(p=>p.id===id&&p.size===size);await changeCart(id,size,(previous?.qty||0)+qty);toast('Saved to your account bag.'); }
+async function toggleWish(id) { acceptState(await api('wishlist',{id,saved:!wishes.includes(id)})); }
+let quoteSequence=0;
+async function renderCheckout() {
+ if(!$('#checkoutItems'))return;
+ $('#checkoutItems').innerHTML=cart.length?cart.map(bagLine).join(''):'<div class="empty-state"><h2>Your bag is empty.</h2><a class="text-link" href="collection.html">Explore the collection →</a></div>';
+ if(!currentUser){$('#checkoutTotal').innerHTML='<a href="/signin-with-chatgpt?return_to=%2Fcheckout.html" target="_top">Sign in to review your bag →</a>';return;}
+ const sequence=++quoteSequence;
+ try{const q=await api('quote',{promo:promoApplied?'GOLDEN':''});if(sequence!==quoteSequence)return;$('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>GOLDEN · 10% off</span><strong>−${money(q.discount/100)}</strong></div>`:''}<div class="total"><span>Test order total</span><strong>${money(q.total/100)}</strong></div><p class="demo-note">Server-calculated INR total. No payment or shipping.</p>`;$('#placeOrder').disabled=!cart.length;}catch(error){$('#checkoutTotal').textContent=error.message;$('#placeOrder').disabled=true;}
+}
+function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
+async function renderAccount(){if(!$('#accountInfo'))return;const root=$('#accountInfo');root.replaceChildren();if(!currentUser){root.innerHTML='<p>Sign in to sync your bag, wishlist and test orders.</p><a class="cta" href="/signin-with-chatgpt?return_to=%2Faccount.html" target="_top">Continue with ChatGPT →</a>';$('#orderHistory').textContent='Your orders appear here after sign-in.';return;}
+ root.append(el('h3',currentUser.name),el('p',currentUser.local?'Local development account. Not a production login.':'Signed in. Your selections are saved securely to this account.'));if(!currentUser.local){const a=el('a','Sign out','text-link');a.href='/signout-with-chatgpt?return_to=%2F';a.target='_top';root.append(a);}
+ try{const {orders}=await api('orders');const list=$('#orderHistory');list.replaceChildren();if(!orders.length)list.append(el('p','No orders yet. Explore the collection and save a test order.'));for(const order of orders){const card=el('article',undefined,'order-card');card.append(el('span','TEST ORDER · '+order.id.slice(0,8),'eyebrow'),el('h3',money(order.total/100)),el('p',new Date(order.created_at+'Z').toLocaleString()),el('p',order.items.map(p=>`${p.name} · ${p.size} × ${p.qty}`).join(' / ')),el('small','Saved — no payment, fulfilment or inventory reservation.'));list.append(card);}}catch(e){$('#orderHistory').textContent=e.message;}
+}
+let lastResult=null;
+function displayStylist(result){lastResult=result;const root=$('#stylistResult');root.replaceChildren();root.append(el('span',result.modeLabel,'eyebrow'),el('p',result.text,'stylist-response'));if(result.notice)root.append(el('small',result.notice));
+ for(const set of result.sets){const box=el('section',undefined,'style-set');box.append(el('h3',set.name),el('p',`${money(set.total)} total · curated pairing`));const row=el('div',undefined,'set-pieces');for(const p of set.items){const a=el('a');a.href=productUrl(p.id);const img=el('img');img.src='assets/'+p.image+'.jpg';img.alt=p.name;a.append(img,el('span',p.name),el('small',money(p.price)));row.append(a);}box.append(row);if(set.items.some(p=>p.category==='Rings'))box.append(el('p','Ring in this pairing defaults to US 7. Change the size on its product page if needed.','demo-note'));const add=el('button','Add this pairing to my bag →','text-link');add.onclick=async()=>{add.disabled=true;try{for(const p of set.items)await addToBag(p.id,p.category==='Rings'?'Size 7':'One size',1);toast('Pairing saved to your bag.');}catch(e){showError(e);}finally{add.disabled=false}};box.append(add);root.append(box);}
+ if(result.picks.length){root.append(el('h3','Explore each piece'));const list=el('div',undefined,'products stylist-products');list.innerHTML=result.picks.map(card).join('');root.append(list);}
+}
+async function loadHistory(){if(!$('#stylistHistory')||!currentUser)return;try{const {sessions}=await api('stylist/history');const root=$('#stylistHistory');root.replaceChildren();if(!sessions.length)root.append(el('p','Your discoveries will be saved here.'));for(const session of sessions){const b=el('button',`${session.result.preferences.occasion} · ${money(session.result.preferences.budget)} · ${session.result.picks.length} picks`,'history-chip');b.onclick=()=>displayStylist(session.result);root.append(b);}}catch(e){$('#stylistHistory').textContent=e.message;}}
+async function boot(){
+ try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
+ renderProduct();refreshCards();renderCheckout();renderAccount();
+ if($('#stylistMode'))$('#stylistMode').textContent=profile.aiReady?'AI stylist · catalogue-grounded':'Catalogue stylist · AI connection pending';
+ if($('#stylistForm')){$('#stylistForm').onsubmit=async event=>{event.preventDefault();const button=$('#askStylist');button.disabled=true;button.textContent='Finding your pieces…';try{const result=await api('stylist',{message:$('#styleMessage').value,budget:Number($('#styleBudget').value),occasion:$('#styleOccasion').value,finish:$('#styleFinish').value,category:$('#styleCategory').value});displayStylist(result);loadHistory();}catch(error){$('#stylistResult').textContent=error.message;if(error.status===401)showError(error);}finally{button.disabled=false;button.textContent='Find my pieces →';}};loadHistory();}
+ if($('#promoForm'))$('#promoForm').onsubmit=async event=>{event.preventDefault();try{await api('quote',{promo:$('#promoCode').value});promoApplied=$('#promoCode').value.trim().toUpperCase()==='GOLDEN';$('#promoStatus').textContent=promoApplied?'GOLDEN validated by server.':'Offer removed.';await renderCheckout();}catch(error){promoApplied=false;$('#promoStatus').textContent=error.message;await renderCheckout();}};
+ if($('#placeOrder')){let key=crypto.randomUUID();$('#placeOrder').onclick=async()=>{const b=$('#placeOrder');b.disabled=true;try{const {order}=await api('orders',{requestId:key,promo:promoApplied?'GOLDEN':''});key=crypto.randomUUID();promoApplied=false;acceptState(await api('state'));$('#orderStatus').textContent='Test order '+order.id.slice(0,8)+' saved. No payment or delivery. View it in My orders.';}catch(error){$('#orderStatus').textContent=error.message;b.disabled=false;}};}
+ if($('#accountBag'))$('#accountBag').onclick=()=>{renderBag();$('#bagDialog').showModal();};
+ }catch(error){toast('Unable to load the store: '+error.message);if($('#products'))$('#products').innerHTML='<p>We could not load the catalogue. Please reload to try again.</p>';}
+}
+
+// Progressive enhancement: content stays visible when motion is disabled.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+ const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (entry.isIntersecting) {entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+ }), {threshold:0.06});
+ document.querySelectorAll('.editorial, .craft-section, .look-story').forEach(el => {el.classList.add('reveal-ready');observer.observe(el);});
+}

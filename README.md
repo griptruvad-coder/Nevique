@@ -1,0 +1,103 @@
+# NEVIQUE — Full-stack edition
+
+Jewellery storefront with 13 pages, expandable category navigation, persistent account data and a personal stylist.
+
+## Run locally (Node 22.13+; Node 24 recommended)
+
+No dependency installation required.
+
+```sh
+npm run build
+npm run dev
+```
+
+Open http://localhost:4173. The local server uses a clearly labelled local preview identity and creates `.local/nevique.sqlite`. It does not implement production login. Never expose the local development server on the public internet.
+
+```sh
+npm test
+```
+
+## Architecture
+
+- `public/`: HTML, CSS, browser logic, images. Static page shell with API-backed products/state.
+- `worker/api.js`: Worker APIs, validation, request identity, server pricing, recommendations and optional AI explanation.
+- `worker/catalogue.js`: sample catalogue seeds. Values are in integer paise. Seeds use INSERT OR IGNORE, so changes to existing products require an explicit data update.
+- `drizzle/0000_store.sql`: schema-only migration for products, bags, wishlist, orders, stylist sessions and rate limits.
+- `scripts/build.mjs`: embeds static assets into the Worker output under `dist/server/index.js`.
+- `scripts/dev.mjs`: Node development server with SQLite, using the same Worker request handler.
+- `tests/store.test.mjs`: budget correctness, authorization, CSRF, ownership isolation, server pricing, coupon eligibility, test-order idempotency and saved stylist history.
+
+Hosted storage uses Cloudflare D1 as `DB`. Hosted identity comes from Sites' authenticated-user headers. Sign-in/out routes belong to the hosting platform. Production code never trusts a browser-provided account ID. The local demo identity is only set by the development server.
+
+## APIs
+
+GET /api/products — catalogue with category, finish, occasion, max and q filters
+GET /api/me — identity and capability status
+GET /api/state — current user's bag and wishlist
+POST /api/cart — absolute quantity for a product/size, zero removes it
+POST /api/wishlist — saved boolean for a product
+POST /api/quote — server price and first-order GOLDEN validation
+GET/POST /api/orders — read own orders / save an idempotent test order
+POST /api/stylist — budget/occasion/finish/category recommendations
+GET /api/stylist/history — own saved discoveries
+
+Writes require same-origin requests and authenticated identity. No client-supplied price or total is used to place a test order. Orders snapshot current catalogue prices. GOLDEN applies only before the account's first saved test order. Test orders do not charge, ship or reserve inventory.
+
+## Personal stylist
+
+A functional deterministic catalogue matcher runs without an API key. It parses basic budget/finish/category/occasion preferences, checks availability, ranks pieces and builds combinations whose combined price stays within the budget. Natural-language parsing is intentionally limited and is not an LLM; structured inputs are available. It saves the most recent 20 sessions per account. Rate limited to 20 requests per user per minute.
+
+Optional server-side generative explanations use OpenAI Chat Completions. Configure `OPENAI_API_KEY` and `AI_MODEL` as production secrets/environment values (never in public files). Without both, the interface explicitly reports catalogue mode / AI connection pending. Provider errors fall back to verified catalogue matches. AI receives customer preferences and matched products, not authentication headers or the rest of the account. Catalogue cards and combination totals always come from deterministic server selection.
+
+For local testing, export these variables before `npm run dev`; `.env.example` documents names. The local script does not automatically load .env files.
+
+## Navigation and commerce scope
+
+All jewellery, gold-tone, crystal/stone, earrings, daily/office, festive, wedding guest, gifting, price and More sections lead to working filters/pages. Account includes saved test orders; wishlist and bag persist on the server. Four sample products are currently seeded; some narrow filters may have no results.
+
+This is a full-stack **test store**, not a live merchant checkout. Payment gateway, customer email/password/OTP login, delivery, real stock operations, verified material claims, tax calculation, refunds and a merchant admin console are not configured. Hosted login currently uses ChatGPT. No real order or delivery can be purchased here. Connect the merchant's provider credentials and real catalogue/policies before commerce launch.
+
+## Deployment
+
+The connected Site uses `.openai/hosting.json`, Worker output and D1 migrations. The distributable ZIP omits Site identity, repository metadata, local database, credentials and generated deployment archive. For another Worker host, bind `DB`, apply the SQL migration, deploy `dist/server/index.js`, and adapt production identity to that host's verified authentication middleware. Never accept identity headers directly from arbitrary internet clients.
+
+## Image sources
+
+Unsplash sample photography; replace with owned, accurate catalogue photos before launch:
+- hero.jpg: https://images.unsplash.com/photo-1617038220319-276d3cfab638
+- necklace.jpg: https://images.unsplash.com/photo-1599643477877-530eb83abc8e
+- rings.jpg: https://images.unsplash.com/photo-1605100804763-247f67b3557e
+- bracelet.jpg: https://images.unsplash.com/photo-1611591437281-460bfbe1220a
+
+Google Fonts: Italiana and DM Sans, with system fallbacks.
+
+
+## Edition 06: quiet luxury
+Ivory / deep maroon / muted gold; doubled section spacing; checkout-only offer; reduced-motion support; compact stylist launcher. Product and packaging visuals are AI-generated illustrative concepts, not supplier evidence. Materials, plating microns and anti-tarnish testing are explicitly unverified.
+
+Photography prompt direction (built-in image generation): preserve reference jewellery; warm ivory limestone seamless surface, soft upper-left studio daylight, restrained warm grade, 45-degree overhead composition, full product centered. Packaging: matching ivory box with muted gold NEVIQUE wordmark. Assets: public/assets/{hero,necklace,rings,bracelet,packaging}.jpg.
+
+## Edition 07
+- On-model close-up in the signature editorial; opaque ivory header.
+- The sample halo ring is replaced by The Everyday Band (gold tone); seed upgrade is conditional on the old product name and preserves price, inventory and historical order snapshots.
+- Unverified materials/craft panels removed from customer surfaces.
+- Subtle planned free-shipping/COD/7-day-return strip; no live fulfilment implied.
+- Contact, Privacy, Terms, Shipping and Returns pages added. These describe the current preview, not approved live-sales policies.
+- Social/contact icons are black outline links to the contact preview. The supplied sample email nevique@gmail.com is not verified and has no mailto link; phone is masked. Do not activate until the business confirms ownership.
+- Before real sales: supply verified business identity/address, official contacts, approved delivery/return/refund timings, product specs, payment integration and legal review. Policy pages alone do not guarantee gateway approval.
+- Added image prompts (built-in image generation): warm studio close-up of an adult model wearing the reference hoop; plain gold-tone stacking band on warm ivory limestone. Files: public/assets/on-model.jpg and public/assets/rings.jpg. Illustrative imagery.
+
+## Edition 09: signature, not sale
+Homepage hooks (public/hook.js, "Edition 08/09" blocks at the end of public/style.css):
+- Gold ribbon: The Signature Collection · complimentary gift boxing · handwritten notes · private styling on WhatsApp.
+- Hero "Gold that keeps up with you." with line reveal, 3-image crossfade (on-model → band → pendant), slow zoom, gold light sweep and a "Shop the look" tag.
+- Shop by moment chips (Everyday / Office / Date night / Wedding guest).
+- Private styling section (replaces the Drop/countdown): 3 steps + WhatsApp number request.
+- 3-tap quiz: for me/gift → minimal/statement → when it will be worn (no price step).
+- Gifting hook, gold shimmer on product hover, bag pulse on add. Motion respects prefers-reduced-motion.
+Positioning: no "from ₹", "budget", "under ₹" or COD language on customer surfaces (stylist "Spend up to", gifting "Price", finish menu "Golden finish / Silver finish", footer "Shipping & delivery"). Policy pages still describe COD as a planned option.
+Catalogue: Everyday Band description now reads "warm golden finish". Hosted D1 seeds use INSERT OR IGNORE, so update that row explicitly on an existing database.
+
+Before launch:
+- The private-styling form is a preview: it only remembers the request on that browser and sends the number nowhere. Wire it to WhatsApp Business / a real endpoint and add consent wording before collecting numbers.
+- Do not describe pieces as gold, 18K or "high quality gold" unless the supplier confirms the metal and plating. Copy currently says "golden finish".
