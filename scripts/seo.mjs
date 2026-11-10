@@ -96,6 +96,8 @@ const footer = () => {
 };
 
 const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script>';
+// Categories with a live virtual try-on (public/tryon.js). Keep in step with PIECES in that file.
+const TRY_ON = new Set(['Earrings', 'Necklaces']);
 function page({headHtml, main, scripts = SCRIPTS}) {
   return shell.replace('<!--HEAD-->', headHtml).replace('<!--MAIN-->', main).replace('<!--FOOTER-->', footer()).replace('<!--SCRIPTS-->', scripts);
 }
@@ -112,7 +114,7 @@ for (const p of catalogue) {
   const cat = CATEGORIES[p.category];
   const url = SITE + '/' + p.slug + '.html';
   const productLd = {'@context': 'https://schema.org', '@type': 'Product', name: p.name, image: [abs(imgOf(p))], description: p.description, sku: p.sku, brand: {'@type': 'Brand', name: BRAND}, category: `Jewellery > ${p.category}`, offers: {'@type': 'Offer', url, priceCurrency: 'INR', price: (p.price / 100).toFixed(2), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', itemCondition: 'https://schema.org/NewCondition', seller: {'@type': 'Organization', name: BRAND}}};
-  const html = page({headHtml: head({title: productTitle(p), desc: productDesc(p), path: p.slug + '.html', image: imgOf(p), type: 'product', ld: [productLd, crumbsLd([['Home', ''], [p.category, cat.file], [p.name, p.slug + '.html']])]}), main: productMain(p)});
+  const html = page({headHtml: head({title: productTitle(p), desc: productDesc(p), path: p.slug + '.html', image: imgOf(p), type: 'product', ld: [productLd, crumbsLd([['Home', ''], [p.category, cat.file], [p.name, p.slug + '.html']])]}), main: productMain(p), scripts: TRY_ON.has(p.category) ? SCRIPTS + '<script src="tryon.js" defer></script>' : SCRIPTS});
   writeFileSync(`public/${p.slug}.html`, html);
 }
 

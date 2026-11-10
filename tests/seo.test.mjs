@@ -54,3 +54,22 @@ test('no inline event handlers or inline scripts (CSP script-src self)', () => {
     assert.ok(!/<script>(?!\s*$)/.test(html), f + ' has inline script');
   }
 });
+
+test('virtual try-on is wired only into earring and necklace pages, with camera allowed for this site only', async () => {
+  const {catalogue} = await import('../worker/catalogue.js');
+  const {readFileSync, existsSync} = await import('node:fs');
+  const tryOn = readFileSync('public/tryon.js', 'utf8');
+  for (const p of catalogue) {
+    const html = readFileSync(`public/${p.slug}.html`, 'utf8');
+    const expected = ['Earrings', 'Necklaces'].includes(p.category);
+    assert.equal(html.includes('<script src="tryon.js" defer></script>'), expected, p.slug);
+    assert.equal(tryOn.includes(`'${p.slug}':`), expected, `${p.slug} try-on config`);
+  }
+  for (const f of ['public/_headers', 'worker/api.js']) {
+    const s = readFileSync(f, 'utf8');
+    assert.match(s, /camera=\(self\)/, f);
+    assert.match(s, /script-src 'self';/, f);
+    assert.match(s, /connect-src 'self';/, f);
+  }
+  for (const f of ['face-api.js', 'models/tiny_face_detector_model.bin', 'models/tiny_face_detector_model-weights_manifest.json', 'models/face_landmark_68_model.bin', 'models/face_landmark_68_model-weights_manifest.json']) assert.ok(existsSync('public/vendor/' + f), f);
+});

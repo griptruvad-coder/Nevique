@@ -158,3 +158,16 @@ CSP (`script-src 'self'`, images from self + images.unsplash.com), HSTS, X-Frame
 5. **Persistent database**: Render free tier resets SQLite on every deploy. Add a persistent disk or hosted database before customers sign up.
 6. **Product truth**: replace sample names, prices and Unsplash photos with NEVIQUE's own pieces and photography; add confirmed material/plating details to the catalogue and spec table.
 7. **Email**: password reset and order emails are not built yet (needs an email provider).
+
+## Edition 12: The Mirror (virtual try-on)
+
+Live try-on for earrings and necklaces, on product pages (`Try it on` button and gallery pill), from the homepage band, or by opening any of those product pages with `#tryon`.
+
+- `public/tryon.js`: the feature. Camera or uploaded photo, face tracking, drawing, photo capture with the NEVIQUE wordmark, save/share, add to bag, switching pieces without leaving the mirror.
+- `public/vendor/face-api.js` and `public/vendor/models/`: face tracking (@vladmandic/face-api 1.7.15, MIT, licence alongside). About 1.9 MB, loaded only when a visitor opens the mirror. Self-hosted so the Content-Security-Policy stays `script-src 'self'; connect-src 'self'`.
+- Privacy: frames and photos are processed in the browser and never sent anywhere. `Permissions-Policy` now allows the camera for this origin only (`camera=(self)`), in both `worker/api.js` and `public/_headers`. The camera needs HTTPS (or localhost).
+- Adding a piece: add its slug to `PIECES` in `public/tryon.js`, and its category to `TRY_ON` in `scripts/seo.mjs` if new. `npm test` checks the two stay in step.
+
+**The jewellery in the mirror is drawn, not photographed.** Each piece is a gold illustration of its shape (hoop, drop, stud, chain, pendant), sized against face width. It is not a faithful picture of the product. Once real pieces are photographed, export each as a transparent PNG cut-out and set `art: 'assets/tryon/<slug>.png'` (optional `artWidth`, a fraction of face width) on that piece: earrings hang from the image's top centre, necklaces use it as the pendant. The `art` path has not been exercised with a real cut-out yet.
+
+Known limits: placement is estimated from 68 face landmarks, so hair over the ear is not detected, and necklaces assume an upright body under the chin (a strongly leaning pose shifts them). Rings and bracelets are not supported (that needs hand tracking). Tested in Chromium with a simulated camera, not yet on physical iOS/Android devices.
