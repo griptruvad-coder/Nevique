@@ -180,6 +180,7 @@ for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !ski
   html = html.replace(/<footer>[\s\S]*?<\/footer>/, footer());
   html = html.replace(/<script src="data\.js"[^>]*><\/script>/, '<script src="data.js" defer></script>').replace(/<script src="app\.js"[^>]*><\/script>/, '<script src="app.js" defer></script>').replace(/<script src="hook\.js"[^>]*><\/script>/, '<script src="hook.js" defer></script>');
   html = html.replace(LAUNCH_RE, NIVI_LAUNCHER);
+  if (file === 'stylist.html') html = html.replace(/<span class="stylist-monogram[^"]*">[\s\S]*?<\/span>(<strong class="nivi-hello">[^<]*<\/strong>)?/, `<span class="stylist-monogram nivi-host">${niviSvg('nivi nivi-stylist')}</span><strong class="nivi-hello">Hi, I'm Nivi.</strong>`);
   if (!html.includes('nivi.js')) html = html.replace(/(<script src="enhance\.js" defer><\/script>)/, '$1<script src="nivi.js" defer></script>');
   if (!html.includes('enhance.js')) html = html.replace(/(<script src="app\.js" defer><\/script>)/, '$1<script src="enhance.js" defer></script>');
   if (file === 'index.html' && !html.includes('id="homeFaq"')) html = html.replace('</main>', faqHtml(HOME_FAQ).replace('<section class="section faq-block">', '<section class="section faq-block" id="homeFaq">') + '</main>');
