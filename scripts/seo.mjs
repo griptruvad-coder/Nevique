@@ -4,6 +4,7 @@
 // - Writes sitemap.xml, robots.txt, site.webmanifest and 404.html.
 import {readFileSync, writeFileSync, readdirSync} from 'node:fs';
 import {catalogue} from '../worker/catalogue.js';
+import {niviSvg, NIVI_LAUNCHER} from './nivi-art.mjs';
 
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
 const SITE = config.siteUrl.replace(/\/$/, '');
@@ -52,6 +53,7 @@ const PAGES = {
   'gifting.html': {title: `Jewellery Gifts for Her — The Gift Edit | ${BRAND}`, desc: 'Thoughtful jewellery gifts, presented in the ivory NEVIQUE box with a handwritten note. Find a piece for birthdays, anniversaries and celebrations.', priority: '0.8'},
   'edit.html': {title: `The Golden Hour Edit | ${BRAND}`, desc: 'Warm gold, considered shapes. A curated edit of NEVIQUE pieces for long evenings and slow weekends.', priority: '0.7'},
   'story.html': {title: `Our World — About ${BRAND}`, desc: `Jewellery with feeling. The story behind ${BRAND} and the way we design pieces to be worn every day.`, priority: '0.6'},
+  'catalogue.html': {title: `The Signature Catalogue — Every Piece, Every Chapter | ${BRAND}`, desc: `Browse the ${BRAND} catalogue: golden earrings, necklaces, rings and bracelets in four chapters, with prices and the moments each piece is made for.`, priority: '0.85', generated: true},
   'stylist.html': {title: `Personal Jewellery Stylist | ${BRAND}`, desc: 'Tell us the occasion and your style. The NEVIQUE stylist suggests pieces and complete pairings from the collection.', priority: '0.6'},
   'care.html': {title: `Jewellery Care, Ring Size Guide & FAQs | ${BRAND}`, desc: 'How to care for your NEVIQUE jewellery, find your ring size and get answers before you shop.', priority: '0.5'},
   'contact.html': {title: `Contact Us | ${BRAND}`, desc: `Get in touch with ${BRAND} for help with pieces, sizing, gifting and orders.`, priority: '0.4'},
@@ -88,18 +90,19 @@ const footer = () => {
   const cats = Object.entries(CATEGORIES);
   return `<footer><section class="newsletter" aria-labelledby="newsTitle"><div><div class="eyebrow">THE NEVIQUE LETTER</div><h2 id="newsTitle">New pieces, <em>first.</em></h2><p>Occasional letters about new pieces, styling notes and private previews. Never more than twice a month.</p></div><form class="news-form" id="newsForm" novalidate><label for="newsEmail" class="sr-only">Email address</label><div class="news-row"><input id="newsEmail" type="email" autocomplete="email" placeholder="Your email address" required maxlength="254"><button class="cta solid" type="submit">Subscribe</button></div><label class="news-consent"><input type="checkbox" id="newsConsent" required> I agree to receive emails from ${BRAND}. I can unsubscribe at any time.</label><p id="newsStatus" role="status"></p></form></section>` +
     `<div class="footer-grid"><div class="footer-brand"><a href="index.html" class="wordmark">${BRAND}</a><p>Made to be worn. Every day.</p><div class="social-links"><a href="contact.html#instagram" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg></a><a href="contact.html#whatsapp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/><path d="m8 7 2 3-1 1c1 2 2 3 4 4l1-1 3 2c-1 3-4 2-7 0S5 9 8 7Z"/></svg></a><a href="contact.html#email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a></div></div>` +
-    `<div><h3>Shop</h3>${cats.map(([c, m]) => `<a href="${m.file}">${c}</a>`).join('')}<a href="collection.html">All jewellery</a><a href="gifting.html">Gifting</a></div>` +
+    `<div><h3>Shop</h3>${cats.map(([c, m]) => `<a href="${m.file}">${c}</a>`).join('')}<a href="collection.html">All jewellery</a><a href="catalogue.html">The catalogue</a><a href="gifting.html">Gifting</a></div>` +
     `<div><h3>Client care</h3><a href="contact.html">Contact us</a><a href="stylist.html">Personal styling</a><a href="care.html">Jewellery care & ring sizes</a><a href="shipping.html">Shipping & delivery</a><a href="refund.html">Returns & cancellation</a><a href="account.html">Track your order</a></div>` +
     `<div><h3>${BRAND}</h3><a href="story.html">Our world</a><a href="edit.html">The golden hour edit</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms & conditions</a></div></div>` +
     `<nav class="popular" aria-label="Popular searches"><h3>Popular searches</h3><p>${catalogue.map(p => `<a href="${p.slug}.html">${esc(p.name.replace(/^The /, ''))}</a>`).join('')}<a href="earrings.html">Golden hoop earrings</a><a href="necklaces.html">Layered necklaces</a><a href="rings.html">Signet rings</a><a href="bracelets.html">Festive bangles</a><a href="gifting.html">Jewellery gifts for her</a></p></nav>` +
     `<div class="footer-bottom"><span>© ${new Date().getFullYear()} ${BRAND}</span><span>INDIA · INR ₹</span></div></footer>`;
 };
 
-const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script>';
+const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script><script src="nivi.js" defer></script>';
+const LAUNCH_RE = /<a class="stylist-launch[\s\S]*?<\/a>/;
 // Categories with a live virtual try-on (public/tryon.js). Keep in step with PIECES in that file.
 const TRY_ON = new Set(['Earrings', 'Necklaces']);
 function page({headHtml, main, scripts = SCRIPTS}) {
-  return shell.replace('<!--HEAD-->', headHtml).replace('<!--MAIN-->', main).replace('<!--FOOTER-->', footer()).replace('<!--SCRIPTS-->', scripts);
+  return shell.replace('<!--HEAD-->', headHtml).replace('<!--MAIN-->', main).replace('<!--FOOTER-->', footer()).replace('<!--SCRIPTS-->', scripts).replace('<!--LAUNCHER-->', NIVI_LAUNCHER);
 }
 
 // ---------- Product pages ----------
@@ -132,11 +135,42 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
   PAGES[c.file] = {priority: '0.9', generated: true};
 }
 
+// ---------- The Signature Catalogue (lookbook page + data for Nivi's chat panel) ----------
+{
+  const OCC = {daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'};
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+  const pad = n => String(n).padStart(2, '0');
+  const chapters = Object.entries(CATEGORIES).map(([name, c], i) => ({name, id: name.toLowerCase(), c, roman: ROMAN[i], items: catalogue.filter(p => p.category === name)}));
+  let n = 0;
+  const pieceHtml = p => {
+    n++;
+    return `<article class="cat-piece" data-occasions="${p.occasions.join(' ')}"><a class="cat-photo" href="${p.slug}.html" tabindex="-1" aria-hidden="true"><img src="${esc(imgOf(p))}" alt="" loading="lazy" width="1000" height="1250"><span class="cat-no">Nº ${pad(n)}</span>${p.badge ? `<span class="cat-badge">${esc(p.badge)}</span>` : ''}</a>` +
+      `<div class="cat-copy"><div class="eyebrow">${esc(p.label)}</div><h3><a href="${p.slug}.html">${esc(p.name)}</a></h3><p>${esc(p.description)}</p><ul class="cat-tags" aria-label="Made for">${p.occasions.map(o => `<li>${OCC[o] || esc(o)}</li>`).join('')}</ul>` +
+      `<div class="cat-foot"><span class="cat-price">${rupees(p.price)}</span><a class="cat-link" href="${p.slug}.html" aria-label="Discover ${esc(p.name)}">Discover →</a></div></div></article>`;
+  };
+  const chaptersHtml = chapters.map(ch => `<section class="cat-chapter" id="${ch.id}" aria-labelledby="ch-${ch.id}"><div class="cat-chapter-head"><span class="cat-roman" aria-hidden="true">${ch.roman}</span><div><div class="eyebrow">CHAPTER ${ch.roman} · ${pad(ch.items.length)} PIECES</div><h2 id="ch-${ch.id}">${ch.c.h1}</h2><p>${esc(ch.c.intro)}</p></div>${niviSvg('nivi nivi-peek')}</div><div class="cat-grid">${ch.items.map(pieceHtml).join('')}</div></section>`).join('');
+  const usedOcc = Object.keys(OCC).filter(o => catalogue.some(p => p.occasions.includes(o)));
+  const main = `<main id="main" class="catalogue-page">` +
+    `<section class="cat-cover"><div class="cat-cover-copy"><div class="eyebrow">THE ${BRAND} CATALOGUE · VOL. 01 · ${new Date().getFullYear()}</div><h1>The Signature <em>Catalogue.</em></h1><p>${catalogue.length} pieces, ${chapters.length} chapters. Golden finishes made to be worn every day and kept for years.</p><div class="cat-actions"><a class="cta light" href="#contents">Begin browsing <span>↓</span></a><button class="cat-print" type="button" id="catPrint">Save as PDF</button></div></div>` +
+    `<div class="cat-cover-buddy"><p class="nivi-say">Hi, I'm Nivi! Let me show you around ✨</p>${niviSvg('nivi nivi-xl')}<span class="nivi-shadow" aria-hidden="true"></span></div></section>` +
+    `<nav class="cat-contents" id="contents" aria-label="Catalogue chapters"><div class="eyebrow">CONTENTS</div><ol>${chapters.map(ch => `<li><a href="#${ch.id}"><span class="cat-roman">${ch.roman}</span><span>${ch.name}</span><small>${pad(ch.items.length)} pieces</small><span aria-hidden="true">→</span></a></li>`).join('')}</ol></nav>` +
+    `<div class="cat-filter" role="group" aria-label="Filter the catalogue by moment"><button type="button" class="active" data-occ="all" aria-pressed="true">All moments</button>${usedOcc.map(o => `<button type="button" data-occ="${o}" aria-pressed="false">${OCC[o]}</button>`).join('')}</div><p class="cat-count" id="catCount" role="status"></p>` +
+    chaptersHtml +
+    `<section class="cat-outro">${niviSvg('nivi nivi-md')}<div class="eyebrow">STILL DECIDING?</div><h2>Ask <em>Nivi.</em></h2><p>Tap Nivi in the corner of any page to flip through this catalogue in a chat, or tell our stylist the occasion and get three pieces picked for you.</p><div class="cat-actions"><button class="cta solid" type="button" data-nivi-open>Chat with Nivi <span>→</span></button><a class="cat-link" href="stylist.html">Personal stylist →</a></div></section></main>`;
+  const itemList = {'@context': 'https://schema.org', '@type': 'ItemList', name: `The ${BRAND} Signature Catalogue`, itemListElement: catalogue.map((p, i) => ({'@type': 'ListItem', position: i + 1, url: SITE + '/' + p.slug + '.html', name: p.name}))};
+  writeFileSync('public/catalogue.html', page({headHtml: head({...PAGES['catalogue.html'], path: 'catalogue.html', ld: [crumbsLd([['Home', ''], ['Catalogue', 'catalogue.html']]), itemList]}), main}));
+  // Same catalogue, as data, for the chat panel (public/nivi.js).
+  writeFileSync('public/catalogue.json', JSON.stringify({
+    chapters: chapters.map(ch => ({name: ch.name, id: ch.id, roman: ch.roman, intro: ch.c.intro})),
+    occasions: OCC,
+    pieces: catalogue.map(p => ({id: p.id, slug: p.slug, name: p.name, category: p.category, price: p.price, image: imgOf(p), label: p.label, badge: p.badge || '', occasions: p.occasions}))
+  }));
+}
 // ---------- 404 ----------
 writeFileSync('public/404.html', page({headHtml: head({...PAGES['404.html'], path: '404.html'}), main: `<main id="main"><section class="section not-found"><div class="eyebrow">ERROR 404</div><h1>This piece has <em>slipped away.</em></h1><p>The page you are looking for has moved or no longer exists. Let us take you somewhere beautiful instead.</p><div class="nf-links"><a class="cta solid" href="collection.html">Explore the collection</a><a class="text-link" href="index.html">Back to home →</a></div><div class="products" id="relatedProducts"></div></section></main>`}));
 
 // ---------- Rewrite head + footer of every hand-written page ----------
-const skip = new Set(catalogue.map(p => p.slug + '.html').concat(Object.values(CATEGORIES).map(c => c.file), ['404.html']));
+const skip = new Set(catalogue.map(p => p.slug + '.html').concat(Object.values(CATEGORIES).map(c => c.file), ['404.html', 'catalogue.html']));
 for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !skip.has(f))) {
   const meta = PAGES[file];
   if (!meta) { console.warn('No SEO metadata for', file); continue; }
@@ -145,6 +179,8 @@ for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !ski
   html = html.replace(/<head>[\s\S]*?<\/head>/, head({...meta, path: meta.path ?? file, ld}));
   html = html.replace(/<footer>[\s\S]*?<\/footer>/, footer());
   html = html.replace(/<script src="data\.js"[^>]*><\/script>/, '<script src="data.js" defer></script>').replace(/<script src="app\.js"[^>]*><\/script>/, '<script src="app.js" defer></script>').replace(/<script src="hook\.js"[^>]*><\/script>/, '<script src="hook.js" defer></script>');
+  html = html.replace(LAUNCH_RE, NIVI_LAUNCHER);
+  if (!html.includes('nivi.js')) html = html.replace(/(<script src="enhance\.js" defer><\/script>)/, '$1<script src="nivi.js" defer></script>');
   if (!html.includes('enhance.js')) html = html.replace(/(<script src="app\.js" defer><\/script>)/, '$1<script src="enhance.js" defer></script>');
   if (file === 'index.html' && !html.includes('id="homeFaq"')) html = html.replace('</main>', faqHtml(HOME_FAQ).replace('<section class="section faq-block">', '<section class="section faq-block" id="homeFaq">') + '</main>');
   writeFileSync('public/' + file, html);
