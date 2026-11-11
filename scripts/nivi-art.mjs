@@ -19,8 +19,8 @@ const BODY = [
   '..LWLLLLLLLLLL..',
   '.DDDDDDDDDDDDDD.',
   '..GGGGGGGGGGGD..',
-  '..GG..GGGG..GD..',
-  '..GG..GGGG..GD..',
+  '..GGGGGGGGGGGD..',
+  '..GGGGGGGGGGGD..',
   '...PGGGMMGGGPD..',
   '....GGGGGGGD....',
   '.....GGGGGD.....',
@@ -53,7 +53,7 @@ const px = (list, fill) => list.map(([x, y]) => `<rect x="${x}" y="${y}" width="
 export function niviSvg(className = 'nivi') {
   return `<svg class="${className}" viewBox="-1 -3 18 15" shape-rendering="crispEdges" aria-hidden="true" focusable="false">` +
     `<g class="nv-sparkle">${px(SPARKLE, '#fff4cf')}</g>` +
-    `<g class="nv-body">${runs(BODY)}<g class="nv-eyes">${px(EYES, '#2a1518')}${px(EYE_SHINE, '#ffffff')}</g></g>` +
+    `<g class="nv-body">${runs(BODY)}<g class="nv-look"><g class="nv-eyes">${px(EYES, '#2a1518')}${px(EYE_SHINE, '#ffffff')}</g></g></g>` +
     `<g class="nv-foot nv-foot-l">${px(FEET[0], PALETTE.F)}</g><g class="nv-foot nv-foot-r">${px(FEET[1], PALETTE.F)}</g>` +
     `</svg>`;
 }

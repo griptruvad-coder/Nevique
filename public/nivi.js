@@ -33,6 +33,27 @@
     });
   }
 
+  // ---------- Blinking (every Nivi on the page, at natural random intervals) ----------
+  // Class toggles rather than a CSS loop, so the blink also works with reduced motion (it just snaps).
+  const blinkOnce = () => document.querySelectorAll('svg.nivi').forEach(svg => {
+    setTimeout(() => { svg.classList.add('blink'); setTimeout(() => svg.classList.remove('blink'), 150); }, Math.random() * 120);
+  });
+  let beat = 0;
+  (function blinkLoop() {
+    setTimeout(() => {
+      if (!document.hidden) {
+        blinkOnce();
+        if (Math.random() < 0.3) setTimeout(blinkOnce, 300); // sometimes a double blink
+        if (++beat % 3 === 0) { // now and then, a little look around
+          const side = Math.random() < 0.5 ? 'look-l' : 'look-r';
+          document.querySelectorAll('svg.nivi').forEach(svg => svg.classList.add(side));
+          setTimeout(() => document.querySelectorAll('svg.nivi').forEach(svg => svg.classList.remove('look-l', 'look-r')), 1300);
+        }
+      }
+      blinkLoop();
+    }, 1800 + Math.random() * 2600);
+  })();
+
   if (!launcher) return;
 
   // ---------- Chat panel ----------
