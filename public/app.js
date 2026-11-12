@@ -25,7 +25,14 @@ const pageCategory = document.querySelector('main[data-category]')?.dataset.cate
 let category = pageCategory || (['Earrings', 'Necklaces', 'Rings', 'Bracelets'].includes(params.get('category')) ? params.get('category') : 'All');
 let wishlist = params.get('wishlist') === '1';
 let toastTimer;
-let promoApplied = false;
+// Offers: the applied coupon and chosen payment method live on this browser; the server re-validates both on every quote and order.
+const COUPON_KEY = 'nevique-coupon', PAY_KEY = 'nevique-pay';
+let appliedCoupon = String(read(COUPON_KEY, '') || '');
+let payMethod = read(PAY_KEY, 'prepaid') === 'cod' ? 'cod' : 'prepaid';
+let offers = null, autoApplied = false;
+function setCoupon(code) { appliedCoupon = code || ''; if (appliedCoupon) persist(COUPON_KEY, appliedCoupon); else try { localStorage.removeItem(COUPON_KEY); } catch {} }
+function setPayment(method) { payMethod = method === 'cod' ? 'cod' : 'prepaid'; persist(PAY_KEY, payMethod); }
+async function loadOffers(force) { if (!offers || force) offers = await api('coupons'); return offers; }
 function save() {
   $('#bagCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
   $('#wishCount').textContent = wishes.length;
@@ -189,7 +196,7 @@ boot();
 async function api(path, data) {
   const response = await fetch('/api/' + path, data === undefined ? {credentials:'same-origin'} : {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const result = await response.json();
-  if (!response.ok) { const error = new Error(result.error || 'Request failed'); error.status=response.status; throw error; }
+  if (!response.ok) { const error = new Error(result.error || 'Request failed'); error.status=response.status; error.field=result.field; throw error; }
   return result;
 }
 function showError(error) { toast(error.message); if(error.status===401)location.href=signinUrl(); }
@@ -198,18 +205,61 @@ async function changeCart(id,size,qty) { const state=await api('cart',{id,size,q
 async function addToBag(id,size,qty) { const previous=cart.find(p=>p.id===id&&p.size===size);await changeCart(id,size,(previous?.qty||0)+qty);toast('Saved to your account bag.'); }
 async function toggleWish(id) { acceptState(await api('wishlist',{id,saved:!wishes.includes(id)})); }
 let quoteSequence=0;
-async function renderCheckout() {
+const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function checkoutPin(){const f=$('#shipForm');const pin=f?.elements.pincode?.value||'';return /^[1-9]\d{5}$/.test(pin)?pin:'';}
+function couponStatus(text,kind){const s=$('#couponStatus');if(!s)return;s.textContent=text||'';s.className='coupon-status'+(kind?' '+kind:'');}
+async function renderCouponList(){
+ const root=$('#couponList');if(!root||!currentUser)return;
+ let data;try{data=await loadOffers();}catch{root.innerHTML='';return;}
+ root.innerHTML=data.coupons.map(c=>{const on=c.code===appliedCoupon;return `<article class="coupon-chip${on?' on':''}${c.eligible?'':' off'}"><div class="coupon-chip-top"><span class="coupon-code">${escapeText(c.code)}</span>${c.claimed?'<span class="coupon-saved">Saved</span>':''}${c.eligible?`<button type="button" class="coupon-apply" data-coupon="${escapeText(c.code)}" aria-pressed="${on}">${on?'Applied ✓':'Apply'}</button>`:''}</div><b>${escapeText(c.title)}</b><small>${escapeText((c.terms||[]).join(' · '))}</small>${c.eligible?'':`<small class="coupon-why">${escapeText(c.reason||'')}</small>`}</article>`;}).join('');
+ root.querySelectorAll('[data-coupon]').forEach(b=>b.onclick=()=>{if(b.dataset.coupon===appliedCoupon){setCoupon('');couponStatus('Coupon removed.');renderCheckout();return;}applyCoupon(b.dataset.coupon);});
+}
+async function applyCoupon(code){code=String(code||'').trim().toUpperCase().replace(/\s+/g,'');if(!code){couponStatus('Enter a coupon code.','bad');return;}
+ const prev=appliedCoupon;setCoupon(code);const ok=await renderCheckout({fromApply:true});
+ if(!ok&&prev&&prev!==code){setCoupon(prev);renderCheckout();}}
+async function renderCheckout(opts={}) {
  if(!$('#checkoutItems'))return;
  $('#checkoutItems').innerHTML=cart.length?cart.map(bagLine).join(''):'<div class="empty-state"><h2>Your bag is empty.</h2><a class="text-link" href="collection.html">Explore the collection →</a></div>';
- if(!currentUser){$('#checkoutTotal').innerHTML='<a href="signin.html?return_to=%2Fcheckout.html">Sign in to review your bag →</a>';return;}
+ if(!currentUser){$('#checkoutTotal').innerHTML='<a href="signin.html?return_to=%2Fcheckout.html">Sign in to review your bag →</a>';if($('#couponBox'))$('#couponBox').hidden=true;return;}
+ if($('#couponBox'))$('#couponBox').hidden=false;
+ // Auto-apply a coupon the customer unlocked (e.g. from the welcome popup), once per page load.
+ if(!appliedCoupon&&!autoApplied){autoApplied=true;try{const d=await loadOffers();const c=d.coupons.find(x=>x.claimed&&x.eligible);if(c){setCoupon(c.code);opts.auto=c.code;}}catch{}}
  const sequence=++quoteSequence;
- try{const q=await api('quote',{promo:promoApplied?'GOLDEN':''});if(sequence!==quoteSequence)return;$('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>GOLDEN · 10% off</span><strong>−${money(q.discount/100)}</strong></div>`:''}<div class="total grand"><span>Total</span><strong>${money(q.total/100)}</strong></div><p class="demo-note">Inclusive of all taxes. Delivery charges, if any, are confirmed with your order.</p>`;if($('#placeRequest'))$('#placeRequest').disabled=!cart.length;}catch(error){$('#checkoutTotal').textContent=error.message;if($('#placeRequest'))$('#placeRequest').disabled=true;}
+ document.querySelectorAll('input[name=payment]').forEach(r=>r.checked=r.value===payMethod);
+ try{
+  let q;
+  try{q=await api('quote',{promo:appliedCoupon,payment:payMethod,pincode:checkoutPin()});}
+  catch(error){
+   if(error.field==='promo'&&appliedCoupon){const bad=appliedCoupon;setCoupon('');couponStatus(opts.auto?`${bad} could not be applied: ${error.message}`:error.message,'bad');if($('#couponCode'))$('#couponCode').value=bad;q=await api('quote',{promo:'',payment:payMethod,pincode:checkoutPin()});if(sequence!==quoteSequence)return false;paintQuote(q);return false;}
+   if(error.field==='payment'&&payMethod==='cod'){setPayment('prepaid');toast(error.message);return renderCheckout(opts);}
+   throw error;}
+  if(sequence!==quoteSequence)return true;
+  paintQuote(q);
+  if(q.coupon&&(opts.fromApply||opts.auto)){couponStatus(opts.auto?`${q.coupon.code} from your account is applied. You save ${money(q.discount/100)}.`:`${q.coupon.code} applied. You save ${money(q.discount/100)}.`,'ok');if($('#couponCode'))$('#couponCode').value='';}
+  return true;
+ }catch(error){$('#checkoutTotal').textContent=error.message;if($('#placeRequest'))$('#placeRequest').disabled=true;return false;}
+}
+function paintQuote(q){
+ const codFeeText=money(q.cod.fee/100);
+ $('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>${escapeText(q.coupon.code)} · ${escapeText(q.coupon.label)}<button type="button" class="coupon-remove" id="couponRemove" aria-label="Remove coupon ${escapeText(q.coupon.code)}">Remove</button></span><strong>−${money(q.discount/100)}</strong></div>`:''}${q.codFee?`<div class="discount-row fee-row"><span>Cash on delivery fee</span><strong>+${money(q.codFee/100)}</strong></div>`:''}<div class="total grand"><span>Total</span><strong>${money(q.total/100)}</strong></div>${q.discount?`<p class="you-save">You save ${money(q.discount/100)} on this order ✦</p>`:''}<p class="demo-note">Inclusive of all taxes. Delivery charges, if any, are confirmed with your order.</p>`;
+ if($('#couponRemove'))$('#couponRemove').onclick=()=>{setCoupon('');couponStatus('Coupon removed.');renderCheckout();};
+ const cod=$('#payCod');if(cod){cod.disabled=!q.cod.available;cod.closest('.pay-card').classList.toggle('off',!q.cod.available);$('#codNote').textContent=q.cod.available?`Pay in cash or UPI to the courier when it arrives. ${codFeeText} cash handling fee.`:q.cod.reason;}
+ const note=$('#payNote');if(note)note.innerHTML=payMethod==='cod'?`<strong>Cash on delivery</strong><p>Place your order and NEVIQUE will call to confirm it. Keep ${money(q.total/100)} ready in cash or UPI for the courier. Pay online next time to skip the ${codFeeText} fee.</p>`:`<strong>How payment works</strong><p>Place your order and NEVIQUE will confirm availability and delivery with you, then share a secure UPI / card payment link. Nothing is charged until you approve it.</p>`;
+ const btn=$('#placeRequest');if(btn&&!btn.dataset.busy){btn.disabled=!cart.length;btn.textContent=payMethod==='cod'?`Place COD order · ${money(q.total/100)}`:`Place order · ${money(q.total/100)}`;}
+ renderCouponList();
+}
+function setupCheckoutOffers(){
+ const form=$('#couponForm');if(form)form.onsubmit=e=>{e.preventDefault();applyCoupon($('#couponCode').value);};
+ if($('#couponCode'))$('#couponCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);});
+ document.querySelectorAll('input[name=payment]').forEach(r=>r.addEventListener('change',()=>{if(r.checked){setPayment(r.value);renderCheckout();}}));
+ const pin=$('#shipForm')?.elements.pincode;let t;if(pin)pin.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{if(checkoutPin()||!pin.value)renderCheckout();},400);});
 }
 function el(tag,text,className){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 async function renderAccount(){if(!$('#accountInfo'))return;const root=$('#accountInfo');root.replaceChildren();if(!currentUser){root.innerHTML='<p>Sign in to keep your bag, wishlist and orders with you on every device.</p><a class="cta" href="signin.html?return_to=%2Faccount.html">Sign in or create an account →</a>';$('#orderHistory').textContent='Your orders appear here after sign-in.';return;}
  root.append(el('h3',currentUser.name),el('p',currentUser.email?'Signed in as '+currentUser.email+'. Your selections are saved to this account.':'Signed in. Your selections are saved securely to this account.'));if(currentUser.platform){const a=el('a','Sign out','text-link');a.href='/signout-with-chatgpt?return_to=%2F';a.target='_top';root.append(a);}else{const b=el('button','Sign out','text-link');b.onclick=signOut;root.append(b);}
- try{const {orders}=await api('orders');const list=$('#orderHistory');list.replaceChildren();if(!orders.length)list.append(el('p','No orders yet. When you place an order request it will appear here with its status.'));const STATUS={requested:'Order requested · we will confirm shortly',confirmed:'Confirmed',shipped:'On its way',delivered:'Delivered',cancelled:'Cancelled',test_saved:'Saved preview order'};const STEPS=['requested','confirmed','shipped','delivered'];for(const order of orders){const card=el('article',undefined,'order-card');const step=STEPS.indexOf(order.status);const track=el('ol',undefined,'order-track');STEPS.forEach((st,i)=>{const li=el('li',st[0].toUpperCase()+st.slice(1));if(step>=i)li.className='done';track.append(li);});card.append(el('span','ORDER · '+order.id.slice(0,8).toUpperCase(),'eyebrow'),el('h3',money(order.total/100)),el('p',STATUS[order.status]||order.status,'order-status s-'+order.status));if(order.status!=='cancelled'&&step>=0)card.append(track);card.append(el('p',new Date(order.created_at+'Z').toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})),el('p',order.items.map(p=>`${p.name} · ${p.size} × ${p.qty}`).join(' / ')));if(order.ship_city)card.append(el('small',`Delivering to ${order.ship_name}, ${order.ship_city} ${order.ship_pincode}${order.gift_wrap?' · Gift note included':''}`));list.append(card);}}catch(e){$('#orderHistory').textContent=e.message;}
+ renderWallet();try{const {orders}=await api('orders');const list=$('#orderHistory');list.replaceChildren();if(!orders.length)list.append(el('p','No orders yet. When you place an order request it will appear here with its status.'));const STATUS={requested:'Order requested · we will confirm shortly',confirmed:'Confirmed',shipped:'On its way',delivered:'Delivered',cancelled:'Cancelled',test_saved:'Saved preview order'};const STEPS=['requested','confirmed','shipped','delivered'];for(const order of orders){const card=el('article',undefined,'order-card');const step=STEPS.indexOf(order.status);const track=el('ol',undefined,'order-track');STEPS.forEach((st,i)=>{const li=el('li',st[0].toUpperCase()+st.slice(1));if(step>=i)li.className='done';track.append(li);});card.append(el('span','ORDER · '+order.id.slice(0,8).toUpperCase(),'eyebrow'),el('h3',money(order.total/100)),el('p',STATUS[order.status]||order.status,'order-status s-'+order.status));if(order.status!=='cancelled'&&step>=0)card.append(track);card.append(el('p',new Date(order.created_at+'Z').toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})),el('p',order.items.map(p=>`${p.name} · ${p.size} × ${p.qty}`).join(' / ')));const pay=order.payment_method==='cod'?(order.payment_status==='paid'?'Cash on delivery · paid':`Cash on delivery · ${money(order.total/100)} due on delivery`):(order.payment_status==='paid'?'Paid online':'Pay online · secure link after confirmation');card.append(el('p',pay+(order.promo?` · ${order.promo} applied (−${money(order.discount/100)})`:''),'order-pay'));if(order.ship_city)card.append(el('small',`Delivering to ${order.ship_name}, ${order.ship_city} ${order.ship_pincode}${order.gift_wrap?' · Gift note included':''}`));list.append(card);}}catch(e){$('#orderHistory').textContent=e.message;}
 }
+async function renderWallet(){const root=$('#accountOffers');if(!root)return;try{const d=await loadOffers(true);const list=d.coupons.filter(c=>c.claimed||c.eligible);root.innerHTML=list.length?`<div class="wallet">${list.map(c=>`<article class="coupon-chip${c.eligible?'':' off'}"><div class="coupon-chip-top"><span class="coupon-code">${escapeText(c.code)}</span>${c.claimed?'<span class="coupon-saved">Unlocked</span>':''}</div><b>${escapeText(c.title)}</b><small>${escapeText((c.terms||[]).join(' · '))}</small>${c.eligible?'<small class="coupon-ok">Ready to use at checkout</small>':`<small class="coupon-why">${escapeText(c.reason||'')}</small>`}</article>`).join('')}</div>`:'<p>No offers right now. New ones appear here first.</p>';}catch{root.textContent='';}}
 let lastResult=null;
 function displayStylist(result){lastResult=result;const root=$('#stylistResult');root.replaceChildren();root.append(el('span',result.modeLabel,'eyebrow'),el('p',result.text,'stylist-response'));if(result.notice)root.append(el('small',result.notice));
  for(const set of result.sets){const box=el('section',undefined,'style-set');box.append(el('h3',set.name),el('p',`${money(set.total)} total · curated pairing`));const row=el('div',undefined,'set-pieces');for(const p of set.items){const a=el('a');a.href=productUrl(p.id);const img=el('img');img.src=imgSrc(p);img.onerror=()=>{img.onerror=null;img.src=PLACEHOLDER};img.alt=p.name;a.append(img,el('span',p.name),el('small',money(p.price)));row.append(a);}box.append(row);if(set.items.some(p=>p.category==='Rings'))box.append(el('p','Ring in this pairing defaults to US 7. Change the size on its product page if needed.','demo-note'));const add=el('button','Add this pairing to my bag →','text-link');add.onclick=async()=>{add.disabled=true;try{for(const p of set.items)await addToBag(p.id,p.category==='Rings'?'Size 7':'One size',1);toast('Pairing saved to your bag.');}catch(e){showError(e);}finally{add.disabled=false}};box.append(add);root.append(box);}
@@ -219,23 +269,27 @@ async function loadHistory(){if(!$('#stylistHistory')||!currentUser)return;try{c
 // ---- Accounts ----
 function markAccount(){const a=$('#accountBtn');if(!a)return;a.classList.toggle('signed-in',!!currentUser);a.setAttribute('aria-label',currentUser?'Your account ('+currentUser.name+')':'Sign in');a.href=currentUser?'account.html':signinUrl();const i=a.querySelector('.initial');if(i)i.textContent=currentUser?currentUser.name.trim().charAt(0).toUpperCase():'';}
 async function signOut(){try{await api('auth/logout',{});}catch{}location.href='index.html';}
-function safeReturn(){const r=params.get('return_to')||'';return /^\/(?!\/)[^\s]*$/.test(r)&&!r.startsWith('/signin')?r.replace(/^\//,''):'account.html';}
+function safeReturn(){const r=params.get('return_to')||'';return /^\/(?!\/)[^\s]*$/.test(r)&&!r.startsWith('/signin')?(r.replace(/^\//,'')||'index.html'):'account.html';}
 function setupSignin(){const page=$('#authPage');if(!page)return;
  const show=mode=>{page.dataset.mode=mode;document.querySelectorAll('[data-auth-tab]').forEach(t=>{const on=t.dataset.authTab===mode;t.classList.toggle('on',on);t.setAttribute('aria-selected',on);});$('#authName').closest('label').hidden=mode!=='signup';$('#authName').required=mode==='signup';$('#authPassword').autocomplete=mode==='signup'?'new-password':'current-password';$('#authSubmit').textContent=mode==='signup'?'Create my account':'Sign in';$('#authTitle').innerHTML=mode==='signup'?'Join <em>NEVIQUE.</em>':'Welcome <em>back.</em>';$('#authStatus').textContent='';};
  document.querySelectorAll('[data-auth-tab]').forEach(t=>t.onclick=()=>show(t.dataset.authTab));
- show(params.get('mode')==='signup'?'signup':'login');
- if(currentUser){$('#authStatus').textContent='You are already signed in as '+currentUser.email+'.';}
+ const offerCode=String(params.get('offer')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+ if(offerCode){const banner=document.createElement('div');banner.className='unlock-banner';banner.innerHTML=`<span class="unlock-ticket">${offerCode}</span><p><b>One step to unlock your offer.</b> Create an account or sign in, and ${offerCode} is saved to it and applied automatically at checkout.</p>`;$('#authForm').before(banner);}
+ show(params.get('mode')==='signup'||(offerCode&&params.get('mode')!=='login')?'signup':'login');
+ if(currentUser){$('#authStatus').textContent='You are already signed in as '+currentUser.email+'.';if(offerCode)claimOffer(offerCode).then(()=>location.href=safeReturn());}
  $('#authForm').onsubmit=async e=>{e.preventDefault();const mode=page.dataset.mode;const b=$('#authSubmit');b.disabled=true;$('#authStatus').textContent='';
-  try{await api('auth/'+(mode==='signup'?'signup':'login'),{name:$('#authName').value,email:$('#authEmail').value,password:$('#authPassword').value});location.href=safeReturn();}
+  try{await api('auth/'+(mode==='signup'?'signup':'login'),{name:$('#authName').value,email:$('#authEmail').value,password:$('#authPassword').value});if(offerCode)await claimOffer(offerCode);location.href=safeReturn();}
   catch(error){$('#authStatus').textContent=error.message;b.disabled=false;}};}
+// Save an unlocked offer to the account; if the account cannot use it (e.g. not a first order) say so on the next page.
+async function claimOffer(code){try{await api('coupons/claim',{code});setCoupon(code);try{sessionStorage.setItem('nevique-unlocked',code);}catch{}}catch(e){try{sessionStorage.setItem('nevique-offer-note',e.message);}catch{}}}
 async function boot(){
  try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
- renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
+ setupCheckoutOffers();renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
+ try{const n=sessionStorage.getItem('nevique-offer-note');if(n){sessionStorage.removeItem('nevique-offer-note');setTimeout(()=>toast(n),400);}}catch{}
+ try{const u=sessionStorage.getItem('nevique-unlocked');if(u){sessionStorage.removeItem('nevique-unlocked');setTimeout(()=>toast(`${u} unlocked ✦ It applies automatically at checkout.`),400);}}catch{}
  document.dispatchEvent(new CustomEvent('nevique:ready'));
  if($('#stylistMode'))$('#stylistMode').textContent=profile.aiReady?'Your AI stylist, picking only from our catalogue.':'Your stylist, picking only from our catalogue.';
  if($('#stylistForm')){$('#stylistForm').onsubmit=async event=>{event.preventDefault();const button=$('#askStylist');button.disabled=true;button.textContent='Finding your pieces…';try{const result=await api('stylist',{message:$('#styleMessage').value,budget:Number($('#styleBudget').value),occasion:$('#styleOccasion').value,finish:$('#styleFinish').value,category:$('#styleCategory').value});displayStylist(result);loadHistory();}catch(error){$('#stylistResult').textContent=error.message;if(error.status===401)showError(error);}finally{button.disabled=false;button.textContent='Find my pieces →';}};loadHistory();}
- if($('#promoForm'))$('#promoForm').onsubmit=async event=>{event.preventDefault();try{await api('quote',{promo:$('#promoCode').value});promoApplied=$('#promoCode').value.trim().toUpperCase()==='GOLDEN';$('#promoStatus').textContent=promoApplied?'GOLDEN validated by server.':'Offer removed.';await renderCheckout();}catch(error){promoApplied=false;$('#promoStatus').textContent=error.message;await renderCheckout();}};
- if($('#placeOrder')){let key=crypto.randomUUID();$('#placeOrder').onclick=async()=>{const b=$('#placeOrder');b.disabled=true;try{const {order}=await api('orders',{requestId:key,promo:promoApplied?'GOLDEN':''});key=crypto.randomUUID();promoApplied=false;acceptState(await api('state'));$('#orderStatus').textContent='Test order '+order.id.slice(0,8)+' saved. No payment or delivery. View it in My orders.';}catch(error){$('#orderStatus').textContent=error.message;b.disabled=false;}};}
  if($('#accountBag'))$('#accountBag').onclick=()=>{renderBag();$('#bagDialog').showModal();};
  }catch(error){toast('Unable to load the store: '+error.message);if($('#products'))$('#products').innerHTML='<p>We could not load the catalogue. Please reload to try again.</p>';}
 }
