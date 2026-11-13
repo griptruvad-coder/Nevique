@@ -329,38 +329,11 @@ dialog.tryon[open]{grid-template-columns:1fr;grid-template-rows:auto 1fr auto au
 .stylist-monogram.nivi-host{display:flex;justify-content:center;font-size:0;padding-bottom:18px;margin-bottom:18px}.nivi-stylist{width:120px;height:100px}.nivi-hello{display:block;font:32px 'Italiana',Georgia,serif;letter-spacing:.5px;margin-bottom:8px}
 @media(max-width:650px){.stylist-intro{display:grid!important;grid-template-columns:72px 1fr;gap:2px 16px;align-items:center;text-align:left;padding:16px 18px}.stylist-monogram.nivi-host{grid-row:1/4;border:0;padding:0;margin:0}.nivi-stylist{width:68px;height:57px}.nivi-hello{font-size:24px;margin:0}.stylist-intro small{display:none}}
 /* Edition 14 — offers: welcome popup, coupons at checkout, cash on delivery */
-.offer-pop{padding:0;max-width:820px;width:min(92vw,820px);display:none;grid-template-columns:.9fr 1.1fr;overflow:hidden;background:var(--cream);border:1px solid var(--gold);box-shadow:0 30px 80px #2a151840}
-.offer-pop[open]{display:grid;animation:offerIn .55s cubic-bezier(.2,.8,.2,1)}
-.offer-pop::backdrop{background:#2a1518aa;backdrop-filter:blur(5px)}
-.offer-pop .close{color:var(--wine);background:#f8f5eecc;border-radius:50%;width:38px;height:38px;line-height:1;top:12px;right:12px}
-.offer-art{position:relative;min-height:440px;background:#efe6d6}
-.offer-art img{position:absolute;inset:0;height:100%;object-position:center}
-.offer-stamp{position:absolute;left:22px;bottom:22px;width:104px;height:104px;border-radius:50%;background:var(--wine);color:#f1dca6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;letter-spacing:3px;border:1px solid #c9a45c;outline:1px solid #c9a45c66;outline-offset:5px;transform:rotate(-10deg)}
-.offer-stamp b{font:400 34px 'Italiana',Georgia,serif;letter-spacing:0;line-height:1}
-.offer-copy{padding:48px 42px 34px;display:flex;flex-direction:column;gap:14px}
-.offer-copy .eyebrow{color:var(--gold-deep)}
-.offer-copy h2{font-size:42px;line-height:1.05;letter-spacing:-1px}
-.offer-lede{font-size:13px;color:var(--muted);line-height:1.65}
-.offer-ticket{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 16px;margin-top:4px;border:1.5px dashed var(--gold);background:linear-gradient(135deg,#fffaf0,#f6ead1);color:var(--wine);overflow:visible;transition:transform .3s,box-shadow .3s}
-.offer-ticket:hover{transform:translateY(-2px);box-shadow:0 10px 24px #a58b5c33}
-.ticket-notch{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--cream);border:1.5px dashed var(--gold);transform:translateY(-50%)}
-.ticket-notch.l{left:-10px;clip-path:inset(0 0 0 50%)}.ticket-notch.r{right:-10px;clip-path:inset(0 50% 0 0)}
-.ticket-code{font:600 24px 'DM Sans',sans-serif;letter-spacing:5px;filter:blur(.4px)}
-.ticket-cta{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-deep)}
-.offer-ticket.is-open{border-style:solid;background:linear-gradient(135deg,#fff8e6,#f1dca6)}
-.offer-ticket.is-open .ticket-code{filter:none;animation:codePop .5s cubic-bezier(.2,1.6,.4,1)}
-.offer-go{justify-content:center;margin-top:4px!important}
-.offer-terms{font-size:11px;color:var(--muted);text-align:center}
-.offer-skip{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;align-self:center}
-.offer-burst{position:absolute;left:50%;top:50%;pointer-events:none}
-.offer-burst i{position:absolute;width:6px;height:6px;background:var(--gold-hi);transform:rotate(var(--a)) translateY(0);animation:burst .9s ease-out forwards}
-.offer-burst i:nth-child(3n){background:var(--wine);width:4px;height:4px}
 .offer-chip{position:fixed;left:18px;bottom:22px;z-index:39;display:flex;align-items:center;gap:10px;padding:11px 18px 11px 11px;background:var(--wine);color:var(--cream);border:1px solid var(--gold);border-radius:999px;font-size:12px;box-shadow:0 10px 28px #2a151840;transform:translateY(120px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 .offer-chip.in{transform:none}.offer-chip:hover{background:#5a2c33}
 .offer-chip b{font-weight:600;color:#f1dca6}
 .chip-gift{width:26px;height:26px;border-radius:50%;background:#f1dca6;color:var(--wine);display:flex;align-items:center;justify-content:center;font-size:13px}
 body.buy-up .offer-chip{bottom:86px}
-@keyframes offerIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes codePop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes burst{to{transform:rotate(var(--a)) translateY(calc(var(--d) * -1));opacity:0}}
 /* checkout: coupons */
@@ -415,5 +388,37 @@ body.buy-up .offer-chip{bottom:86px}
 .coupon-admin .check{display:flex!important;align-items:center;gap:10px;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--ink)!important}
 .coupon-admin .check input{width:18px;height:18px;accent-color:var(--wine)}
 .coupon-admin .cta{justify-self:start;margin:0}
-@media(max-width:650px){.offer-pop{grid-template-columns:1fr;width:94vw;max-height:92dvh;overflow:auto}.offer-art{min-height:170px}.offer-stamp{width:80px;height:80px;left:auto;right:18px;bottom:-26px}.offer-stamp b{font-size:26px}.offer-copy{padding:30px 22px 22px;gap:11px}.offer-copy h2{font-size:32px}.ticket-code{font-size:20px}.offer-chip{left:12px;bottom:16px;font-size:11px}.unlock-banner{flex-direction:column;align-items:flex-start}}
+@media(max-width:650px){.offer-chip{left:12px;bottom:16px;font-size:11px}.unlock-banner{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.offer-chip{transition:none}}
+/* welcome offer: slim card that slides down from the top of the landing page */
+.offer-bar{position:fixed;top:12px;left:50%;z-index:45;width:min(900px,calc(100% - 24px));display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:18px;padding:14px 16px 14px 18px;background:var(--ink);color:var(--cream);border:1px solid var(--gold);border-radius:14px;box-shadow:0 18px 44px #2a151855;transform:translate(-50%,calc(-100% - 30px));visibility:hidden;transition:transform .75s cubic-bezier(.2,.9,.25,1),visibility 0s .75s}
+.offer-bar.in{transform:translate(-50%,0);visibility:visible;transition:transform .75s cubic-bezier(.2,.9,.25,1),visibility 0s}
+.offer-seal{width:58px;height:58px;border-radius:50%;border:1px solid var(--gold-hi);color:#f1dca6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:8px;letter-spacing:2px;transform:rotate(-8deg)}
+.offer-seal b{font:400 20px 'Italiana',Georgia,serif;letter-spacing:0;line-height:1.1}
+.offer-text{min-width:0}
+.offer-text strong{display:block;font:400 22px/1.2 'Italiana',Georgia,serif;letter-spacing:.2px}
+.offer-text em{color:var(--gold-hi)}
+.offer-text small{display:block;font-size:11px;color:#d9cdbd;margin-top:5px;line-height:1.5}
+.offer-ticket{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 20px;border:1.5px dashed var(--gold-hi);border-radius:8px;background:linear-gradient(135deg,#fffaf0,#f6ead1);color:var(--wine);transition:transform .3s,box-shadow .3s}
+.offer-ticket:hover{transform:translateY(-2px);box-shadow:0 8px 22px #00000055}
+.ticket-code{font:600 17px 'DM Sans',sans-serif;letter-spacing:4px;filter:blur(.4px)}
+.ticket-cta{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold-deep);font-weight:600;white-space:nowrap}
+.ticket-cta i{font-style:normal;display:inline-block;transition:transform .3s}.offer-ticket:hover .ticket-cta i{transform:translateX(4px)}
+.offer-ticket.is-open{border-style:solid;background:linear-gradient(135deg,#fff8e6,#f1dca6)}
+.offer-ticket.is-open .ticket-code{filter:none;animation:codePop .5s cubic-bezier(.2,1.6,.4,1)}
+.offer-x{width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;color:#d9cdbd;transition:background .25s,color .25s}.offer-x:hover{background:#ffffff1a;color:#fff}
+.offer-burst{position:absolute;left:50%;top:50%;pointer-events:none}
+.offer-burst i{position:absolute;width:6px;height:6px;background:var(--gold-hi);transform:rotate(var(--a)) translateY(0);animation:burst .9s ease-out forwards}
+.offer-burst i:nth-child(3n){background:#fff;width:4px;height:4px}
+@media(max-width:650px){.offer-bar{top:8px;grid-template-columns:auto 1fr auto;gap:10px 12px;padding:12px}.offer-seal{width:46px;height:46px;font-size:7px}.offer-seal b{font-size:16px}.offer-text strong{font-size:18px}.offer-text small{font-size:10px}.offer-ticket{grid-column:1/-1;grid-row:2;flex-direction:row;justify-content:space-between;padding:11px 16px}.ticket-code{font-size:15px}.offer-x{grid-column:3;grid-row:1;align-self:start}}
+@media(prefers-reduced-motion:reduce){.offer-bar,.offer-bar.in{transition:none}}
+/* links: no underlines. Standalone links are gold and nudge forward on hover; inline links are gold and tint on hover; small actions are soft pills. */
+.section-heading a,.story-links a,.footer-top a,.text-link,.menu-bottom a:not(.nivi-launch),.account-links a,.account-links button,.cat-print,.cat-link,.ghost-link,.coupon-apply{display:inline-block;border-bottom:0;padding-bottom:0;text-decoration:none;color:var(--gold-deep);font-weight:600;letter-spacing:.3px;transition:color .25s,transform .3s}
+:is(.section-heading a,.story-links a,.footer-top a,.text-link,.menu-bottom a:not(.nivi-launch),.account-links a,.account-links button,.cat-print,.cat-link,.ghost-link,.coupon-apply):hover{color:var(--wine);transform:translateX(4px)}
+.assurance-note a,.policy-page p a,details a,.size-link{text-decoration:none;color:var(--gold-deep);font-weight:600;border-radius:3px;transition:background .25s,box-shadow .25s}
+:is(.assurance-note a,.policy-page p a,details a,.size-link):hover{background:#a58b5c26;box-shadow:0 0 0 3px #a58b5c26}
+.remove,.catalogue-meta button,.coupon-remove,.note-actions button{text-decoration:none;border:0;background:#4023270d;border-radius:99px;padding:5px 12px;transition:background .25s,color .25s}
+:is(.remove,.catalogue-meta button,.coupon-remove,.note-actions button):hover{background:#4023271f;color:var(--wine)}
+.quantity .remove{width:auto;height:auto}
+nav a:hover{border-bottom:0;color:var(--gold-deep)}
+.announcement strong{border-bottom:0;padding-bottom:0;color:#fff}
