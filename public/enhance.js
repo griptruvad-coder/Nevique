@@ -229,6 +229,8 @@
     mark('.drop-copy', 'from-left');
     mark('.drop-panel', 'from-right');
     mark('.quiz-card', 'fade-up');
+    mark('.orbit-head', 'fade-up');
+    mark('.orbit-item', 'zoom-in', 120);
     mark('.footer-grid > div', 'fade-up', 80);
   }
 
