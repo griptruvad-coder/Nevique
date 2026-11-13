@@ -222,7 +222,7 @@
       io.observe(el);
     });
     mark('.section-heading, .page-intro > *, .story h2, .story p, .closing-note > *, .manifesto > *, .faq-block details, .newsletter > *', 'fade-up', 90);
-    mark('.tiles a, .principles article, .care-row', 'zoom-in', 110);
+    mark('.principles article, .care-row', 'zoom-in', 110);
     mark('.mirror-photo, .gift-photo, .story-hero > img, .look-story > img', 'from-left');
     mark('.mirror-copy, .gift-copy, .story-hero > div, .look-story > div', 'from-right');
     mark('.film-copy > *', 'fade-up', 140);
