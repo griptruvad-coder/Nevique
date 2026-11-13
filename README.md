@@ -195,3 +195,22 @@ Cash on delivery (environment variables on the server, values in paise)
 | `COD_MAX_OPEN_ORDERS` | `2` unconfirmed COD orders per account |
 
 Admin: Coupons table (uses, unlocks, live toggle, edit) + create/edit form; orders show COD/online and a payment status (pending/paid/refunded). New tables `coupons`, `coupon_claims`, `order_payments` are created automatically. These defaults are placeholders: confirm the fee, limit and offers with the owner. This edition intentionally reverses Edition 09's "no discount / no COD language" positioning.
+
+## Edition 15: browser notifications ("Allow notifications?")
+Customer flow (`public/notify.js`, `public/sw.js`, "Edition 15" block in `public/style.css`)
+- Our own card asks first ("Hear about new pieces first." · Not now / Allow). The browser's permission dialog opens only after **Allow**, because a "Block" on the browser dialog can never be asked again.
+- When it shows: returning visitors after ~6 s; first page view only after ~15 s **and** 40% scroll; right after add-to-bag / wishlist. Never on checkout, sign-in or admin, never while a dialog, Nivi's panel or the welcome offer is open, and never on the same page view as the welcome offer (one popup per page view).
+- "Not now" snoozes for 14 days, 3 asks at most. A quiet "Prefer browser alerts?" link sits under the newsletter form for people who snoozed.
+- iPhone/iPad: Apple allows web push only in the installed Home Screen app, so the card is hidden in a Safari tab.
+- Hidden entirely until the server has VAPID keys, so customers are never asked for something we cannot send.
+- Clicking a notification opens the linked page with `?utm_source=push`. GA4 events (if gtag is present): `push_prompt_shown`, `push_prompt_later`, `push_permission_granted|denied|default`.
+
+Server (`worker/push.js`, no dependencies): VAPID (RFC 8292) + aes128gcm encryption (RFC 8291) with WebCrypto. `GET /api/push/key`, `POST /api/push/subscribe` (no account needed, 10/min per client), `POST /api/push/unsubscribe`, `POST /api/admin/push` (admins, 3/min). Only real browser push services are accepted as endpoints (FCM, Mozilla, Apple, Windows), so the server can never be made to call arbitrary URLs. Expired subscriptions (404/410) are deleted automatically; ones failing 5 times in a row are dropped. Tables `push_subscriptions` and `push_campaigns` are created automatically.
+
+Admin: `/admin.html` → **Notifications**: subscriber count, a send form (title ≤ 60, message ≤ 160, link to a page on this site, optional image) and the last 10 sends with delivered / expired / failed counts.
+
+Switching it on (once):
+```sh
+node scripts/vapid-keys.mjs
+```
+Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` + the owner's email) on Render. **Never regenerate the keys later**: every existing subscriber is tied to the public key. Keep the private key out of the repo.

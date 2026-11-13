@@ -97,7 +97,7 @@ const footer = () => {
     `<div class="footer-bottom"><span>© ${new Date().getFullYear()} ${BRAND}</span><span>INDIA · INR ₹</span></div></footer>`;
 };
 
-const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script><script src="nivi.js" defer></script>';
+const SCRIPTS = '<script src="data.js" defer></script><script src="app.js" defer></script><script src="enhance.js" defer></script><script src="nivi.js" defer></script><script src="notify.js" defer></script>';
 const LAUNCH_RE = /<a class="stylist-launch[\s\S]*?<\/a>/;
 // Categories with a live virtual try-on (public/tryon.js). Keep in step with PIECES in that file.
 const TRY_ON = new Set(['Earrings', 'Necklaces']);
@@ -183,6 +183,7 @@ for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !ski
   if (file === 'stylist.html') html = html.replace(/<span class="stylist-monogram[^"]*">[\s\S]*?<\/span>(<strong class="nivi-hello">[^<]*<\/strong>)?/, `<span class="stylist-monogram nivi-host">${niviSvg('nivi nivi-stylist')}</span><strong class="nivi-hello">Hi, I'm Nivi.</strong>`);
   if (!html.includes('nivi.js')) html = html.replace(/(<script src="enhance\.js" defer><\/script>)/, '$1<script src="nivi.js" defer></script>');
   if (!html.includes('enhance.js')) html = html.replace(/(<script src="app\.js" defer><\/script>)/, '$1<script src="enhance.js" defer></script>');
+  if (!html.includes('notify.js')) html = html.replace(/(<script src="nivi\.js" defer><\/script>)/, '$1<script src="notify.js" defer></script>');
   if (file === 'index.html' && !html.includes('id="homeFaq"')) html = html.replace('</main>', faqHtml(HOME_FAQ).replace('<section class="section faq-block">', '<section class="section faq-block" id="homeFaq">') + '</main>');
   writeFileSync('public/' + file, html);
 }
