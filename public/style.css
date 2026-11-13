@@ -443,3 +443,19 @@ nav a:hover{border-bottom:0;color:var(--gold-deep)}
 main{overflow-x:clip}
 @media(max-width:650px){.film{min-height:520px}.film-copy{padding:60px 7% 76px}.film-copy h2{font-size:44px;letter-spacing:-1.5px}.anim.from-left,.anim.from-right{transform:translateY(30px)}}
 @media(prefers-reduced-motion:reduce){.anim{opacity:1;transform:none}.film-poster{animation:none}}
+
+/* ---------- Edition 15: notification soft prompt (public/notify.js) ---------- */
+.nv-push{position:fixed;top:16px;left:50%;z-index:46;width:min(460px,calc(100% - 24px));display:grid;grid-template-columns:52px 1fr;gap:14px 16px;padding:18px 18px 16px;background:var(--cream);color:var(--wine);border:1px solid var(--rule);border-radius:16px;box-shadow:0 22px 50px #2a151830,0 2px 6px #2a151812;transform:translate(-50%,calc(-100% - 30px));visibility:hidden;transition:transform .6s cubic-bezier(.2,.9,.25,1),visibility 0s .6s}
+.nv-push.in{transform:translate(-50%,0);visibility:visible;transition:transform .6s cubic-bezier(.2,.9,.25,1)}
+.nv-push-mark{width:52px;height:52px;border-radius:12px;border:1px solid var(--rule);background:#fff}
+.nv-push-copy strong{display:block;font:22px/1.15 'Italiana',Georgia,serif;margin-bottom:6px}
+.nv-push-copy p{font-size:12.5px;line-height:1.5;color:var(--muted)}
+.nv-push-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px}
+.nv-push-actions button{padding:11px 24px;border-radius:999px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase}
+.nv-push-no{border:1px solid var(--rule);color:var(--wine)}
+.nv-push-yes{background:var(--wine);color:var(--cream);border:1px solid var(--wine)}
+.nv-push-yes:hover{background:var(--ink)}
+.nv-push-inline{display:block;margin-top:12px;font-size:12px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+@media(max-width:650px){.nv-push{top:auto;bottom:12px;transform:translate(-50%,calc(100% + 30px))}.nv-push-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.nv-push,.nv-push.in{transition:none}}
+@media print{.nv-push{display:none!important}}
