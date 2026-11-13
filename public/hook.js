@@ -128,6 +128,26 @@
   /* ---------- Scroll reveals ---------- */
   if ('IntersectionObserver' in window && !calm) {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } }), {threshold: .08});
-    qa('.moments, .concierge, .quiz, .gift-hook').forEach(el => { el.classList.add('rise'); io.observe(el); });
+    qa('.moments, .concierge, .quiz').forEach(el => { el.classList.add('rise'); io.observe(el); });
+  }
+
+  /* ---------- Film band: lazy autoplay video, poster with slow zoom as fallback ---------- */
+  const film = q('.film');
+  const video = film && film.querySelector('.film-video');
+  if (video) {
+    const toggle = film.querySelector('.film-toggle');
+    let loaded = false, userPaused = calm;
+    const label = () => { const paused = video.paused; toggle.setAttribute('aria-label', paused ? 'Play film' : 'Pause film'); toggle.firstElementChild.textContent = paused ? '▶' : '❚❚'; };
+    const play = () => video.play().then(label, () => {});
+    const load = () => { if (loaded) return; loaded = true; video.src = video.dataset.src; video.load(); };
+    video.addEventListener('loadeddata', () => { film.classList.add('has-film'); toggle.hidden = false; label(); });
+    video.addEventListener('error', () => film.classList.remove('has-film'));
+    toggle.onclick = () => { if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); label(); } };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => {
+        if (en.isIntersecting) { load(); if (!userPaused) play(); }
+        else if (loaded) { video.pause(); label(); }
+      }, {rootMargin: '200px 0px', threshold: .01}).observe(film);
+    } else { load(); if (!userPaused) play(); }
   }
 })();

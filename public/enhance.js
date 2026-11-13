@@ -203,6 +203,23 @@
     try { await load(); } catch (e) { admin.textContent = e.message; }
   });
 
+  /* ---------- Scroll motion: fade-up, slide-in and zoom-in entrances, staggered ---------- */
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } }), {threshold: .12, rootMargin: '0px 0px -6% 0px'});
+    const mark = (sel, kind, step = 0) => document.querySelectorAll(sel).forEach((el, i) => {
+      if (el.classList.contains('anim') || el.closest('.rise, .reveal-ready, dialog')) return;
+      el.classList.add('anim', kind);
+      if (step) el.style.transitionDelay = Math.min(i % 6, 5) * step + 'ms';
+      io.observe(el);
+    });
+    mark('.section-heading, .page-intro > *, .story h2, .story p, .closing-note > *, .manifesto > *, .faq-block details, .newsletter > *', 'fade-up', 90);
+    mark('.tiles a, .principles article, .care-row', 'zoom-in', 110);
+    mark('.mirror-photo, .gift-photo, .story-hero > img, .look-story > img', 'from-left');
+    mark('.mirror-copy, .gift-copy, .story-hero > div, .look-story > div', 'from-right');
+    mark('.film-copy > *', 'fade-up', 140);
+    mark('.footer-grid > div', 'fade-up', 80);
+  }
+
   /* ---------- 404 suggestions ---------- */
   if (q('.not-found')) document.addEventListener('nevique:ready', () => { const r = q('#relatedProducts'); if (r) r.innerHTML = products.slice(0, 4).map(card).join(''); });
 })();

@@ -422,3 +422,24 @@ body.buy-up .offer-chip{bottom:86px}
 .quantity .remove{width:auto;height:auto}
 nav a:hover{border-bottom:0;color:var(--gold-deep)}
 .announcement strong{border-bottom:0;padding-bottom:0;color:#fff}
+
+/* Edition 10 — film band and entrance motion (fade-up, slide-in, zoom-in). */
+.film{position:relative;min-height:min(78vh,720px);display:grid;align-items:end;background:var(--ink);color:var(--cream);overflow:hidden;isolation:isolate}
+.film-media{position:absolute;inset:0;z-index:-1}
+.film-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2a151833 0%,#2a151855 45%,#2a1518d9 100%)}
+.film-poster,.film-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.film-poster{animation:kenburns 22s ease-in-out infinite alternate}
+.film-video{opacity:0;transition:opacity 1.2s ease}
+.film.has-film .film-video{opacity:1}.film.has-film .film-poster{animation:none}
+.film-copy{padding:90px 6% 80px;max-width:760px}
+.film-copy h2{font-size:clamp(44px,5.4vw,82px);line-height:1.04;letter-spacing:-2px;margin:22px 0 22px}
+.film-copy p{max-width:420px;font-size:14px;color:#eadfd2;margin-bottom:34px}
+.film-toggle{position:absolute;right:24px;top:24px;width:44px;height:44px;border-radius:50%;border:1px solid #f1dca688;color:#f1dca6;background:#2a151866;font-size:11px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.film-toggle[hidden]{display:none}.film-toggle:hover{background:#2a1518b3}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1.5%)}}
+.anim{opacity:0;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.1,1);will-change:opacity,transform}
+.anim.fade-up{transform:translateY(34px)}.anim.from-left{transform:translateX(-44px)}.anim.from-right{transform:translateX(44px)}.anim.zoom-in{transform:scale(.92)}
+.anim.is-visible{opacity:1;transform:none}
+main{overflow-x:clip}
+@media(max-width:650px){.film{min-height:520px}.film-copy{padding:60px 7% 76px}.film-copy h2{font-size:44px;letter-spacing:-1.5px}.anim.from-left,.anim.from-right{transform:translateY(30px)}}
+@media(prefers-reduced-motion:reduce){.anim{opacity:1;transform:none}.film-poster{animation:none}}
