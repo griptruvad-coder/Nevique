@@ -69,7 +69,7 @@ Unsplash sample photography; replace with owned, accurate catalogue photos befor
 - rings.jpg: https://images.unsplash.com/photo-1605100804763-247f67b3557e
 - bracelet.jpg: https://images.unsplash.com/photo-1611591437281-460bfbe1220a
 
-Google Fonts: Italiana and DM Sans, with system fallbacks.
+Google Fonts: Marcellus and DM Sans, with system fallbacks.
 
 
 ## Edition 06: quiet luxury

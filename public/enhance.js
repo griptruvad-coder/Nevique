@@ -226,6 +226,9 @@
     mark('.mirror-photo, .gift-photo, .story-hero > img, .look-story > img', 'from-left');
     mark('.mirror-copy, .gift-copy, .story-hero > div, .look-story > div', 'from-right');
     mark('.film-copy > *', 'fade-up', 140);
+    mark('.drop-copy', 'from-left');
+    mark('.drop-panel', 'from-right');
+    mark('.quiz-card', 'fade-up');
     mark('.footer-grid > div', 'fade-up', 80);
   }
 
