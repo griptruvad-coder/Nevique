@@ -214,3 +214,9 @@ Switching it on (once):
 node scripts/vapid-keys.mjs
 ```
 Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` + the owner's email) on Render. **Never regenerate the keys later**: every existing subscriber is tied to the public key. Keep the private key out of the repo.
+
+## Sign in with Google
+
+`signin.html` shows a **Continue with Google** button once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set on the server (Render). The OAuth code exchange happens server-side (`/api/auth/google/start` → Google → `/api/auth/google/callback`), then the normal `nv_session` cookie is issued. Google accounts are linked in `oauth_accounts`; a Google-verified email takes over an existing email/password account with the same address (password and old sessions are revoked, since email sign-ups are unverified).
+
+Setup: Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application). Authorised redirect URIs — one per domain the shop is opened on, e.g. `https://nevique.netlify.app/api/auth/google/callback`, `https://nevique.onrender.com/api/auth/google/callback`, later `https://nevique.com/api/auth/google/callback`. Set `SITE_URL` to the main public URL. Front-ends that proxy `/api` must also be in `ALLOWED_ORIGINS`.

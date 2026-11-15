@@ -76,3 +76,74 @@ test('catalogue now has 12 pieces across all categories', async () => {
   assert.equal(products.length, 12);
   for (const c of ['Earrings', 'Necklaces', 'Rings', 'Bracelets']) assert.equal(products.filter(p => p.category === c).length, 3);
 });
+
+// ---- Sign in with Google ----
+const GOOGLE = {GOOGLE_CLIENT_ID: 'cid.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'secret', ALLOWED_ORIGINS: 'https://nevique.netlify.app'};
+const idToken = claims => 'x.' + Buffer.from(JSON.stringify({iss: 'https://accounts.google.com', aud: GOOGLE.GOOGLE_CLIENT_ID, exp: Math.floor(Date.now() / 1000) + 600, email_verified: true, ...claims})).toString('base64url') + '.sig';
+function googleSetup() {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(fs.readFileSync('drizzle/0000_store.sql', 'utf8').replaceAll('--> statement-breakpoint', ''));
+  const env = {DB: adapter(sql), PLATFORM_IDENTITY: false, ...GOOGLE};
+  const get = (path, headers = {}) => worker.fetch(new Request('https://shop.test/api/' + path, {headers}), env);
+  const post = (path, body, cookie) => worker.fetch(new Request('https://shop.test/api/' + path, {method: 'POST', headers: {Origin: 'https://shop.test', 'Content-Type': 'application/json', ...(cookie ? {Cookie: cookie} : {})}, body: JSON.stringify(body)}), env);
+  return {get, post, env};
+}
+async function googleLogin(g, claims, {query = '', referer} = {}) {
+  const start = await g.get('auth/google/start' + query, referer ? {Referer: referer} : {});
+  assert.equal(start.status, 302);
+  const to = new URL(start.headers.get('location'));
+  assert.equal(to.origin, 'https://accounts.google.com');
+  const pending = start.headers.getSetCookie()[0].split(';')[0];
+  const real = globalThis.fetch; let sent;
+  globalThis.fetch = async (u, init) => { sent = init.body.toString(); return new Response(JSON.stringify({id_token: idToken(claims)})); };
+  try {
+    const cb = await g.get(`auth/google/callback?code=abc&state=${to.searchParams.get('state')}`, {Cookie: pending});
+    return {cb, to, sent, session: (cb.headers.getSetCookie().find(c => c.startsWith('nv_session=')) || '').split(';')[0]};
+  } finally { globalThis.fetch = real; }
+}
+
+test('Google sign-in creates an account, signs in and comes back to the same account', async () => {
+  const g = googleSetup();
+  assert.equal((await (await g.get('me')).json()).googleReady, true);
+  const first = await googleLogin(g, {sub: 'g-1', email: 'Meera@Gmail.com', name: 'Meera Kapoor'}, {query: '?return_to=/checkout.html'});
+  assert.equal(first.to.searchParams.get('redirect_uri'), 'https://shop.test/api/auth/google/callback');
+  assert.match(first.sent, /client_secret=secret/);
+  assert.equal(first.cb.headers.get('location'), '/checkout.html');
+  const me = await (await g.get('me', {Cookie: first.session})).json();
+  assert.equal(me.user.email, 'meera@gmail.com'); assert.equal(me.user.name, 'Meera Kapoor');
+  const again = await googleLogin(g, {sub: 'g-1', email: 'meera@gmail.com', name: 'Meera Kapoor'});
+  assert.equal((await (await g.get('me', {Cookie: again.session})).json()).user.id, me.user.id);
+  const pw = await g.post('auth/login', {email: 'meera@gmail.com', password: 'anything-at-all'});
+  assert.equal(pw.status, 401); assert.match((await pw.json()).error, /Google/);
+});
+
+test('Google sign-in uses the Netlify front-end as redirect URI and keeps offer codes', async () => {
+  const g = googleSetup();
+  const r = await googleLogin(g, {sub: 'g-2', email: 'a@gmail.com'}, {query: '?offer=golden&return_to=/checkout.html', referer: 'https://nevique.netlify.app/signin.html'});
+  assert.equal(r.to.searchParams.get('redirect_uri'), 'https://nevique.netlify.app/api/auth/google/callback');
+  assert.match(r.sent, /redirect_uri=https%3A%2F%2Fnevique.netlify.app/);
+  assert.equal(r.cb.headers.get('location'), '/signin.html?offer=GOLDEN&return_to=%2Fcheckout.html');
+  const evil = await googleLogin(g, {sub: 'g-3', email: 'b@gmail.com'}, {referer: 'https://evil.test/x', query: '?return_to=//evil.test'});
+  assert.equal(evil.to.searchParams.get('redirect_uri'), 'https://shop.test/api/auth/google/callback');
+  assert.equal(evil.cb.headers.get('location'), '/account.html');
+});
+
+test('Google sign-in takes over a squatted email account and rejects bad state or tokens', async () => {
+  const g = googleSetup();
+  const squat = await g.post('auth/signup', {name: 'Squatter', email: 'owner@gmail.com', password: 'squatter-pass'});
+  const squatCookie = squat.headers.get('set-cookie').split(';')[0];
+  const owner = await googleLogin(g, {sub: 'g-owner', email: 'owner@gmail.com'});
+  assert.ok(owner.session);
+  assert.equal((await (await g.get('me', {Cookie: squatCookie})).json()).user, null);
+  assert.equal((await g.post('auth/login', {email: 'owner@gmail.com', password: 'squatter-pass'})).status, 401);
+  const bad = await g.get('auth/google/callback?code=abc&state=' + 'a'.repeat(32));
+  assert.equal(bad.headers.get('location'), '/signin.html?google=expired');
+  assert.equal((await googleLogin(g, {sub: 'g-x', email: 'x@gmail.com', aud: 'someone-else'})).cb.headers.get('location'), '/signin.html?google=failed');
+  assert.equal((await googleLogin(g, {sub: 'g-y', email: 'y@gmail.com', email_verified: false})).cb.headers.get('location'), '/signin.html?google=unverified');
+  assert.equal((await g.get('auth/google/callback?error=access_denied')).headers.get('location'), '/signin.html?google=cancelled');
+});
+
+test('Google button is off until keys are set', async () => {
+  const call = setup();
+  assert.equal((await call('me')).data.googleReady, false);
+});

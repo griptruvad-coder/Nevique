@@ -491,3 +491,5 @@ footer{overflow-x:clip;padding-bottom:0}
 .wordmark{line-height:0;letter-spacing:0}.wordmark img{display:block;height:54px;width:auto}
 .menu-top .wordmark img{height:40px}.footer-brand .wordmark img,.footer-top .wordmark img{height:68px}.note-preview .wordmark img{height:34px}
 @media(max-width:650px){header>.wordmark img{height:36px}.footer-brand .wordmark img{height:56px}}
+
+.google-btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:15px 20px;border:1px solid var(--rule);background:#fff;color:var(--ink,#2a1518);font-size:15px;font-weight:500;text-decoration:none;transition:border-color .3s,box-shadow .3s}.google-btn:hover{border-color:var(--gold);box-shadow:0 6px 20px #40232714}.google-btn svg{width:20px;height:20px;flex:none}.google-btn[hidden],.auth-or[hidden]{display:none}.google-btn[aria-disabled=true]{opacity:.6;pointer-events:none}.auth-or{display:flex;align-items:center;gap:14px;margin:24px 0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.auth-or:before,.auth-or:after{content:'';flex:1;border-top:1px solid var(--rule)}

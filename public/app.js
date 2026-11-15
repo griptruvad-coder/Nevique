@@ -276,6 +276,10 @@ function setupSignin(){const page=$('#authPage');if(!page)return;
  const offerCode=String(params.get('offer')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
  if(offerCode){const banner=document.createElement('div');banner.className='unlock-banner';banner.innerHTML=`<span class="unlock-ticket">${offerCode}</span><p><b>One step to unlock your offer.</b> Create an account or sign in, and ${offerCode} is saved to it and applied automatically at checkout.</p>`;$('#authForm').before(banner);}
  show(params.get('mode')==='signup'||(offerCode&&params.get('mode')!=='login')?'signup':'login');
+ const gBtn=$('#googleBtn');if(gBtn){const q=new URLSearchParams();if(params.get('return_to'))q.set('return_to',params.get('return_to'));if(offerCode)q.set('offer',offerCode);gBtn.href='/api/auth/google/start'+(q.toString()?'?'+q:'');gBtn.onclick=()=>{gBtn.setAttribute('aria-disabled','true');gBtn.querySelector('span').textContent='Opening Google…';};
+  if(window.googleReady!==false){gBtn.hidden=false;$('#authOr').hidden=false;}}
+ const gMsg={unavailable:'Google sign-in is not switched on yet. Please use your email for now.',cancelled:'Google sign-in was cancelled.',expired:'That sign-in link expired. Please try again.',unverified:'Your Google email is not verified, so we could not sign you in.',busy:'Too many attempts. Please wait a minute and try again.',failed:'We could not sign you in with Google. Please try again.'}[params.get('google')];
+ if(gMsg)$('#authStatus').textContent=gMsg;
  if(currentUser){$('#authStatus').textContent='You are already signed in as '+currentUser.email+'.';if(offerCode)claimOffer(offerCode).then(()=>location.href=safeReturn());}
  $('#authForm').onsubmit=async e=>{e.preventDefault();const mode=page.dataset.mode;const b=$('#authSubmit');b.disabled=true;$('#authStatus').textContent='';
   try{await api('auth/'+(mode==='signup'?'signup':'login'),{name:$('#authName').value,email:$('#authEmail').value,password:$('#authPassword').value});if(offerCode)await claimOffer(offerCode);location.href=safeReturn();}
@@ -283,7 +287,7 @@ function setupSignin(){const page=$('#authPage');if(!page)return;
 // Save an unlocked offer to the account; if the account cannot use it (e.g. not a first order) say so on the next page.
 async function claimOffer(code){try{await api('coupons/claim',{code});setCoupon(code);try{sessionStorage.setItem('nevique-unlocked',code);}catch{}}catch(e){try{sessionStorage.setItem('nevique-offer-note',e.message);}catch{}}}
 async function boot(){
- try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
+ try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;window.googleReady=!!profile.googleReady;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
  setupCheckoutOffers();renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
  try{const n=sessionStorage.getItem('nevique-offer-note');if(n){sessionStorage.removeItem('nevique-offer-note');setTimeout(()=>toast(n),400);}}catch{}
  try{const u=sessionStorage.getItem('nevique-unlocked');if(u){sessionStorage.removeItem('nevique-unlocked');setTimeout(()=>toast(`${u} unlocked ✦ It applies automatically at checkout.`),400);}}catch{}

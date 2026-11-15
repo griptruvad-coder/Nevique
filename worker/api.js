@@ -24,7 +24,8 @@ async function identity(req,env,db){
  if(!id)return null;
  return {id,name:req.headers.get('oai-authenticated-user-email')||'Your account',local:false,platform:true};
 }
-async function startSession(db,req,url,user){const token=randomHex(32);await db.prepare('DELETE FROM sessions WHERE expires_at<=?').bind(Date.now()).run();await db.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(await sha256(token),user.id,Date.now()+SESSION_MS).run();return json({user:{id:user.id,name:user.name,email:user.email}},200,{'Set-Cookie':sessionCookie(req,url,token,SESSION_MS/1000)});}
+async function newSessionCookie(db,req,url,user){const token=randomHex(32);await db.prepare('DELETE FROM sessions WHERE expires_at<=?').bind(Date.now()).run();await db.prepare('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)').bind(await sha256(token),user.id,Date.now()+SESSION_MS).run();return sessionCookie(req,url,token,SESSION_MS/1000);}
+async function startSession(db,req,url,user){return json({user:{id:user.id,name:user.name,email:user.email}},200,{'Set-Cookie':await newSessionCookie(db,req,url,user)});}
 async function auth(db,req,url,path){
  if(path==='/api/auth/logout'){const token=readCookie(req,SESSION_COOKIE);if(token&&/^[a-f0-9]{64}$/.test(token))await db.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha256(token)).run();return json({ok:true},200,{'Set-Cookie':sessionCookie(req,url,'',0)});}
  await rateLimit(db,'auth:'+clientKey(req),10,'Too many attempts. Please wait a minute and try again.');
@@ -38,13 +39,67 @@ async function auth(db,req,url,path){
   return startSession(db,req,url,user);}
  if(path==='/api/auth/login'){const row=await db.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
   const hash=await hashPassword(password,row?row.salt:'00'.repeat(16));
+  if(row&&!row.password_hash)throw new HttpError(401,'This account signs in with Google. Use "Continue with Google" above.');
   if(!row||!sameHex(hash,row.password_hash))throw new HttpError(401,'Email or password is incorrect.');
   return startSession(db,req,url,row);}
  throw new HttpError(404,'Endpoint not found');
 }
+// ---- Sign in with Google: OAuth 2.0 authorization-code flow, done entirely on the server ----
+// Needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. The redirect URI is <site>/api/auth/google/callback for every
+// front-end the shop is served from (Render, Netlify, nevique.com); each one must be listed in the Google Cloud console.
+const OAUTH_COOKIE='nv_oauth';const OAUTH_MS=10*60*1000;
+const googleReady=env=>!!(String(env.GOOGLE_CLIENT_ID||'').trim()&&String(env.GOOGLE_CLIENT_SECRET||'').trim());
+const redirectTo=(location,cookies=[])=>{const h=new Headers({Location:location,'Cache-Control':'no-store'});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:302,headers:h});};
+const b64url={enc:s=>btoa(String.fromCharCode(...enc.encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)))};
+function siteOrigins(env,url){return [url.origin,String(env.SITE_URL||''),...String(env.ALLOWED_ORIGINS||'').split(',')].map(s=>s.trim().replace(/\/$/,'')).filter(Boolean);}
+// The front-end the customer is actually on (Netlify proxies /api to Render, so url.origin alone would be Render's).
+function publicOrigin(req,env,url){const known=siteOrigins(env,url);let ref='';try{ref=new URL(req.headers.get('referer')||'').origin;}catch{}return known.includes(ref)?ref:(String(env.SITE_URL||'').trim().replace(/\/$/,'')||url.origin);}
+function returnPath(r){r=String(r||'');return /^\/(?!\/)[^\s\\]*$/.test(r)&&r.length<=300&&!r.startsWith('/signin')&&!r.startsWith('/api/')?r:'/account.html';}
+const oauthCookie=(req,url,value,maxAge)=>`${OAUTH_COOKIE}=${value}; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isHttps(req,url)?'; Secure':''}`;
+async function googleAuth(db,req,env,url,path){
+ const fail=code=>redirectTo('/signin.html?google='+code,[oauthCookie(req,url,'',0)]);
+ try{
+  if(!googleReady(env))return fail('unavailable');
+  await rateLimit(db,'google:'+clientKey(req),20,'busy');
+  if(path==='/api/auth/google/start'){
+   const state=randomHex(16);const base=publicOrigin(req,env,url);
+   const offer=String(url.searchParams.get('offer')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+   const pending=b64url.enc(JSON.stringify({s:state,r:returnPath(url.searchParams.get('return_to')),o:offer,b:base}));
+   const q=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID.trim(),redirect_uri:base+'/api/auth/google/callback',response_type:'code',scope:'openid email profile',state,prompt:'select_account'});
+   return redirectTo('https://accounts.google.com/o/oauth2/v2/auth?'+q,[oauthCookie(req,url,pending,OAUTH_MS/1000)]);}
+  if(path!=='/api/auth/google/callback')return fail('failed');
+  if(url.searchParams.get('error'))return fail('cancelled');
+  let pending;try{pending=JSON.parse(b64url.dec(readCookie(req,OAUTH_COOKIE)||''));}catch{return fail('expired');}
+  const state=String(url.searchParams.get('state')||'');const code=String(url.searchParams.get('code')||'');
+  if(!/^[a-f0-9]{32}$/.test(state)||typeof pending.s!=='string'||!sameHex(state,pending.s)||!code||code.length>2000)return fail('expired');
+  if(!siteOrigins(env,url).includes(pending.b))return fail('failed');
+  // The ID token comes straight from Google's token endpoint over TLS in exchange for our client secret,
+  // so its claims can be trusted without re-checking the signature (OpenID Connect Core 3.1.3.7).
+  const res=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID.trim(),client_secret:env.GOOGLE_CLIENT_SECRET.trim(),redirect_uri:pending.b+'/api/auth/google/callback',grant_type:'authorization_code'}),signal:AbortSignal.timeout(10000)});
+  if(!res.ok)return fail('failed');
+  const tokens=await res.json();const claims=JSON.parse(b64url.dec(String(tokens.id_token||'').split('.')[1]||''));
+  if(!['https://accounts.google.com','accounts.google.com'].includes(claims.iss)||claims.aud!==env.GOOGLE_CLIENT_ID.trim()||!(Number(claims.exp)*1000>Date.now())||typeof claims.sub!=='string'||!claims.sub)return fail('failed');
+  const email=String(claims.email||'').trim().toLowerCase();
+  if(!(claims.email_verified===true||claims.email_verified==='true')||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>254)return fail('unverified');
+  let user;const link=await db.prepare("SELECT u.id,u.name,u.email FROM oauth_accounts o JOIN users u ON u.id=o.user_id WHERE o.provider='google' AND o.subject=?").bind(claims.sub).first();
+  if(link)user=link;
+  else{const existing=await db.prepare('SELECT id,name,email FROM users WHERE email=?').bind(email).first();
+   if(existing){user=existing;
+    // Email sign-ups are not verified, so someone could have registered this address first. Google has now proved
+    // who owns it: switch the account to Google sign-in and end every other session so a squatter is locked out.
+    await db.prepare("UPDATE users SET password_hash='' WHERE id=?").bind(user.id).run();
+    await db.prepare('DELETE FROM sessions WHERE user_id=?').bind(user.id).run();}
+   else{const name=clean(claims.name||claims.given_name||email.split('@')[0],60)||'NEVIQUE client';user={id:crypto.randomUUID(),name,email};
+    await db.prepare('INSERT INTO users (id,email,name,password_hash,salt) VALUES (?,?,?,?,?)').bind(user.id,email,name,'','00'.repeat(16)).run();}
+   await db.prepare("INSERT OR IGNORE INTO oauth_accounts (provider,subject,user_id) VALUES ('google',?,?)").bind(claims.sub,user.id).run();}
+  const next=pending.o?'/signin.html?'+new URLSearchParams({offer:pending.o,return_to:returnPath(pending.r)}):returnPath(pending.r);
+  return redirectTo(next,[oauthCookie(req,url,'',0),await newSessionCookie(db,req,url,user)]);
+ }catch(e){return fail(e&&e.status===429?'busy':'failed');}
+}
 async function body(req){if(Number(req.headers.get('content-length')||0)>12000)throw new HttpError(413,'Request too large');const raw=await req.text();if(raw.length>12000)throw new HttpError(413,'Request too large');try{return JSON.parse(raw)}catch{throw new HttpError(400,'Invalid JSON')}}
 function checkedInt(n,min,max,label){if(!Number.isInteger(n)||n<min||n>max)throw new HttpError(400,'Invalid '+label);return n;}
 const AUTH_SCHEMA=['CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, password_hash TEXT NOT NULL, salt TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)','CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL)','CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id)',
+ 'CREATE TABLE IF NOT EXISTS oauth_accounts (provider TEXT NOT NULL, subject TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (provider, subject))',
  'CREATE TABLE IF NOT EXISTS order_details (order_id TEXT PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE, name TEXT NOT NULL, phone TEXT NOT NULL, email TEXT, line1 TEXT NOT NULL, line2 TEXT, city TEXT NOT NULL, state TEXT NOT NULL, pincode TEXT NOT NULL, gift_wrap INTEGER NOT NULL DEFAULT 0, gift_note TEXT, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)',
  'CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, product_id INTEGER NOT NULL REFERENCES products(id), user_id TEXT NOT NULL, author TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5), title TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(product_id,user_id))',
  'CREATE TABLE IF NOT EXISTS subscribers (email TEXT PRIMARY KEY, source TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)'];
@@ -163,6 +218,7 @@ async function api(req,env,url){if(!env.DB)throw new HttpError(503,'Database is 
  // CSRF: state-changing requests must come from this origin, or from a front-end listed in ALLOWED_ORIGINS (e.g. the Netlify site that proxies /api).
  if(!['GET','HEAD'].includes(method)){const origin=req.headers.get('origin');const allowed=[url.origin,...String(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim().replace(/\/$/,'')).filter(Boolean)];if(!allowed.includes(origin))throw new HttpError(403,'Same-origin requests only');}
  await seed(db);
+ if(path.startsWith('/api/auth/google/')&&method==='GET')return googleAuth(db,req,env,url,path);
  if(path.startsWith('/api/auth/')&&method==='POST')return auth(db,req,url,path);
  const me=await identity(req,env,db);
  if(path==='/api/newsletter'&&method==='POST'){await rateLimit(db,'news:'+clientKey(req),5,'Too many attempts. Please try again in a minute.');const b=await body(req);const email=String(b.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||email.length>254)throw new HttpError(400,'Enter a valid email address.');if(b.consent!==true)throw new HttpError(400,'Please tick the box to agree to receive emails.');await db.prepare('INSERT OR IGNORE INTO subscribers (email,source) VALUES (?,?)').bind(email,clean(b.source,40)||'footer').run();return json({ok:true});}
@@ -173,7 +229,7 @@ async function api(req,env,url){if(!env.DB)throw new HttpError(503,'Database is 
  if(path==='/api/reviews'&&method==='GET'){const id=checkedInt(Number(url.searchParams.get('product')),0,100000,'product');const rows=(await db.prepare('SELECT author,rating,title,body,created_at FROM reviews WHERE product_id=? ORDER BY created_at DESC LIMIT 50').bind(id).all()).results;const count=rows.length;const average=count?Math.round(rows.reduce((t,r)=>t+r.rating,0)/count*10)/10:null;let canReview=false,reason=me?'':'signin';if(me){const bought=(await db.prepare("SELECT items FROM orders WHERE user_id=? AND status!='cancelled'").bind(me.id).all()).results.some(o=>JSON.parse(o.items).some(i=>i.id===id));const done=await db.prepare('SELECT 1 FROM reviews WHERE product_id=? AND user_id=?').bind(id,me.id).first();canReview=bought&&!done;reason=done?'reviewed':bought?'':'purchase';}return json({reviews:rows,count,average,canReview,reason});}
  if(path==='/api/products'&&method==='GET'){let list=await available(db);for(const [key,fn] of Object.entries({category:p=>p.category,finish:p=>p.finish})){const v=url.searchParams.get(key);if(v&&v!=='All'&&v!=='Any')list=list.filter(p=>fn(p)===v);}const occasion=url.searchParams.get('occasion');if(occasion)list=list.filter(p=>p.occasions.includes(occasion));const max=Number(url.searchParams.get('max'));if(max>0)list=list.filter(p=>p.price<=max);const q=(url.searchParams.get('q')||'').toLowerCase();if(q)list=list.filter(p=>(p.name+' '+p.description+' '+p.category+' '+p.finish).toLowerCase().includes(q));return json({products:list,mode:'test'});}
  if(path==='/api/coupons'&&method==='GET')return json(await listOffers(db,me&&me.id,env));
- if(path==='/api/me'&&method==='GET')return json({user:me?{...me,admin:isAdmin(me,env)}:null,aiReady:!!(env.OPENAI_API_KEY&&env.AI_MODEL),commerceMode:'request'});
+ if(path==='/api/me'&&method==='GET')return json({user:me?{...me,admin:isAdmin(me,env)}:null,aiReady:!!(env.OPENAI_API_KEY&&env.AI_MODEL),googleReady:googleReady(env),commerceMode:'request'});
  if(!me)throw new HttpError(401,'Sign in to save your selections.');const uid=me.id;
  if(path==='/api/state'&&method==='GET')return json(await getState(db,uid));
  if(path==='/api/cart'&&method==='POST'){const b=await body(req);const id=checkedInt(b.id,0,100000,'product');const qty=checkedInt(b.qty,0,10,'quantity');const p=await db.prepare('SELECT * FROM products WHERE id=? AND active=1').bind(id).first();if(!p)throw new HttpError(404,'Product not found');const size=String(b.size||'One size');if(!(p.category==='Rings'?['Size 6','Size 7','Size 8']:['One size']).includes(size))throw new HttpError(400,'Choose a valid size');if(qty>p.stock)throw new HttpError(409,'Not enough stock');if(qty===0)await db.prepare('DELETE FROM bags WHERE user_id=? AND product_id=? AND size=?').bind(uid,id,size).run();else await db.prepare('INSERT INTO bags (user_id,product_id,size,qty) VALUES (?,?,?,?) ON CONFLICT(user_id,product_id,size) DO UPDATE SET qty=excluded.qty').bind(uid,id,size,qty).run();return json(await getState(db,uid));}
