@@ -232,6 +232,11 @@
     mark('.orbit-head', 'fade-up');
     mark('.orbit-item', 'zoom-in', 120);
     mark('.footer-grid > div', 'fade-up', 80);
+    mark('.range-card', 'zoom-in', 120);
+    mark('.export-process li, .export-values article', 'fade-up', 90);
+    mark('.export-neofine > *, .export-who', 'fade-up', 100);
+    mark('.enquiry-copy', 'from-left');
+    mark('.enquiry-form', 'from-right');
   }
 
   /* ---------- 404 suggestions ---------- */
