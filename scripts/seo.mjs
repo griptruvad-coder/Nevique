@@ -56,7 +56,7 @@ const PAGES = {
   'catalogue.html': {title: `The Signature Catalogue — Every Piece, Every Chapter | ${BRAND}`, desc: `Browse the ${BRAND} catalogue: golden earrings, necklaces, rings and bracelets in four chapters, with prices and the moments each piece is made for.`, priority: '0.85', generated: true},
   'stylist.html': {title: `Personal Jewellery Stylist | ${BRAND}`, desc: 'Tell us the occasion and your style. The NEVIQUE stylist suggests pieces and complete pairings from the collection.', priority: '0.6'},
   'care.html': {title: `Jewellery Care, Ring Size Guide & FAQs | ${BRAND}`, desc: 'How to care for your NEVIQUE jewellery, find your ring size and get answers before you shop.', priority: '0.5'},
-  'export.html': {title: `Export & Wholesale — Handcrafted Brass Jewellery from India | ${BRAND}`, desc: 'NeviQue exports handcrafted brass earrings, rings and bracelets in a gold finish to fashion brands, retailers and wholesalers worldwide. Send an export enquiry.', priority: '0.7'},
+  'export.html': {fonts: '&family=Marcellus+SC&family=Roboto:wght@300;400;500', css: ['export-old.css'], title: `Export & Wholesale — Handcrafted Brass Jewellery from India | ${BRAND}`, desc: 'NeviQue is a leading exporter of handcrafted brass jewellery from India: earrings, rings and bracelets for fashion brands, retailers and wholesalers worldwide.', priority: '0.7'},
   'contact.html': {title: `Contact Us | ${BRAND}`, desc: `Get in touch with ${BRAND} for help with pieces, sizing, gifting and orders.`, priority: '0.4'},
   'shipping.html': {title: `Shipping & Delivery | ${BRAND}`, desc: `Delivery information for ${BRAND} orders across India.`, priority: '0.3'},
   'refund.html': {title: `Returns & Cancellation | ${BRAND}`, desc: `Returns and cancellation information for ${BRAND} orders.`, priority: '0.3'},
@@ -69,7 +69,7 @@ const PAGES = {
   '404.html': {title: `Page Not Found | ${BRAND}`, desc: `This page could not be found. Explore golden earrings, necklaces, rings and bracelets from ${BRAND}.`, noindex: true}
 };
 
-function head({title, desc, path, image = config.ogImage, type = 'website', noindex = false, ld = []}) {
+function head({title, desc, path, image = config.ogImage, type = 'website', noindex = false, ld = [], fonts = '', css = []}) {
   const url = SITE + '/' + path;
   return `<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#402327">` +
     `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">` +
@@ -77,7 +77,7 @@ function head({title, desc, path, image = config.ogImage, type = 'website', noin
     `<meta property="og:site_name" content="${BRAND}"><meta property="og:locale" content="${config.locale}"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(abs(image))}">` +
     `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${esc(abs(image))}">` +
     `<link rel="icon" href="assets/monogram.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="site.webmanifest">` +
-    `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">` +
+    `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Marcellus${fonts}&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">${css.map(c => `<link rel="stylesheet" href="${c}">`).join('')}` +
     ld.map(ldScript).join('') + '</head>';
 }
 
