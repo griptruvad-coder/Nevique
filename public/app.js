@@ -34,8 +34,9 @@ function setCoupon(code) { appliedCoupon = code || ''; if (appliedCoupon) persis
 function setPayment(method) { payMethod = method === 'cod' ? 'cod' : 'prepaid'; persist(PAY_KEY, payMethod); }
 async function loadOffers(force) { if (!offers || force) offers = await api('coupons'); return offers; }
 function save() {
-  $('#bagCount').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
-  $('#wishCount').textContent = wishes.length;
+  const setCount = (el, n) => { if (!el) return; el.textContent = n; el.toggleAttribute('data-empty', !n); };
+  setCount($('#bagCount'), cart.reduce((sum, item) => sum + item.qty, 0));
+  setCount($('#wishCount'), wishes.length);
 }
 function toast(message) {
   $('#toast').textContent = message;
