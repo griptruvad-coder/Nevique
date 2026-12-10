@@ -57,9 +57,9 @@ test('each account has its own bag; spoofed platform headers are ignored', async
 
 test('cross-origin writes are blocked unless the front-end origin is allowed', async () => {
   const blocked = setup();
-  assert.equal((await blocked('auth/login', {email: 'a@b.co', password: 'whatever1'}, {origin: 'https://nevique.netlify.app'})).status, 403);
-  const allowed = setup({ALLOWED_ORIGINS: 'https://nevique.netlify.app/'});
-  assert.equal((await allowed('auth/signup', {name: 'N', email: 'n@b.co', password: 'whatever1'}, {origin: 'https://nevique.netlify.app'})).status, 200);
+  assert.equal((await blocked('auth/login', {email: 'a@b.co', password: 'whatever1'}, {origin: 'https://other-shop.netlify.app'})).status, 403);
+  const allowed = setup({ALLOWED_ORIGINS: 'https://other-shop.netlify.app/'});
+  assert.equal((await allowed('auth/signup', {name: 'N', email: 'n@b.co', password: 'whatever1'}, {origin: 'https://other-shop.netlify.app'})).status, 200);
   assert.equal((await allowed('auth/login', {email: 'n@b.co', password: 'whatever1'}, {origin: 'https://evil.test'})).status, 403);
 });
 
@@ -146,4 +146,23 @@ test('Google sign-in takes over a squatted email account and rejects bad state o
 test('Google button is off until keys are set', async () => {
   const call = setup();
   assert.equal((await call('me')).data.googleReady, false);
+});
+
+test('same-origin check: shop domains, previews, Referer and Sec-Fetch-Site pass; other sites are refused', async () => {
+  const sql = new DatabaseSync(':memory:');
+  sql.exec(fs.readFileSync('drizzle/0000_store.sql', 'utf8').replaceAll('--> statement-breakpoint', ''));
+  const env = {DB: adapter(sql), PLATFORM_IDENTITY: false};
+  // Render sees its own URL; the browser's Origin is the shop domain that Netlify proxies from.
+  const status = async (headers) => (await worker.fetch(new Request('https://nevique.onrender.com/api/auth/login', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Forwarded-For': '10.1.' + Math.floor(Math.random() * 250) + '.' + Math.floor(Math.random() * 250), ...headers}, body: JSON.stringify({email: 'nobody@shop.test', password: 'whatever1'})}), env)).status;
+  // 401 = passed the CSRF check and reached the login handler; 403 = refused by it.
+  for (const origin of ['https://nevique.com', 'https://www.nevique.com', 'https://nevique.netlify.app', 'https://deploy-preview-12--nevique.netlify.app', 'https://main--nevique.netlify.app', 'https://NEVIQUE.com/'])
+    assert.equal(await status({Origin: origin}), 401, origin);
+  assert.equal(await status({Referer: 'https://nevique.com/twist-hoops'}), 401);
+  assert.equal(await status({'Sec-Fetch-Site': 'same-origin'}), 401);
+  for (const origin of ['https://evil.example', 'https://nevique.com.evil.example', 'https://evil--other.netlify.app', 'http://nevique.com', 'null'])
+    assert.equal(await status({Origin: origin}), 403, origin);
+  assert.equal(await status({Referer: 'https://evil.example/page'}), 403);
+  assert.equal(await status({}), 403);
+  assert.equal(await status({Origin: 'https://evil.example', Referer: 'https://nevique.com/'}), 403);
+  assert.equal(await status({Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site'}), 403);
 });
