@@ -99,22 +99,75 @@ function renderProduct() {
   const rows = [['SKU', p.sku || '—'], ['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ['Finish', 'Golden finish'], ['Fit', p.category === 'Rings' ? 'US sizes 6, 7 and 8' : 'One size'], ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')], ['Presented in', 'The ivory NEVIQUE gift box']];
   const sizePicker = p.category === 'Rings' ? `<fieldset class="size-pick"><legend>Ring size <a class="size-link" href="care.html#sizeGuide">Size guide →</a></legend>${['6', '7', '8'].map((n, i) => `<label><input type="radio" name="size" value="Size ${n}" ${i === 1 ? 'checked' : ''}><span>US ${n}</span></label>`).join('')}</fieldset>` : '<p class="fit-label">One size · Adjusts to most</p>';
   container.innerHTML = `<div class="product-gallery"><div class="zoom-frame" id="zoomFrame"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, ${p.category.toLowerCase()} in a golden finish" ${imgFallback}></div><div class="gallery-controls"><button data-view="full" class="active" aria-pressed="true">Full view</button><button data-view="detail" aria-pressed="false">Closer look</button></div></div>
-  <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${money(p.price)} <small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p><p class="product-desc">${p.description}</p>
-  <form id="productForm">${sizePicker}<div class="buy-row"><div class="qty-step" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input id="productQty" type="number" value="1" min="1" max="10" aria-label="Quantity" required><button type="button" data-step="1" aria-label="Increase quantity">+</button></div><button class="cta solid add-bag" type="submit">Add to bag</button><button type="button" class="wish-round" id="productWish" aria-pressed="${saved}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button></div></form>
+  <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${priceHtml(p)}<small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p><ul class="perk-chips" id="perkChips" aria-label="Why you'll love it">${perkChips().map(perkChip).join('')}</ul><section class="pdp-offers" id="pdpOffers" hidden aria-labelledby="pdpOffersTitle"><h2 id="pdpOffersTitle"><span aria-hidden="true">%</span> Offers for you</h2><div class="offer-rail"></div></section><p class="product-desc">${p.description}</p>
+  <form id="productForm">${sizePicker}<div class="buy-row"><div class="qty-step" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input id="productQty" type="number" value="1" min="1" max="10" aria-label="Quantity" required><button type="button" data-step="1" aria-label="Increase quantity">+</button></div><button class="cta solid add-bag" type="submit">Add to bag</button><button type="button" class="wish-round" id="productWish" aria-pressed="${saved}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button></div><button type="button" class="cta buy-now" id="buyNow">Buy now</button></form>
   <ul class="trust-row"><li>${icon('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-2-4-7-4-6-1s6 1 6 1c2-4 7-4 6-1s-6 1-6 1"/>')}Ivory gift box</li><li>${icon('<path d="M4 20h4L19 9l-4-4L4 16v4Z M13 7l4 4"/>')}Handwritten note</li><li>${icon('<path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/>')}Private styling</li><li>${icon('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z M9 12l2 2 4-4"/>')}Secure checkout</li></ul>
   <div class="pin-check" id="pinCheck"></div>
   <div class="accordions"><details open><summary>Details</summary><table class="spec-table">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></details><details><summary>Care</summary><p>Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it gently with a soft cloth after wearing and store it on its own in the NEVIQUE pouch or box.</p><a class="text-link" href="care.html">Full care guide →</a></details><details><summary>Delivery & exchange</summary><p>${SITE_CONFIG.shippingLong} Dispatched in 1–2 business days; delivery usually takes 3–5 business days after that. ${SITE_CONFIG.exchangeShort[0].toUpperCase() + SITE_CONFIG.exchangeShort.slice(1)} on unused pieces in their original box; no refunds for a change of mind. Read our <a href="shipping.html">shipping</a> and <a href="refund.html">returns &amp; exchange</a> policies.</p></details></div>
   <div class="share-row" id="shareRow"></div></div>`;
-  $('#productForm').addEventListener('submit', event => {
-    event.preventDefault();
+  const addCurrent = () => {
     const qty = Number($('#productQty').value);
-    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return;
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) return Promise.reject(new Error('Choose a quantity between 1 and 10.'));
     const size = container.querySelector('input[name=size]:checked')?.value || 'One size';
-    addToBag(p.id, size, qty).catch(showError);
+    return addToBag(p.id, size, qty);
+  };
+  $('#productForm').addEventListener('submit', event => { event.preventDefault(); addCurrent().catch(showError); });
+  $('#buyNow').addEventListener('click', async () => {
+    const b = $('#buyNow'); b.disabled = true;
+    try { await addCurrent(); location.href = 'checkout.html'; } catch (e) { showError(e); } finally { b.disabled = false; }
   });
   container.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const q = $('#productQty'); q.value = Math.max(1, Math.min(10, Number(q.value || 1) + Number(b.dataset.step))); });
   $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { const on = wishes.includes(p.id); const b = $('#productWish'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist'); b.querySelector('svg').style.fill = on ? 'currentColor' : ''; toast(on ? 'Saved to your wishlist.' : 'Removed from your wishlist.'); }).catch(showError));
+  renderPdpOffers();
   document.dispatchEvent(new CustomEvent('nevique:product', {detail: p}));
+}
+// ---- Product page: MRP, perk chips and offers ----
+function priceHtml(p) {
+  const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+  return (off ? `<s class="mrp" aria-label="MRP ${money(p.mrp)}">${money(p.mrp)}</s>` : '') + `<span class="now">${money(p.price)}</span>` + (off >= 1 ? `<span class="off-badge">${off}% OFF</span>` : '');
+}
+const PERK_ICONS = {
+  tarnish: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2Z"/>',
+  skin: '<path d="M12 21c-4-2-7-5.5-7-10V6l7-3 7 3v5c0 4.5-3 8-7 10Z"/><path d="M9 12.5c1 1.5 2 2 3 2s2-.5 3-2"/>',
+  exchange: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>',
+  ship: '<path d="M2 7h12v9H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+  cod: '<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v.01M18 15v.01"/>',
+  gift: '<rect x="3.5" y="9" width="17" height="4"/><path d="M5 13v8h14v-8M12 9v12M12 9C9 9 6.5 7.8 7.5 5.6 8.6 3.5 11 5 12 9Zm0 0c3 0 5.5-1.2 4.5-3.4C15.4 3.5 13 5 12 9Z"/>'
+};
+function perkChips() {
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  return [['tarnish', 'Anti-tarnish'],
+    ...(SITE_CONFIG.nickelFree ? [['skin', 'Skin-safe · nickel-free']] : []),
+    ['exchange', cap(SITE_CONFIG.exchangeShort || '7-day exchange')],
+    ...(SITE_CONFIG.freeShippingThreshold === 0 ? [['ship', 'Free shipping, prepaid']] : []),
+    ['gift', 'Gift-ready box']];
+}
+const perkChip = ([icon, label]) => `<li><span class="perk-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${PERK_ICONS[icon]}</svg></span>${escapeText(label)}</li>`;
+async function renderPdpOffers() {
+  const box = $('#pdpOffers');
+  if (!box) return;
+  let data;
+  try { data = await loadOffers(); } catch { return; }
+  const chips = $('#perkChips');
+  if (data.cod?.enabled && chips && !chips.querySelector('[data-cod]')) chips.insertAdjacentHTML('beforeend', perkChip(['cod', 'Cash on delivery']).replace('<li>', '<li data-cod>'));
+  const list = (data.coupons || []).filter(c => c.eligible || !data.signedIn);
+  if (!list.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.querySelector('.offer-rail').innerHTML = list.map(c => {
+    const have = c.claimed || c.code === appliedCoupon;
+    const shown = c.popup && !have && !data.signedIn ? c.code.slice(0, 3) + '•'.repeat(Math.max(3, c.code.length - 3)) : c.code;
+    return `<article class="pdp-offer"><div class="po-head"><span class="po-icon" aria-hidden="true">%</span><div><b>${escapeText(c.title || c.label || c.code)}</b><small>${escapeText((c.terms || []).join(' · '))}</small></div></div><div class="po-code"><span>${escapeText(shown)}</span><button type="button" data-collect="${escapeText(c.code)}" ${have ? 'disabled' : ''}>${have ? 'Collected ✓' : 'Collect'}</button></div></article>`;
+  }).join('');
+  box.querySelectorAll('[data-collect]').forEach(b => b.onclick = async () => {
+    const code = b.dataset.collect;
+    if (!currentUser) { location.href = `signin.html?mode=signup&offer=${encodeURIComponent(code)}&return_to=${encodeURIComponent(location.pathname + location.search)}`; return; }
+    b.disabled = true;
+    try { await api('coupons/claim', {code}); } catch (e) { if (e.status && e.status !== 409) { b.disabled = false; showError(e); return; } }
+    setCoupon(code); b.textContent = 'Collected ✓';
+    try { await navigator.clipboard.writeText(code); } catch {}
+    toast(`${code} collected. It will be applied at checkout.`);
+    loadOffers(true).catch(() => {});
+  });
 }
 function bagLine(item, index) {
   const p = products[item.id];

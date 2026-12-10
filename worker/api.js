@@ -127,7 +127,7 @@ async function seed(db){await db.batch(AUTH_SCHEMA.concat(OFFER_SCHEMA,PUSH_SCHE
  const ring=catalogue.find(p=>p.id===2);
  await db.prepare('UPDATE products SET name=?,description=?,finish=? WHERE id=2 AND name=?').bind(ring.name,ring.description,ring.finish,'The Forever Ring').run();
 }
-function product(p){const extra=catalogue.find(c=>c.id===p.id)||{};return {...p,occasions:JSON.parse(p.occasions),price:p.price/100,pricePaise:p.price,sku:extra.sku||null,badge:extra.badge||null,material:extra.material||null};}
+function product(p){const extra=catalogue.find(c=>c.id===p.id)||{};return {...p,occasions:JSON.parse(p.occasions),price:p.price/100,pricePaise:p.price,sku:extra.sku||null,badge:extra.badge||null,material:extra.material||null,mrp:extra.mrp>p.price?extra.mrp/100:null};}
 async function available(db){return (await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY id').all()).results.map(product);}
 async function getState(db,user){const rows=(await db.prepare('SELECT b.product_id AS id,b.size,b.qty,p.name,p.price,p.image,p.slug,p.stock,p.active FROM bags b JOIN products p ON p.id=b.product_id WHERE b.user_id=? ORDER BY b.product_id,b.size').bind(user).all()).results;
  const wishes=(await db.prepare('SELECT product_id FROM wishlist WHERE user_id=?').bind(user).all()).results.map(r=>r.product_id);

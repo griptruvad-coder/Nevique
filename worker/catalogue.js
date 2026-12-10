@@ -1,3 +1,7 @@
+// Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
+// Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
+// Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
+// Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Every piece: brass base with an anti-tarnish gold-tone finish (not solid gold). Override `material` per piece if one differs.
 export const catalogue = [
   {

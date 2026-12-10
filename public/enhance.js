@@ -64,15 +64,17 @@
   function stickyBar(p) {
     const bar = document.createElement('div');
     bar.className = 'sticky-buy'; bar.setAttribute('aria-hidden', 'true');
-    bar.innerHTML = `<div><b>${escapeHtml(p.name)}</b><span>${money(p.price)}</span></div><button class="cta solid" type="button" tabindex="-1">Add to bag</button>`;
+    const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+    bar.innerHTML = `<div class="sb-price">${off ? `<s>${money(p.mrp)}</s>` : ''}<b>${money(p.price)}</b></div><button class="cta sb-buy" type="button" tabindex="-1">Buy now</button><button class="cta solid sb-add" type="button" tabindex="-1">Add to bag</button>`;
     document.body.append(bar);
-    bar.querySelector('button').onclick = () => q('#productForm .add-bag').click();
+    bar.querySelector('.sb-add').onclick = () => q('#productForm .add-bag').click();
+    bar.querySelector('.sb-buy').onclick = () => q('#buyNow').click();
     const target = q('#productForm');
     if (!target || !('IntersectionObserver' in window)) return;
     new IntersectionObserver(([e]) => {
-      const show = !e.isIntersecting && e.boundingClientRect.top < 0;
+      const show = !e.isIntersecting;
       bar.classList.toggle('up', show); bar.setAttribute('aria-hidden', !show);
-      bar.querySelector('button').tabIndex = show ? 0 : -1;
+      bar.querySelectorAll('button').forEach(b => b.tabIndex = show ? 0 : -1);
       document.body.classList.toggle('buy-up', show);
     }).observe(target);
   }
