@@ -1,3 +1,4 @@
+// Every piece: brass base with an anti-tarnish gold-tone finish (not solid gold). Override `material` per piece if one differs.
 export const catalogue = [
   {
     "id": 0,
@@ -226,4 +227,4 @@ export const catalogue = [
     "sku": "NV-BR-012",
     "badge": "New in"
   }
-];
+].map(p => ({material: 'Brass base, anti-tarnish gold-tone finish', ...p}));

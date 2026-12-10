@@ -83,7 +83,7 @@ Photography prompt direction (built-in image generation): preserve reference jew
 - Unverified materials/craft panels removed from customer surfaces.
 - Subtle planned free-shipping/COD/7-day-return strip; no live fulfilment implied.
 - Contact, Privacy, Terms, Shipping and Returns pages added. These describe the current preview, not approved live-sales policies.
-- Social/contact icons are black outline links to the contact preview. The supplied sample email nevique@gmail.com is not verified and has no mailto link; phone is masked. Do not activate until the business confirms ownership.
+- Contact email, social links and legal details now come from `site.config.mjs` (see Edition 16).
 - Before real sales: supply verified business identity/address, official contacts, approved delivery/return/refund timings, product specs, payment integration and legal review. Policy pages alone do not guarantee gateway approval.
 - Added image prompts (built-in image generation): warm studio close-up of an adult model wearing the reference hoop; plain gold-tone stacking band on warm ivory limestone. Files: public/assets/on-model.jpg and public/assets/rings.jpg. Illustrative imagery.
 
@@ -128,10 +128,10 @@ Catalogue
 - pre-renders the 12 product pages and 4 category landing pages (`earrings.html`, `necklaces.html`, `rings.html`, `bracelets.html`) from `worker/catalogue.js`, so search engines see the name, price and description without JavaScript;
 - adds JSON-LD: Organization + WebSite search + FAQPage (home), Product + BreadcrumbList (products), ItemList + FAQPage (categories);
 - writes `sitemap.xml` (with image entries), `robots.txt`, `site.webmanifest` and `404.html`.
-Generated pages are committed, so Netlify can publish `public/` with no build step. **Edit `templates/shell.html`, `site.config.json` or the catalogue, then run `npm run build`; do not hand-edit generated product/category pages.**
+Generated pages are committed, so Netlify can publish `public/` with no build step. **Edit `templates/shell.html`, `site.config.mjs` or the catalogue, then run `npm run build`; do not hand-edit generated product/category pages.**
 
-### site.config.json
-Set `siteUrl` to the final domain (canonical URLs, sitemap and social previews use it). Fill `instagram`, `whatsapp` and `email` when real.
+### site.config.mjs
+The one config file for owner-confirmed values (contact email, legal details, social links, shipping threshold, material, analytics IDs). Search it for `TODO(owner)`. Run `npm run build` after editing.
 
 ### Server environment variables (Render)
 | Variable | Purpose |
@@ -220,3 +220,13 @@ Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` + the
 `signin.html` shows a **Continue with Google** button once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set on the server (Render). The OAuth code exchange happens server-side (`/api/auth/google/start` → Google → `/api/auth/google/callback`), then the normal `nv_session` cookie is issued. Google accounts are linked in `oauth_accounts`; a Google-verified email takes over an existing email/password account with the same address (password and old sessions are revoked, since email sign-ups are unverified).
 
 Setup: Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application). Authorised redirect URIs — one per domain the shop is opened on, e.g. `https://nevique.netlify.app/api/auth/google/callback`, `https://nevique.onrender.com/api/auth/google/callback`, later `https://nevique.com/api/auth/google/callback`. Set `SITE_URL` to the main public URL. Front-ends that proxy `/api` must also be in `ALLOWED_ORIGINS`.
+
+## Edition 16: launch-audit fixes
+- **Add to bag 403 fixed.** The CSRF check (`sameOriginRequest` in `worker/api.js`) trusts nevique.com, www.nevique.com, nevique.netlify.app and its deploy-preview/branch URLs, plus `SITE_URL`/`ALLOWED_ORIGINS`. Origin first, then Referer, then `Sec-Fetch-Site: same-origin`. Applies to every POST.
+- **One config file: `site.config.mjs`.** Contact email, legal details, GSTIN, social URLs, free-shipping threshold, material, nickel-free flag, export MOQ/catalogue and analytics IDs. The build copies them into page heads/footers/JSON-LD, into `data-cfg="…"` elements on hand-written pages, and into the `SITE_CONFIG` / `CONTACT_EMAIL` / `FREE_SHIPPING_THRESHOLD` constants at the top of `public/data.js`. Search it for `TODO(owner)`.
+- Pre-launch wording removed; returns = "7-day exchange" everywhere (matches `/refund`); one shipping claim everywhere.
+- Product pages: Material row, "not solid gold" note, `material` in Product JSON-LD. Nickel-free row stays hidden until `nickelFree: true`.
+- `/export` rebuilt with the site's own header, footer and components (old template CSS/JS and unused images removed). The enquiry form opens WhatsApp or email with the message filled in.
+- `public/analytics.js`: GA4 + Meta Pixel with a consent bar, loaded only when IDs are set and the visitor accepts. Events: page_view, view_item, add_to_cart, begin_checkout, purchase (INR). CSP allows only googletagmanager.com / connect.facebook.net as extra script hosts; no `unsafe-inline`.
+- Verified-buyer reviews: links to review each ordered piece on the order confirmation and in Your account.
+- The `/.netlify/scripts/hud?variant=public` script is Netlify's "Powered by Netlify" badge. Turn it off in Netlify: Project configuration → General → Powered by Netlify badge. It is also the source of the inline-script CSP console error.

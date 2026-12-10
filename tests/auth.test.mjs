@@ -105,41 +105,41 @@ async function googleLogin(g, claims, {query = '', referer} = {}) {
 test('Google sign-in creates an account, signs in and comes back to the same account', async () => {
   const g = googleSetup();
   assert.equal((await (await g.get('me')).json()).googleReady, true);
-  const first = await googleLogin(g, {sub: 'g-1', email: 'Meera@Gmail.com', name: 'Meera Kapoor'}, {query: '?return_to=/checkout.html'});
+  const first = await googleLogin(g, {sub: 'g-1', email: 'Meera@Example.com', name: 'Meera Kapoor'}, {query: '?return_to=/checkout.html'});
   assert.equal(first.to.searchParams.get('redirect_uri'), 'https://shop.test/api/auth/google/callback');
   assert.match(first.sent, /client_secret=secret/);
   assert.equal(first.cb.headers.get('location'), '/checkout.html');
   const me = await (await g.get('me', {Cookie: first.session})).json();
-  assert.equal(me.user.email, 'meera@gmail.com'); assert.equal(me.user.name, 'Meera Kapoor');
-  const again = await googleLogin(g, {sub: 'g-1', email: 'meera@gmail.com', name: 'Meera Kapoor'});
+  assert.equal(me.user.email, 'meera@example.com'); assert.equal(me.user.name, 'Meera Kapoor');
+  const again = await googleLogin(g, {sub: 'g-1', email: 'meera@example.com', name: 'Meera Kapoor'});
   assert.equal((await (await g.get('me', {Cookie: again.session})).json()).user.id, me.user.id);
-  const pw = await g.post('auth/login', {email: 'meera@gmail.com', password: 'anything-at-all'});
+  const pw = await g.post('auth/login', {email: 'meera@example.com', password: 'anything-at-all'});
   assert.equal(pw.status, 401); assert.match((await pw.json()).error, /Google/);
 });
 
 test('Google sign-in uses the Netlify front-end as redirect URI and keeps offer codes', async () => {
   const g = googleSetup();
-  const r = await googleLogin(g, {sub: 'g-2', email: 'a@gmail.com'}, {query: '?offer=golden&return_to=/checkout.html', referer: 'https://nevique.netlify.app/signin.html'});
+  const r = await googleLogin(g, {sub: 'g-2', email: 'a@example.com'}, {query: '?offer=golden&return_to=/checkout.html', referer: 'https://nevique.netlify.app/signin.html'});
   assert.equal(r.to.searchParams.get('redirect_uri'), 'https://nevique.netlify.app/api/auth/google/callback');
   assert.match(r.sent, /redirect_uri=https%3A%2F%2Fnevique.netlify.app/);
   assert.equal(r.cb.headers.get('location'), '/signin.html?offer=GOLDEN&return_to=%2Fcheckout.html');
-  const evil = await googleLogin(g, {sub: 'g-3', email: 'b@gmail.com'}, {referer: 'https://evil.test/x', query: '?return_to=//evil.test'});
+  const evil = await googleLogin(g, {sub: 'g-3', email: 'b@example.com'}, {referer: 'https://evil.test/x', query: '?return_to=//evil.test'});
   assert.equal(evil.to.searchParams.get('redirect_uri'), 'https://shop.test/api/auth/google/callback');
   assert.equal(evil.cb.headers.get('location'), '/account.html');
 });
 
 test('Google sign-in takes over a squatted email account and rejects bad state or tokens', async () => {
   const g = googleSetup();
-  const squat = await g.post('auth/signup', {name: 'Squatter', email: 'owner@gmail.com', password: 'squatter-pass'});
+  const squat = await g.post('auth/signup', {name: 'Squatter', email: 'owner@example.com', password: 'squatter-pass'});
   const squatCookie = squat.headers.get('set-cookie').split(';')[0];
-  const owner = await googleLogin(g, {sub: 'g-owner', email: 'owner@gmail.com'});
+  const owner = await googleLogin(g, {sub: 'g-owner', email: 'owner@example.com'});
   assert.ok(owner.session);
   assert.equal((await (await g.get('me', {Cookie: squatCookie})).json()).user, null);
-  assert.equal((await g.post('auth/login', {email: 'owner@gmail.com', password: 'squatter-pass'})).status, 401);
+  assert.equal((await g.post('auth/login', {email: 'owner@example.com', password: 'squatter-pass'})).status, 401);
   const bad = await g.get('auth/google/callback?code=abc&state=' + 'a'.repeat(32));
   assert.equal(bad.headers.get('location'), '/signin.html?google=expired');
-  assert.equal((await googleLogin(g, {sub: 'g-x', email: 'x@gmail.com', aud: 'someone-else'})).cb.headers.get('location'), '/signin.html?google=failed');
-  assert.equal((await googleLogin(g, {sub: 'g-y', email: 'y@gmail.com', email_verified: false})).cb.headers.get('location'), '/signin.html?google=unverified');
+  assert.equal((await googleLogin(g, {sub: 'g-x', email: 'x@example.com', aud: 'someone-else'})).cb.headers.get('location'), '/signin.html?google=failed');
+  assert.equal((await googleLogin(g, {sub: 'g-y', email: 'y@example.com', email_verified: false})).cb.headers.get('location'), '/signin.html?google=unverified');
   assert.equal((await g.get('auth/google/callback?error=access_denied')).headers.get('location'), '/signin.html?google=cancelled');
 });
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {catalogue} from '../worker/catalogue.js';
 
-const config = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
+import config from '../site.config.mjs';
 const pages = fs.readdirSync('public').filter(f => f.endsWith('.html'));
 const read = f => fs.readFileSync('public/' + f, 'utf8');
 const ld = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
@@ -68,8 +68,46 @@ test('virtual try-on is wired only into earring and necklace pages, with camera 
   for (const f of ['public/_headers', 'worker/api.js']) {
     const s = readFileSync(f, 'utf8');
     assert.match(s, /camera=\(self\)/, f);
-    assert.match(s, /script-src 'self';/, f);
-    assert.match(s, /connect-src 'self';/, f);
+    // Self-hosted code (face tracking included); the only third-party scripts allowed are GA4 and the Meta Pixel.
+    assert.match(s, /script-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/connect\.facebook\.net;/, f);
+    assert.match(s, /connect-src 'self'[^;]*;/, f);
+    assert.doesNotMatch(s, /unsafe-inline'?[^;]*script|script-src[^;]*unsafe/, f);
   }
   for (const f of ['face-api.js', 'models/tiny_face_detector_model.bin', 'models/tiny_face_detector_model-weights_manifest.json', 'models/face_landmark_68_model.bin', 'models/face_landmark_68_model-weights_manifest.json']) assert.ok(existsSync('public/vendor/' + f), f);
+});
+
+test('launch audit: no pre-launch wording, one returns and shipping claim, no gmail address', () => {
+  const sources = [...pages.map(f => ['public/' + f, read(f)]), ...fs.readdirSync('public').filter(f => f.endsWith('.js')).map(f => ['public/' + f, read(f)]), ['worker/api.js', fs.readFileSync('worker/api.js', 'utf8')]];
+  for (const [file, text] of sources) {
+    assert.doesNotMatch(text, /test orders?|Preview collection|Planned for launch|Illustrative imagery|concept storefront|7-day returns|easy returns|Complimentary shipping/i, file);
+    assert.doesNotMatch(text, /@gmail\.com/i, file);
+  }
+  const home = read('index.html');
+  assert.match(home, /7-day exchange/);
+  for (const f of ['index.html', 'shipping.html']) assert.ok(read(f).includes('Free shipping on prepaid orders') || read(f).includes('Shipping is free on every prepaid order'), f);
+  assert.ok(read('data.js').includes('const FREE_SHIPPING_THRESHOLD'));
+  assert.ok(read('data.js').includes(`const CONTACT_EMAIL`));
+});
+
+test('every product page states the material, the not-solid-gold note and Product JSON-LD with material', () => {
+  for (const p of catalogue) {
+    const html = read(p.slug + '.html');
+    assert.match(html, /<th scope="row">Material<\/th><td>Brass base, anti-tarnish gold-tone finish<\/td>/, p.slug);
+    assert.match(html, /not solid gold/, p.slug);
+    if (!config.nickelFree) assert.doesNotMatch(html, /Nickel-free/i, p.slug);
+    const product = ld(html).find(x => x['@type'] === 'Product');
+    assert.equal(product.material, 'Brass base, anti-tarnish gold-tone finish');
+    assert.equal(product.offers.priceCurrency, 'INR'); assert.equal(product.brand.name, 'NEVIQUE'); assert.ok(product.sku && product.image.length && product.offers.availability);
+  }
+});
+
+test('content images have alt text and pages carry no executable inline script', () => {
+  for (const f of pages) {
+    const html = read(f);
+    for (const img of html.match(/<img\b[^>]*>/g) || []) assert.match(img, /\balt=/, f + ': ' + img.slice(0, 80));
+    for (const tag of html.match(/<script\b[^>]*>/g) || []) assert.ok(/\bsrc=|type="application\/ld\+json"/.test(tag), f + ': ' + tag);
+  }
+  const home = read('index.html');
+  // Only the film poster (inside an aria-hidden block) is decorative; every other homepage image needs a description.
+  assert.equal((home.match(/<img\b(?![^>]*film-poster)[^>]*alt=""/g) || []).length, 0, 'homepage images need descriptive alt text');
 });
