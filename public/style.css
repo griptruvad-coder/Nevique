@@ -676,3 +676,26 @@ footer{overflow-x:clip;padding-bottom:0}
 @media(max-width:650px){.product-price .now{font-size:21px}.sticky-buy{gap:8px;padding-left:12px;padding-right:12px}}
 .product-page>.product-copy,.product-page>.product-gallery{min-width:0}
 #productForm{display:flex;flex-direction:column}#productForm>.buy-now{order:2}#productForm>.tryon-btn{order:3}
+
+/* ---- Our story page (Dec 2026) ---- */
+.founder-story{display:grid;grid-template-columns:minmax(260px,.75fr) 1.25fr;gap:7%;align-items:center}
+.founder-photo{position:relative;padding:14px;border:1px solid #b08a4a}
+.founder-photo img{width:100%;height:auto;aspect-ratio:341/492;object-fit:cover;display:block}
+.founder-copy h2{font-size:clamp(34px,4vw,56px);letter-spacing:-.6px;margin:16px 0 22px}
+.founder-copy p{max-width:560px;font-size:15px;line-height:1.8;color:var(--muted);margin:0 0 14px}
+.founder-copy .founder-lead{font:italic 21px/1.5 'Marcellus',Georgia,serif;color:var(--wine)}
+.founder-sign{display:flex;flex-direction:column;gap:4px;margin-top:26px!important;padding-top:20px;border-top:1px solid #b08a4a66}
+.founder-sign b{font:20px 'Marcellus',Georgia,serif;color:var(--wine);font-weight:400}
+.founder-sign span{color:var(--ink,#2b1a1f);font-weight:600;font-size:13px}
+.founder-sign a{font-size:12px;color:var(--muted)}
+.founder-quote{padding:80px 15%;text-align:center;background:var(--butter)}
+.founder-quote blockquote{max-width:820px;margin:22px auto 0;font:clamp(20px,2.2vw,28px)/1.55 'Marcellus',Georgia,serif;color:var(--wine)}
+.founder-quote blockquote::before{content:'“';display:block;font-size:64px;line-height:.6;color:#b08a4a;margin-bottom:12px}
+.story-made{background:transparent}
+.story-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.export-about .text-link{display:inline-block;margin-top:22px;font-size:13px;letter-spacing:.5px;color:var(--wine);border-bottom:1px solid currentColor}
+@media(max-width:800px){
+  .founder-story{grid-template-columns:1fr;gap:34px}
+  .founder-photo{max-width:340px;margin:0 auto}
+  .founder-quote{padding:56px 7%}
+}
