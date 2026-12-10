@@ -6,4 +6,4 @@ Disallow: /checkout.html
 Disallow: /signin.html
 Disallow: /admin.html
 
-Sitemap: https://nevique.onrender.com/sitemap.xml
+Sitemap: https://nevique.com/sitemap.xml
