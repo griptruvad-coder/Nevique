@@ -3,6 +3,7 @@
 // Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Every piece: brass base with an anti-tarnish gold-tone finish (not solid gold). Override `material` per piece if one differs.
+// TODO(owner): ids 12–17 are NEVIQUE's own photographed earrings; names and prices are placeholders to confirm.
 export const catalogue = [
   {
     "id": 0,
@@ -229,6 +230,150 @@ export const catalogue = [
     ],
     "stock": 18,
     "sku": "NV-BR-012",
+    "badge": "New in"
+  },
+  {
+    "id": 12,
+    "name": "The Petal Bloom Studs",
+    "category": "Earrings",
+    "price": 129900,
+    "image": "nv-petal",
+    "gallery": [
+      "nv-petal",
+      "nv-petal-model",
+      "nv-petal-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "A five-petal bloom in mirror-polished gold tone, each petal gently curved so it catches the light from every angle.",
+    "slug": "petal-bloom-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-013",
+    "badge": "Signature"
+  },
+  {
+    "id": 13,
+    "name": "The Molten Disc Studs",
+    "category": "Earrings",
+    "price": 149900,
+    "image": "nv-disc",
+    "gallery": [
+      "nv-disc",
+      "nv-disc-model",
+      "nv-disc-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "A softly rippled disc, half high-polish and half hammered texture, so the light moves across it as you turn.",
+    "slug": "molten-disc-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-014",
+    "badge": "Signature"
+  },
+  {
+    "id": 14,
+    "name": "The Twin Dome Studs",
+    "category": "Earrings",
+    "price": 119900,
+    "image": "nv-dome",
+    "gallery": [
+      "nv-dome",
+      "nv-dome-model",
+      "nv-dome-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "Two plump, polished domes side by side. Bold enough to wear alone, easy enough for every day.",
+    "slug": "twin-dome-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-015",
+    "badge": "New in"
+  },
+  {
+    "id": 15,
+    "name": "The Doorknocker Drops",
+    "category": "Earrings",
+    "price": 159900,
+    "image": "nv-knocker",
+    "gallery": [
+      "nv-knocker",
+      "nv-knocker-model",
+      "nv-knocker-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "A rounded tab and a soft-cornered frame that swings as you move. A modern take on the classic doorknocker drop.",
+    "slug": "doorknocker-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-016",
+    "badge": "Signature"
+  },
+  {
+    "id": 16,
+    "name": "The Puffed Heart Studs",
+    "category": "Earrings",
+    "price": 99900,
+    "image": "nv-heart",
+    "gallery": [
+      "nv-heart",
+      "nv-heart-model",
+      "nv-heart-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "A full, puffed heart in a high-shine golden finish. Sweet on its own, lovely as a gift.",
+    "slug": "puffed-heart-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-017",
+    "badge": "New in"
+  },
+  {
+    "id": 17,
+    "name": "The Hammered Leaf Studs",
+    "category": "Earrings",
+    "price": 139900,
+    "image": "nv-crumple",
+    "gallery": [
+      "nv-crumple",
+      "nv-crumple-model",
+      "nv-crumple-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "description": "A rectangle of hand-hammered texture with soft, uneven edges, so no two angles look the same.",
+    "slug": "hammered-leaf-studs",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-018",
     "badge": "New in"
   }
 ].map(p => ({material: 'Brass base, anti-tarnish gold-tone finish', ...p}));

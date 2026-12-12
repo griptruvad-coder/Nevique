@@ -70,11 +70,12 @@ test('login attempts are rate limited per client', async () => {
   assert.equal(last.status, 429);
 });
 
-test('catalogue now has 12 pieces across all categories', async () => {
+test('catalogue has 18 pieces across all categories', async () => {
   const call = setup();
   const {products} = (await call('products')).data;
-  assert.equal(products.length, 12);
-  for (const c of ['Earrings', 'Necklaces', 'Rings', 'Bracelets']) assert.equal(products.filter(p => p.category === c).length, 3);
+  assert.equal(products.length, 18);
+  assert.equal(products.filter(p => p.category === 'Earrings').length, 9);
+  for (const c of ['Necklaces', 'Rings', 'Bracelets']) assert.equal(products.filter(p => p.category === c).length, 3);
 });
 
 // ---- Sign in with Google ----

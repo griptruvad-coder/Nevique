@@ -230,3 +230,10 @@ Setup: Google Cloud console → APIs & Services → Credentials → OAuth client
 - `public/analytics.js`: GA4 + Meta Pixel with a consent bar, loaded only when IDs are set and the visitor accepts. Events: page_view, view_item, add_to_cart, begin_checkout, purchase (INR). CSP allows only googletagmanager.com / connect.facebook.net as extra script hosts; no `unsafe-inline`.
 - Verified-buyer reviews: links to review each ordered piece on the order confirmation and in Your account.
 - The `/.netlify/scripts/hud?variant=public` script is Netlify's "Powered by Netlify" badge. Turn it off in Netlify: Project configuration → General → Powered by Netlify badge. It is also the source of the inline-script CSP console error.
+
+## Edition — real product photography (Dec 2026)
+- Six of NEVIQUE's own earrings (catalogue ids 12–17) photographed by the team; names and prices are placeholders marked TODO(owner) in `worker/catalogue.js`.
+- Per piece: `assets/nv-<key>.jpg` (background removed, reflections and colour casts cleaned, placed on ivory studio stone), `nv-<key>-box.jpg` (in the NEVIQUE gift box), `nv-<key>-model.jpg` (the real piece composited onto the on-model photo). Optional `gallery` array in the catalogue shows thumbnails on the product page.
+- `assets/on-model.jpg` now shows The Doorknocker Drops (hero "Shop the look" points to id 15); the homepage gifting image is the heart studs in the box.
+- Virtual try-on uses transparent cutouts in `assets/tryon/`.
+- On-model and box images are composites of the real photographed pieces, not shot on a person.

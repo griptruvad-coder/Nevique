@@ -12,6 +12,13 @@
     'twist-hoops': {kind: 'earring', draw: 'hoop'},
     'sculpted-drops': {kind: 'earring', draw: 'drop'},
     'morning-studs': {kind: 'earring', draw: 'stud'},
+    // NEVIQUE's own photographed pieces: transparent cutouts from the product shoot.
+    'petal-bloom-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/petal.png', artWidth: .2, artTop: .5},
+    'molten-disc-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/disc.png', artWidth: .19, artTop: .5},
+    'twin-dome-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/dome.png', artWidth: .13, artTop: .35},
+    'doorknocker-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/knocker.png', artWidth: .16, artTop: .1},
+    'puffed-heart-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/heart.png', artWidth: .13, artTop: .45},
+    'hammered-leaf-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/crumple.png', artWidth: .15, artTop: .45},
     'emerald-muse': {kind: 'necklace', chains: [{len: .32, pendant: 'emerald'}]},
     'fine-chain': {kind: 'necklace', chains: [{len: .12, weight: .8}]},
     'layered-muse': {kind: 'necklace', chains: [{len: .05, weight: .8, beads: true}, {len: .26, pendant: 'coin'}, {len: .5, pendant: 'bar'}]}
@@ -178,9 +185,9 @@
     }
   };
 
-  function drawArt(c, img, u, widthFrac) {
+  function drawArt(c, img, u, widthFrac, top = 0) {
     const w = u * widthFrac, h = w * img.naturalHeight / img.naturalWidth;
-    shadow(c, u); c.drawImage(img, -w / 2, 0, w, h); shadow(c, u, false);
+    shadow(c, u); c.drawImage(img, -w / 2, -h * top, w, h); shadow(c, u, false);
   }
 
   function drawEarrings(c, g, cfg, t, dt) {
@@ -195,7 +202,7 @@
       if (ear.vis <= .02) continue;
       c.save(); c.globalAlpha = ear.vis; c.translate(ear.pt.x, ear.pt.y);
       if (cfg.draw !== 'stud') c.rotate(s.th);
-      if (art[piece.slug]) drawArt(c, art[piece.slug], g.W, cfg.artWidth || .2);
+      if (art[piece.slug]) drawArt(c, art[piece.slug], g.W, cfg.artWidth || .2, cfg.artTop || 0);
       else EARRINGS[cfg.draw](c, g.W, t, ear.open, sign > 0 ? 0 : 2.1);
       c.restore();
     }
