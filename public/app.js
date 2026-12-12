@@ -55,7 +55,8 @@ function renderCatalogue() {
   const occasion = $('#occasion')?.value || params.get('occasion') || '';
   const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!occasion || p.occasions.includes(occasion)) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
   if (sort === 'new') list.sort((a, b) => (b.badge === 'New in') - (a.badge === 'New in') || b.id - a.id);
-  else if (sort !== 'featured') list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
+  else if (sort === 'featured') list.sort((a, b) => (Array.isArray(b.gallery) ? 1 : 0) - (Array.isArray(a.gallery) ? 1 : 0) || a.id - b.id); // NEVIQUE's own photographed pieces first
+  else list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
   const shown = document.querySelector('main.home8') && !query && !wishlist ? list.slice(0, 8) : list;
   $('#products').innerHTML = list.length ? shown.map(card).join('') + (shown.length < list.length ? `<a class="view-all" href="collection.html">View all ${list.length} pieces ${arrow}</a>` : '') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';
   if ($('#resultCount')) $('#resultCount').textContent = (wishlist ? 'YOUR WISHLIST / ' : '') + `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;

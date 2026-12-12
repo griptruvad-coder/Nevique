@@ -146,7 +146,7 @@ for (const p of catalogue) {
 const collection = readFileSync('public/collection.html', 'utf8');
 const collectionMain = collection.slice(collection.indexOf('<main id="main"'), collection.indexOf('</main>') + 7);
 for (const [name, c] of Object.entries(CATEGORIES)) {
-  const items = catalogue.filter(p => p.category === name);
+  const items = catalogue.filter(p => p.category === name).sort((a, b) => (b.gallery ? 1 : 0) - (a.gallery ? 1 : 0) || a.id - b.id);
   let main = collectionMain.replace(/<main id="main"[^>]*>/, `<main id="main" data-category="${name}">`);
   main = main.replace(/<div class="page-intro">[\s\S]*?<\/span><\/div>/, `<section class="page-intro category-hero"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="collection.html">Collection</a> / <span aria-current="page">${name}</span></nav><h1>${c.h1}</h1><p>${esc(c.intro)}</p></section>`);
   main = main.replace(/<div class="eyebrow">THE COLLECTION \/ \d+ PIECES<\/div><h2>All the little <em>details.<\/em><\/h2>/, `<div class="eyebrow">THE ${name.toUpperCase()} EDIT / ${String(items.length).padStart(2, '0')} PIECES</div><h2>Every <em>${name.toLowerCase()}</em> piece.</h2>`);
@@ -161,7 +161,7 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
   const OCC = {daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'};
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   const pad = n => String(n).padStart(2, '0');
-  const chapters = Object.entries(CATEGORIES).map(([name, c], i) => ({name, id: name.toLowerCase(), c, roman: ROMAN[i], items: catalogue.filter(p => p.category === name)}));
+  const chapters = Object.entries(CATEGORIES).map(([name, c], i) => ({name, id: name.toLowerCase(), c, roman: ROMAN[i], items: catalogue.filter(p => p.category === name).sort((a, b) => (b.gallery ? 1 : 0) - (a.gallery ? 1 : 0) || a.id - b.id)}));
   let n = 0;
   const pieceHtml = p => {
     n++;

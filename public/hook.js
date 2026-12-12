@@ -50,7 +50,7 @@
     q('#momentImg').src = 'assets/' + m.img + '.jpg';
     q('#momentTitle').innerHTML = m.title;
     q('#momentLine').textContent = m.line;
-    const list = (products || []).filter(p => p.occasions.includes(m.occ));
+    const list = (products || []).filter(p => p.occasions.includes(m.occ)).sort((a, b) => (Array.isArray(b.gallery) ? 1 : 0) - (Array.isArray(a.gallery) ? 1 : 0));
     q('#momentCount').textContent = list.length + (list.length === 1 ? ' piece' : ' pieces') + ' for this moment';
     q('#momentProducts').innerHTML = list.slice(0, 4).map(card).join('');
   }
