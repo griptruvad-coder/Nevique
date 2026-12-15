@@ -6,6 +6,7 @@ export function estimate(data, n) {
     sq = 0,
     edge = 0,
     warm = 0,
+    neutral = 0,
     left = 0,
     right = 0;
   const count = n * n;
@@ -14,7 +15,18 @@ export function estimate(data, n) {
       y = 0.2126 * data[j] + 0.7152 * data[j + 1] + 0.0722 * data[j + 2];
     sum += y;
     sq += y * y;
-    warm += data[j] - data[j + 2];
+    // Favour low-chroma midtones for a colour cast estimate. Skin and hair
+    // are poor white references. Fade toward neutral if support is weak.
+    const weight =
+      clamp(
+        1 -
+          (Math.max(data[j], data[j + 1], data[j + 2]) - Math.min(data[j], data[j + 1], data[j + 2])) /
+            135,
+      ) *
+      clamp(y / 50) *
+      clamp((255 - y) / 45);
+    warm += weight * (data[j] - data[j + 2]);
+    neutral += weight;
     if (i % n < n / 2) left += y;
     else right += y;
     if (i % n) edge += Math.abs(data[j + 1] - data[j - 3]);
@@ -22,16 +34,18 @@ export function estimate(data, n) {
   const mean = sum / count,
     deviation = Math.sqrt(Math.max(0, sq / count - mean * mean));
   return {
-    gain: clamp(0.63 + mean / 345, 0.69, 1.09),
-    contrast: clamp(0.82 + deviation / 215, 0.84, 1.06),
-    warmth: clamp(warm / count / 680, -0.065, 0.065),
-    blur: clamp(0.55 - edge / count / 30, 0.12, 0.45),
+    gain: clamp(0.41 + mean / 305, 0.47, 0.98),
+    contrast: clamp(0.97 + deviation / 480, 0.97, 1.1),
+    warmth: clamp(warm / (neutral + count * 0.25) / 690, -0.038, 0.038),
+    blur: clamp(0.54 - edge / count / 34, 0.08, 0.5),
     shade: clamp((left - right) / count / 16, -1, 1),
   };
 }
 export function sampleLight(sample, frame, pose, previous) {
   const result = {},
     n = sample.canvas.width;
+  sample.drawImage(frame, 0, 0, n, n);
+  const ambient = estimate(sample.getImageData(0, 0, n, n).data, n);
   const span = clamp(pose.width * 0.32, 10, Math.min(frame.width, frame.height));
   for (const side of ['a', 'b']) {
     const ear = pose[side],
@@ -40,6 +54,9 @@ export function sampleLight(sample, frame, pose, previous) {
     const y = clamp(ear.y - span * 0.64, 0, frame.height - span);
     sample.drawImage(frame, x, y, span, span, 0, 0, n, n);
     const next = estimate(sample.getImageData(0, 0, n, n).data, n);
+    // Cross-check the local window against the scene to temper hair/backlight bias.
+    next.gain = 0.76 * next.gain + 0.24 * ambient.gain;
+    next.warmth = 0.42 * next.warmth + 0.58 * ambient.warmth;
     if (previous?.[side])
       for (const k of Object.keys(next)) next[k] = previous[side][k] * 0.68 + 0.32 * next[k];
     result[side] = next;
@@ -56,7 +73,7 @@ export function relight(img, side, light, width) {
   const cache = sprites.get(img),
     size = clamp(Math.ceil(width / 16) * 32, 64, 384);
   const { gain, contrast, warmth } = light;
-  const key = [size, Math.round(gain * 32), Math.round(contrast * 32), Math.round(warmth * 80)].join(
+  const key = [size, Math.round(gain * 32), Math.round(contrast * 32), Math.round(warmth * 120)].join(
     '/',
   );
   if (cache[side]?.key === key) return cache[side].canvas;
@@ -69,12 +86,18 @@ export function relight(img, side, light, width) {
     p = pixels.data;
   for (let i = 0; i < p.length; i += 4) {
     if (!p[i + 3]) continue;
+    const y = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
+    // Preserve local contrast in photographed metal. Compress baked speculars
+    // together across RGB so a clipped red channel cannot turn into a glow.
+    const base = Math.max(0, 128 + (y - 128) * contrast);
+    const shoulder = Math.max(0, base - 188);
+    const mapped = (base - (shoulder * shoulder) / (shoulder + 155)) * gain;
+    const chroma = clamp(0.57 + gain * 0.265 - shoulder * 0.002, 0.52, 0.88);
+    const tint = warmth * clamp(1 - shoulder / 78);
     for (let j = 0; j < 3; j++) {
-      const v = p[i + j],
-        highlight = Math.max(0, (v - 190) / 65);
-      const balanced = ((v - 128) * contrast + 128) * gain * (1 + (1 - j) * warmth);
-      p[i + j] = balanced + (v - balanced) * highlight * 0.5;
+      p[i + j] = (mapped + (p[i + j] - y) * gain * chroma) * (1 + (1 - j) * tint);
     }
+    if (p[i + 3] < 210) p[i + 3] *= 0.84 + (0.16 * p[i + 3]) / 210;
   }
   ctx.putImageData(pixels, 0, 0);
   cache[side] = { key, canvas };
@@ -145,7 +168,8 @@ export function refinePosts(ctx, frame, g) {
           dv = y - 14.5;
         }
       }
-    const target = move(du * 0.52, dv * 0.46);
+    p.support = clamp((best - 0.28) / 0.35);
+    const target = move(du * 0.52 * p.support, dv * 0.46 * p.support);
     p.x = target.x;
     p.y = target.y;
   }

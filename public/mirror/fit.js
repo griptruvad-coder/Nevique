@@ -68,6 +68,10 @@ export function smooth(old, next, ms) {
     if (b.vis > 0) b.vis = mix(a.vis, b.vis, Math.max(0.55, t));
   }
   next.width = mix(old.width, next.width, k);
+  if (Number.isFinite(next.pitch)) next.pitch = mix(old.pitch ?? next.pitch, next.pitch, k);
+  for (const side of ['a', 'b'])
+    if (Number.isFinite(next[side].near))
+      next[side].near = mix(old[side].near ?? next[side].near, next[side].near, k);
   for (const key of ['roll', 'yaw']) {
     const delta = next[key] - old[key];
     next[key] = old[key] + Math.atan2(Math.sin(delta), Math.cos(delta)) * clamp(k + Math.abs(delta));
@@ -97,6 +101,7 @@ export function swing(state, x, width, dt) {
     const step = Math.min(dt, 1 / 120);
     w += (-72 * Math.sin(angle) - 9 * w - 0.53 * acc) * step;
     angle = clamp(angle + w * step, -0.35, 0.35);
+    if (Math.abs(angle) >= 0.35 && angle * w > 0) w = 0;
     dt -= step;
   }
   return { x, v, w, angle };
@@ -124,4 +129,31 @@ export function framing(w, h, ratio, g, live) {
     width,
     height,
   };
+}
+
+// A physical conversion needs two independent measurements. Neither the
+// historic artwork fractions nor a population average establish face scale.
+export function projectedWidth(cfg, pose, adjustment = 1) {
+  const measured = cfg.measurements;
+  const reference = pose.calibration;
+  if (
+    measured?.verified === true &&
+    measured.source?.trim() &&
+    Number.isFinite(measured.widthMm) &&
+    measured.widthMm > 0 &&
+    reference?.verified === true &&
+    Number.isFinite(reference.pxPerMm) &&
+    reference.pxPerMm > 0
+  )
+    return measured.widthMm * reference.pxPerMm * adjustment;
+  return pose.width * cfg.artWidth * adjustment;
+}
+export function plane(pose, side) {
+  const facing = clamp((pose[side].near || 0) * 7, -1, 1);
+  const pitch = clamp(pose.pitch || 0, -1, 1);
+  const yaw = Math.abs(pose.yaw);
+  const x = clamp(Math.cos(yaw) + 0.11 * facing, 0.4, 1);
+  const y = clamp(Math.cos(pitch), 0.62, 1);
+  const depth = 1 / (1 - 0.075 * facing);
+  return { x: x * depth, y: y * depth, shear: Math.sin(pitch) * Math.sin(yaw) * facing * 0.3, depth };
 }

@@ -92,3 +92,29 @@ test('camera and photo crops contain posts and stay inside the sensor', () => {
         );
     }
 });
+
+import { projectedWidth, plane } from '../public/mirror/fit.js';
+test('physical scale needs both a documented measurement and a calibrated view', () => {
+  const cfg = { artWidth: 0.16, measurements: { widthMm: 10, verified: true, source: 'test fixture' } };
+  const pose = { width: 300 };
+  assert.equal(projectedWidth(cfg, pose), 48);
+  pose.calibration = { verified: true, pxPerMm: 3 };
+  assert.equal(projectedWidth(cfg, pose), 30);
+  cfg.measurements.verified = false;
+  assert.equal(projectedWidth(cfg, pose), 48);
+});
+test('projection foreshortens independently and responds to pitch', () => {
+  const g = head(40);
+  g.pitch = 0.4;
+  const close = plane(g, 'a'),
+    far = plane(g, 'b');
+  assert.ok(close.x > far.x && close.y < close.depth && close.shear * far.shear < 0);
+  assert.equal(plane(head(0), 'a').x, 1);
+});
+test('neutral samples preserve channel balance and dim scenes never boost exposure', () => {
+  for (const value of [0, 45, 128, 210, 255]) {
+    const m = estimate(new Uint8ClampedArray(24 * 24 * 4).fill(value), 24);
+    assert.equal(m.warmth, 0);
+    assert.ok(m.gain <= 1 && m.gain > 0);
+  }
+});

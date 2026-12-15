@@ -273,6 +273,7 @@ export function studio(initial, api) {
     }
     const cfg = api.pieces[api.slugOf(piece)];
     const validMask = mask && (!live || t - lastMask < 170) ? mask : null;
+    if (!light) light = sampleLight(sample, frame, pose, null);
     const count = paint(
       overlay.getContext('2d'),
       frame,
@@ -357,15 +358,35 @@ export function studio(initial, api) {
     // Reject implausible jumps from a background edge in near-frontal views.
     if (Math.abs(g.yaw) < 0.26) {
       const difference = (g.b.y - g.a.y) * Math.cos(g.roll) - (g.b.x - g.a.x) * Math.sin(g.roll);
-      const correction = (difference - clamp(difference, -g.width * 0.016, g.width * 0.016)) * 0.5;
-      g.a.y += correction;
-      g.b.y -= correction;
+      const error = difference - clamp(difference, -g.width * 0.016, g.width * 0.016);
+      // Preserve the better-supported attachment instead of forcing equal heights.
+      const weightA = 1 - (g.a.support || 0),
+        weightB = 1 - (g.b.support || 0);
+      const norm = Math.max(1, weightA + weightB);
+      for (const [ear, weight] of [
+        [g.a, weightA],
+        [g.b, -weightB],
+      ]) {
+        ear.x -= (Math.sin(g.roll) * error * weight) / norm;
+        ear.y += (Math.cos(g.roll) * error * weight) / norm;
+      }
     }
+    // Don't reuse a stale silhouette on the other side of a moving face.
+    if (
+      mask &&
+      mask.posts &&
+      ['a', 'b'].some(
+        (side) =>
+          Math.hypot(mask.posts[side].x - g[side].x, mask.posts[side].y - g[side].y) > g.width * 0.055,
+      )
+    )
+      mask = null;
     pose = smooth(pose, g, stamp - lastSeen);
     lastSeen = stamp;
     if (result.hair) {
       metrics.masks++;
       mask = hairLayer(result.hair);
+      mask.posts = { a: pose.a, b: pose.b };
       lastMask = stamp;
     }
     if (!metrics.poses) {
@@ -586,7 +607,10 @@ export function studio(initial, api) {
     const x = (e.clientX - box.left - box.width / 2) / k + canvas.width / 2 + crop.x,
       y = (e.clientY - box.top - box.height / 2) / k + canvas.height / 2 + crop.y;
     if (x < 0 || x > frame.width || y < 0 || y > frame.height) return;
-    const distance = (s) => Math.hypot(x - pose[s].x, y - pose[s].y);
+    const distance = (s) => {
+      const pt = anchor(pose, s, offsets[s]);
+      return Math.hypot(x - pt.x, y - pt.y);
+    };
     const side = distance('a') < distance('b') ? 'a' : 'b';
     undo.push({ ...offsets });
     offsets[side] = offsetFor(pose, side, x, y);
