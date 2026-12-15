@@ -231,7 +231,7 @@ function applyConfig(html) {
 }
 
 // ---------- Rewrite head + footer of every hand-written page ----------
-const skip = new Set(catalogue.map(p => p.slug + '.html').concat(Object.values(CATEGORIES).map(c => c.file), ['404.html', 'catalogue.html']));
+const skip = new Set(catalogue.map(p => p.slug + '.html').concat(Object.values(CATEGORIES).map(c => c.file), ['404.html', 'catalogue.html', 'mirror-studio.html']));
 for (const file of readdirSync('public').filter(f => f.endsWith('.html') && !skip.has(f))) {
   const meta = PAGES[file];
   if (!meta) { console.warn('No SEO metadata for', file); continue; }
@@ -260,3 +260,6 @@ writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<ur
 writeFileSync('public/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account.html\nDisallow: /checkout.html\nDisallow: /signin.html\nDisallow: /admin.html\n\nSitemap: ${SITE}/sitemap.xml\n`);
 writeFileSync('public/site.webmanifest', JSON.stringify({name: BRAND, short_name: BRAND, start_url: '/', display: 'standalone', background_color: '#f8f5ee', theme_color: '#402327', icons: [{src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png'}, {src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png'}]}, null, 2));
 console.log(`SEO: ${catalogue.length} product pages, ${Object.keys(CATEGORIES).length} category pages, ${urls.length} sitemap URLs`);
+
+// Apply the same preview metadata as the static Netlify build.
+await import('./social.mjs');
