@@ -1,3 +1,3 @@
 [build]
   publish = "public"
-  command = "node scripts/social.mjs && node scripts/mirror-assets.mjs"
+  command = "node scripts/mirror-assets.mjs"
