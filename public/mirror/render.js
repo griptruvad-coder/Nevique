@@ -1,5 +1,5 @@
 import { relight } from './light.js';
-import { anchor, clamp, swing } from './fit.js';
+import { anchor, clamp, swing, projectedWidth, plane } from './fit.js';
 export function layer(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -41,60 +41,58 @@ export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, 
   const w = frame.width,
     h = frame.height;
   ctx.clearRect(0, 0, w, h);
-  const width = pose.width * cfg.artWidth * scale;
+  const width = projectedWidth(cfg, pose, scale);
   const height = (width * asset.mount.height) / asset.mount.width;
   const top = cfg.artTop * height;
   let count = 0;
   for (const side of ['a', 'b']) {
     const { x, y } = anchor(pose, side, offsets[side]);
-    if (pose[side].vis < 0.05 || x < 0 || x > w || y < 0 || y > h) continue;
+    if (pose[side].vis < 0.05 || x < 0 || x > w || y < 0 || y > h) {
+      delete motion[side];
+      continue;
+    }
     count++;
     ctx.save();
     ctx.globalAlpha = pose[side].vis;
     ctx.translate(x, y);
     // The close earring rotates toward the viewer as the far one turns away.
-    const near = pose[side].near ?? 0;
-    const facing = clamp(near * 7, -1, 1);
-    const theta = Math.abs(pose.yaw);
-    const lateral = clamp(Math.cos(theta * 0.84) + 0.16 * facing, 0.46, 1);
-    const depth = 1 + 0.085 * facing;
-    const scene = light?.[side];
+    const projection = plane(pose, side),
+      scene = light?.[side];
+    const { x: sx, y: sy, shear, depth } = projection;
     ctx.rotate(pose.roll);
-    ctx.transform(lateral * depth, Math.sin(pose.pitch || 0) * facing * 0.09, 0, depth, 0, 0);
+    ctx.transform(sx, shear, 0, sy, 0, 0);
     const shade = scene?.shade || 0;
-    const radius = width * (asset.pendant ? 0.24 : 0.43);
+    const radius = width * (asset.pendant ? 0.34 : 0.58);
     const contact = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    contact.addColorStop(0, 'rgba(48,20,12,.39)');
+    contact.addColorStop(0, 'rgba(43,18,11,.42)');
+    contact.addColorStop(0.6, 'rgba(43,18,11,.16)');
     contact.addColorStop(1, 'rgba(48,20,12,0)');
     ctx.save();
-    ctx.translate(width * 0.04 * shade, width * 0.065);
+    ctx.translate(width * 0.04 * shade, width * 0.11);
     ctx.scale(1, 0.74);
     ctx.fillStyle = contact;
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
-    ctx.shadowBlur = width * 0.055;
-    ctx.shadowColor = 'rgba(48,22,12,.29)';
+    ctx.shadowBlur = Math.min(5, width * 0.041);
+    ctx.shadowColor = 'rgba(48,22,12,.22)';
     ctx.shadowOffsetX = width * 0.036 * shade;
     ctx.shadowOffsetY = width * 0.037;
     ctx.imageSmoothingQuality = 'high';
-    if (scene && 'filter' in ctx) ctx.filter = 'blur(' + scene.blur.toFixed(2) + 'px)';
+    if (scene && 'filter' in ctx)
+      ctx.filter = 'blur(' + Math.min(scene.blur, width * 0.016).toFixed(2) + 'px)';
     const left = -width * (asset.pendant ? 0.55 : 0.5);
     if (asset.pendant) {
-      motion[side] = swing(motion[side], x, pose.width, dt);
+      // The hinge, rather than the post, accelerates with head roll.
+      const hingeX = x - (0.32 * height - top) * sy * Math.sin(pose.roll);
+      if (!motion[side] || dt === 0 || dt >= 1 / 180)
+        motion[side] = swing(motion[side], hingeX, pose.width, dt);
       const pivot = 0.32 * height - top;
       ctx.save();
       ctx.translate(0, pivot);
       // Cancel the mounting frame before applying world-space gravity.
-      ctx.transform(
-        1 / (lateral * depth),
-        (-Math.sin(pose.pitch || 0) * facing * 0.09) / (lateral * depth * depth),
-        0,
-        1 / depth,
-        0,
-        0,
-      );
+      ctx.transform(1 / sx, -shear / (sx * sy), 0, 1 / sy, 0, 0);
       ctx.rotate(motion[side].angle - pose.roll);
-      ctx.scale(lateral * depth, depth);
+      ctx.scale(sx, depth);
       ctx.shadowColor = 'transparent';
       ctx.drawImage(relight(asset.pendant, side, scene, width), left, -top - pivot, width, height);
       ctx.restore();
@@ -105,7 +103,9 @@ export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, 
   if (pose.contour && Math.abs(pose.yaw) > 0.18) {
     ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = clamp((Math.abs(pose.yaw) - 0.18) * 2.6);
+    const confidence = clamp((Math.abs(pose.yaw) - 0.18) * 2.6);
+    ctx.globalAlpha = confidence * confidence * (3 - 2 * confidence);
+    if ('filter' in ctx) ctx.filter = 'blur(' + clamp(pose.width * 0.004, 0.5, 2) + 'px)';
     ctx.beginPath();
     for (const pt of pose.contour) ctx.lineTo(pt.x, pt.y);
     ctx.closePath();
