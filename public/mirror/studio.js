@@ -690,9 +690,8 @@ export function studio(initial, api) {
     } catch {}
   }
   function shareLink() {
-    const url = new URL(api.productUrl(piece.id), location.href);
-    url.searchParams.set('mirror', '2');
-    url.hash = 'tryon';
+    const url = new URL('/mirror-studio.html', location.origin);
+    url.searchParams.set('piece', api.slugOf(piece));
     if (/^[a-z0-9_-]{1,32}$/i.test(query.get('ref') || ''))
       url.searchParams.set('ref', query.get('ref'));
     emit('link');
