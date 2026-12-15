@@ -1,4 +1,5 @@
-import { fit, smooth, offsetFor, anchor, clamp } from './fit.js';
+import { sampleLight, refinePosts } from './light.js';
+import { framing, fit, smooth, offsetFor, anchor, clamp } from './fit.js';
 import { layer, prepare, hairLayer, paint } from './render.js';
 
 const template = `
@@ -68,7 +69,9 @@ export function studio(initial, api) {
     pose,
     mask,
     lastMask = 0,
-    light = 1;
+    light = null,
+    crop = null,
+    stageRatio = 0.7;
   let live = false,
     editing = false,
     before = false,
@@ -124,6 +127,7 @@ export function studio(initial, api) {
     halt();
     source?.close?.();
     frame = overlay = source = pose = mask = compare = shot = null;
+    light = crop = null;
     motion = {};
     offsets = {};
     undo = [];
@@ -139,7 +143,19 @@ export function studio(initial, api) {
     q('nav').hidden = false;
     status('');
   }
+  const resize = new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    if (!frame || shot || editing || compare || !height) return;
+    const ratio = width / height;
+    if (Math.abs(ratio - stageRatio) > 0.05) {
+      stageRatio = ratio;
+      crop = null;
+      draw();
+    }
+  });
+  resize.observe(q('section'));
   function close() {
+    resize.disconnect();
     reset();
     events.abort();
     dialog.close();
@@ -177,7 +193,15 @@ export function studio(initial, api) {
     q('footer a').href = api.productUrl(p.id);
     q('footer small').textContent = api.money(p.price) + ' · Approx. fit';
     q('.welcome img').src = api.pieces[api.slugOf(p)].art;
-    for (const b of q('nav').children) b.setAttribute('aria-pressed', String(+b.dataset.id === p.id));
+    for (const b of q('nav').children) {
+      const chosen = +b.dataset.id === p.id;
+      b.setAttribute('aria-pressed', String(chosen));
+      if (chosen)
+        requestAnimationFrame(() => {
+          if (dialog.open && piece === p)
+            q('nav').scrollLeft = b.offsetLeft - (q('nav').clientWidth - b.offsetWidth) / 2;
+        });
+    }
     draw();
     emit('select');
     try {
@@ -200,8 +224,13 @@ export function studio(initial, api) {
     q('.welcome').hidden = true;
     canvas.hidden = false;
     q('.tools').hidden = false;
+    const selected = q('nav [aria-pressed=true]');
+    if (selected)
+      q('nav').scrollLeft = selected.offsetLeft - (q('nav').clientWidth - selected.offsetWidth) / 2;
+    const stage = q('section');
+    stageRatio = stage.clientWidth / Math.max(stage.clientHeight, 1);
   }
-  const sample = layer(1, 1).getContext('2d', { willReadFrequently: true });
+  const sample = layer(24, 24).getContext('2d', { willReadFrequently: true });
   function copy() {
     const ctx = frame.getContext('2d');
     ctx.save();
@@ -225,7 +254,19 @@ export function studio(initial, api) {
       undo = [];
     }
     armed = false;
-    c.drawImage(frame, 0, 0);
+    if (!compare) {
+      const target = framing(w, h, stageRatio, pose, live);
+      if (!crop || !live) crop = target;
+      else if (pose)
+        for (const key of ['x', 'y', 'width', 'height']) crop[key] += (target[key] - crop[key]) * 0.08;
+    }
+    const view = compare ? { x: 0, y: 0, width: w, height: h } : crop;
+    const cw = Math.max(1, Math.round(view.width)),
+      ch = Math.max(1, Math.round(view.height));
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
+    const project = (img) => c.drawImage(img, view.x, view.y, view.width, view.height, 0, 0, cw, ch);
+    project(frame);
     if (!pose || !asset || before) {
       if (!pose && ready) status('Keep one face in view or use Adjust.');
       return;
@@ -247,7 +288,7 @@ export function studio(initial, api) {
       light,
     );
     lastDraw = t;
-    c.drawImage(overlay, 0, 0);
+    project(overlay);
     if (compare) {
       const current = layer(w, h);
       current.getContext('2d').drawImage(canvas, 0, 0);
@@ -279,7 +320,7 @@ export function studio(initial, api) {
       for (const side of ['a', 'b']) {
         const a = anchor(pose, side, offsets[side]);
         c.beginPath();
-        c.arc(a.x, a.y, w * 0.026, 0, 2 * Math.PI);
+        c.arc(a.x - view.x, a.y - view.y, w * 0.026, 0, 2 * Math.PI);
         c.strokeStyle = 'white';
         c.lineWidth = w * 0.004;
         c.stroke();
@@ -303,6 +344,23 @@ export function studio(initial, api) {
       if (result.count > 1) status('Only one face at a time.');
       return;
     }
+    // Intersect the face sides above nose-base level; the mount sits inside the lobe.
+    for (const side of ['a', 'b']) {
+      const ear = g[side],
+        dir = Math.sign(ear.x - g[side === 'a' ? 'b' : 'a'].x);
+      const lift = 0.088 * g.width,
+        outward = 0.027 * g.width * dir;
+      ear.x += Math.cos(g.roll) * outward + Math.sin(g.roll) * lift;
+      ear.y += Math.sin(g.roll) * outward - Math.cos(g.roll) * lift;
+    }
+    refinePosts(sample, frame, g);
+    // Reject implausible jumps from a background edge in near-frontal views.
+    if (Math.abs(g.yaw) < 0.26) {
+      const difference = (g.b.y - g.a.y) * Math.cos(g.roll) - (g.b.x - g.a.x) * Math.sin(g.roll);
+      const correction = (difference - clamp(difference, -g.width * 0.016, g.width * 0.016)) * 0.5;
+      g.a.y += correction;
+      g.b.y -= correction;
+    }
     pose = smooth(pose, g, stamp - lastSeen);
     lastSeen = stamp;
     if (result.hair) {
@@ -317,11 +375,7 @@ export function studio(initial, api) {
     metrics.poses++;
     metrics.latency.push(Math.round(now - stamp));
     if (metrics.latency.length > 300) metrics.latency.shift();
-    if (metrics.poses % 10 === 1) {
-      sample.drawImage(frame, 0, 0, 1, 1);
-      const [r, g, b] = sample.getImageData(0, 0, 1, 1).data;
-      light = clamp(0.83 + (r + g + b) / 2100, 0.86, 1.12);
-    }
+    if (!light || metrics.poses % 4 === 0) light = sampleLight(sample, frame, pose, light);
     if (!editing && !compare && q('output').dataset.notice !== 'bag') status('');
     draw();
   }
@@ -381,8 +435,8 @@ export function studio(initial, api) {
         accept(
           {
             geometry: g && {
-              a: { ...g.a.pt, vis: g.a.vis },
-              b: { ...g.b.pt, vis: g.b.vis },
+              a: { ...g.a.pt, vis: g.a.vis, near: g.turn - 0.5 },
+              b: { ...g.b.pt, vis: g.b.vis, near: 0.5 - g.turn },
               width: g.W,
               roll: Math.atan2(g.across.y, g.across.x),
               yaw: (g.turn - 0.5) * 2,
@@ -497,6 +551,7 @@ export function studio(initial, api) {
   }
   function freeze() {
     if (!frame) return;
+    if (live && performance.now() - lastMask >= 170) mask = null;
     halt();
     source?.close?.();
     source = frame;
@@ -518,7 +573,6 @@ export function studio(initial, api) {
         b: { x: w * 0.8, y: h * 0.55, vis: 1 },
       };
     }
-    mask = null;
     editing = true;
     q('.tools').hidden = true;
     q('.edit').hidden = false;
@@ -528,9 +582,9 @@ export function studio(initial, api) {
   canvas.onclick = (e) => {
     if (!editing) return;
     const box = canvas.getBoundingClientRect(),
-      k = Math.min(box.width / frame.width, box.height / frame.height);
-    const x = (e.clientX - box.left - box.width / 2) / k + frame.width / 2,
-      y = (e.clientY - box.top - box.height / 2) / k + frame.height / 2;
+      k = Math.min(box.width / canvas.width, box.height / canvas.height);
+    const x = (e.clientX - box.left - box.width / 2) / k + canvas.width / 2 + crop.x,
+      y = (e.clientY - box.top - box.height / 2) / k + canvas.height / 2 + crop.y;
     if (x < 0 || x > frame.width || y < 0 || y > frame.height) return;
     const distance = (s) => Math.hypot(x - pose[s].x, y - pose[s].y);
     const side = distance('a') < distance('b') ? 'a' : 'b';
@@ -668,8 +722,9 @@ export function studio(initial, api) {
       }
       freeze();
       draw();
-      const image = layer(canvas.width, canvas.height);
-      image.getContext('2d').drawImage(canvas, 0, 0);
+      const image = layer(frame.width, frame.height);
+      image.getContext('2d').drawImage(frame, 0, 0);
+      image.getContext('2d').drawImage(overlay, 0, 0);
       compare = { image, name: piece.name };
       btn('compare').textContent = 'Single';
       status('Select a second piece below.');
@@ -702,7 +757,11 @@ export function studio(initial, api) {
     const img = new Image();
     img.src = api.pieces[api.slugOf(item)].art;
     img.alt = '';
-    b.append(img);
+    const label = document.createElement('span');
+    label.textContent = item.name.replace(/^The /, '').replace(/ (Studs|Drops)$/, '');
+    const price = document.createElement('small');
+    price.textContent = api.money(item.price);
+    b.append(img, label, price);
     b.onclick = () => select(item);
     q('nav').append(b);
   }
