@@ -1,0 +1,46 @@
+# Mirror Studio · development pilot
+
+This branch adds a lazy, opt-in storefront path. The original Mirror remains the default. Studio supports six photographed earrings. Keep the original path for illustrated pieces and necklaces. No database migration or payment change.
+
+## Preview
+
+In a clean working copy of this branch with Node 22.13+, curl and tar, run the following commands from the project root.
+
+```sh
+node scripts/mirror-assets.mjs
+npm run build
+npm run dev
+```
+
+Open [the Doorknocker pilot](http://localhost:4173/doorknocker-drops.html?mirror=2&mirrorDebug=1#tryon). Mobile camera access requires a secure origin such as a private HTTPS preview. Do not send the local address to customers. Remove mirrorDebug for normal UI. Use tracker=lite for the existing 68-landmark estimator in Studio, or remove mirror=2 to compare the original. The Metrics button exports local timing counts only.
+
+The opt-in setup stages a pinned MediaPipe Tasks Vision browser runtime with verified SHA-512 and face and hair models with verified SHA-256. Files are ignored by Git and served from the same origin. Without staged assets Studio falls back to face-api if available. No runtime calls to model providers. The original build packs everything under public into the generated server. Two WASM variants plus models add roughly 31 MB base64 before compression. Confirm hosting limits and model redistribution terms before any release. Prefer separately served versioned static files on the same origin in production. For Netlify static publishing, stage assets in the build workspace before publishing public. Do not assume the build runs automatically.
+
+## Behaviour
+
+- public/tryon.js checks the query and eligible SKU, then imports mirror/studio.js. The dialog owns stream lifetime, worker termination, stale callback rejection, upload decoding, manual adjustment, preview, crop, comparison, save and share.
+- mirror/tracker.js runs Face Landmarker on the latest available frame when idle, with up to two faces to suppress ambiguous placement. An optional hair mask is produced on a lower frequency and expires. Slow frames reduce input resolution and mask work. Full frames stay local. Lite mode uses the original single-face detector and cannot enforce multi-face suppression.
+- mirror/fit.js projects an inferred attachment from the jaw contour and nose level, applies orientation estimates and smooths placement. Manual correction freezes the frame and releases the camera. Tap near a piercing to adjust it, then choose Done. Restart clears the fit. This is not a measured piercing or calibrated depth.
+- mirror/render.js draws perspective-scaled photographic layers on Canvas with bounded lighting, shadow and hair cutout. The Doorknocker mount boundary is hand-traced from the image. Only the lower part swings. The only source view is frontal. No true side geometry, automatic physical size, jewellery CAD or PBR is claimed.
+- Compare holds one frame for two products. Single returns to that still. Restart opens the source chooser. Favourites store only product IDs. Link shares a product URL and optional short public campaign code, e.g. ref=creator01. Customer photos are only exported via explicit save or share.
+- public/analytics.js uses existing consent and GA configuration. Mirror events count actions, including share intent. A confirmed bag action stores temporary per-product campaign attribution in sessionStorage. A matching order confirmation within 24 hours emits mirror_order_item once. This is not paid or delivered revenue. Blank GA configuration disables reporting.
+
+## Verification
+
+Run npm test. For the optional browser check, make Playwright and Chromium available locally in a development environment. Run the following in another shell with the server up. Use CHROMIUM_PATH to specify a local executable if needed.
+
+```sh
+node scripts/check-mirror.mjs /absolute/path/to/consented-single-face.jpg
+```
+
+The check blocks off-origin browser traffic, expects a dense pose and hair mask, selects another product, runs comparison, adjust, capture and retake, and checks late camera permission, reset and close using synthetic canvas streams. It does not assess physical fit.
+
+Local review used a partial GitHub checkout, generated worker, SQLite, public model test portrait and headless Chromium at 390 × 844. Five store tests and five mirror tests passed. A still run returned two poses, one mask and inference round trips of 285 and 221 ms. First pose was 2966 ms including model initialization. These are single-image local observations. They do not qualify live camera performance. No live payment, advertising, deployment or phone test.
+
+## Release blockers and rollback
+
+1. Confirm sellable names and prices with the owner. For each PIECES entry verify slug, art path, artWidth fraction and artTop attachment fraction against real samples. Add measured width, length, mounting points, separate moving layers and registered side views before promising accurate size. No physical dimensions were invented.
+2. On mid-range Android Chrome and iPhone Safari compare the same turns and stillness with both trackers. Use marked visible posts, target median error ≤2% of face width, p95 ≤4%, RMS jitter ≤0.5%. Record hidden-ear false positives, drops and recovery. Test diverse lighting, hairstyles and face shapes. The 200 ms stale cutoff can hide earrings on slower hardware. Check hair mask alignment, close, hide, denial and repeated switches.
+3. Run 20 cold/warm launches and three 5-minute live sessions per phone. Measure actual source cadence separately from display callbacks and inference. Target p90 preview ≤3 s after permission, ≥30 unique frames/s where input permits, p95 pose age ≤100 ms and cached switch ≤150 ms. Check memory, rotation, Web Share cancellation, focus and screen-reader behaviour.
+4. Verify real account sign-in, bag limits, attribution with consent granted and declined, and checkout on staging. Review third-party licences, expected traffic costs and deployment size. No paid AR service was enabled. Compare against the baseline before promoting. Future work includes GLB assets and renderer, verified calibration, persistent cross-session referral reporting only if approved, and more device testing.
+5. Rollback by removing the mirror=2 entry links and disabling the opt-in branch in public/tryon.js or reverting the feature commit. For a clean original-size build omit the generated runtime folder. No main merge or production rollout is authorized.

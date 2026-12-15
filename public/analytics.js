@@ -51,6 +51,34 @@
     });
   }
 
+  // Studio sends only consented product events. No frames, pose or arbitrary query strings.
+  const actions = new Set(['open','select','camera','tracked','capture','compare','link','share','bag']);
+  const mirrorQuery = new URLSearchParams(location.search);
+  document.addEventListener('nevique:mirror', ({detail}) => {
+    if (!loaded || !GA || !window.gtag || read() !== 'granted' ||
+        !actions.has(detail?.action) || !Number.isSafeInteger(detail.id)) return;
+    const ref = mirrorQuery.get('ref');
+    const campaign = /^[a-z0-9_-]{1,32}$/i.test(ref || '') ? ref : undefined;
+    window.gtag('event', 'mirror_' + detail.action, {item_id: String(detail.id), campaign_id: campaign});
+    if (detail.action === 'bag') {
+      try { sessionStorage.setItem('nv-mirror-bag-' + detail.id, JSON.stringify({campaign, at: Date.now()})); } catch {}
+    }
+  });
+  document.addEventListener('nevique:purchase', ({detail}) => {
+    if (!loaded || !GA || !window.gtag || read() !== 'granted') return;
+    for (const item of detail?.items || []) {
+      const product = products.find(p => String(p.sku || p.id) === String(item.id));
+      if (!product) continue;
+      const key = 'nv-mirror-bag-' + product.id;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
+        if (saved && Date.now() - saved.at < 86400000)
+          window.gtag('event', 'mirror_order_item', {item_id: String(product.id), campaign_id: saved.campaign});
+      } catch {}
+    }
+  });
+
   const seen = new Set();
   document.addEventListener('nevique:product', e => {
     const p = e.detail; if (!p || seen.has(p.id)) return; seen.add(p.id);

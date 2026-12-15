@@ -442,7 +442,21 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && running && mode === 'live') lastT = performance.now(); });
   }
 
-  function open(p) {
+  let openingStudio = false;
+  async function open(p) {
+    const query = new URLSearchParams(location.search);
+    if (query.get('mirror') === '2' && PIECES[slugOf(p)]?.art) {
+      if (openingStudio) return;
+      openingStudio = true;
+      try {
+        const {studio} = await import('./mirror/studio.js');
+        studio(p, {pieces: PIECES, list: tryable().filter(item => PIECES[slugOf(item)]?.art),
+          slugOf, money, productUrl, addToBag, showError, loadEngine, detect, pose,
+          quantity: id => cart.find(item => item.id === id && item.size === 'One size')?.qty || 0});
+        return;
+      } catch (error) { console.warn('Mirror Studio unavailable', error.name); }
+      finally { openingStudio = false; }
+    }
     if (!dialog) build();
     setMode('intro'); status(''); hint('');
     setPiece(p);

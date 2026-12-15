@@ -1,0 +1,84 @@
+import { anchor, clamp, swing } from './fit.js';
+export function layer(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+export function hairLayer({ w, h, bytes }) {
+  const c = layer(w, h),
+    ctx = c.getContext('2d'),
+    pixels = ctx.createImageData(w, h);
+  for (let i = 0; i < bytes.length; i++) pixels.data[4 * i + 3] = bytes[i] ? 255 : 0;
+  ctx.putImageData(pixels, 0, 0);
+  return c;
+}
+// Trace the photographed mounting tab once. Keep the tab fixed as the hoop swings.
+export function prepare(img, drop) {
+  if (!drop) return { mount: img };
+  const w = img.naturalWidth,
+    h = img.naturalHeight;
+  const mount = layer(w, h),
+    pendant = layer(w, h);
+  const top = mount.getContext('2d'),
+    bottom = pendant.getContext('2d');
+  top.scale(w, h);
+  top.beginPath();
+  top.moveTo(0.31, 0);
+  top.lineTo(0.8, 0);
+  top.lineTo(0.75, 0.275);
+  top.bezierCurveTo(0.68, 0.4, 0.51, 0.46, 0.37, 0.27);
+  top.closePath();
+  top.clip();
+  top.drawImage(img, 0, 0, 1, 1);
+  bottom.drawImage(img, 0, 0);
+  bottom.globalCompositeOperation = 'destination-out';
+  bottom.drawImage(mount, 0, 0);
+  return { mount, pendant };
+}
+export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, motion, dt, light) {
+  const w = frame.width,
+    h = frame.height;
+  ctx.clearRect(0, 0, w, h);
+  const width = pose.width * cfg.artWidth * scale;
+  const height = (width * asset.mount.height) / asset.mount.width;
+  const top = cfg.artTop * height;
+  let count = 0;
+  for (const side of ['a', 'b']) {
+    const { x, y } = anchor(pose, side, offsets[side]);
+    if (pose[side].vis < 0.05 || x < 0 || x > w || y < 0 || y > h) continue;
+    count++;
+    ctx.save();
+    ctx.globalAlpha = pose[side].vis;
+    ctx.translate(x, y);
+    ctx.rotate(pose.roll);
+    ctx.scale(clamp(Math.cos(pose.yaw), 0.58, 1), 1);
+    ctx.shadowBlur = width * 0.09;
+    ctx.shadowColor = 'rgba(43,20,8,.42)';
+    ctx.shadowOffsetY = width * 0.04;
+    if (Math.abs(light - 1) > 0.025) ctx.filter = 'brightness(' + light + ')';
+    const left = -width * (asset.pendant ? 0.55 : 0.5);
+    if (asset.pendant) {
+      motion[side] = swing(motion[side], x, pose.width, dt);
+      const pivot = 0.32 * height - top;
+      ctx.save();
+      ctx.translate(0, pivot);
+      ctx.rotate(motion[side].angle - pose.roll * 0.85);
+      ctx.drawImage(asset.pendant, left, -top - pivot, width, height);
+      ctx.restore();
+    }
+    ctx.drawImage(asset.mount, left, -top, width, height);
+    ctx.restore();
+  }
+  if (mask) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    if (flip) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(mask, 0, 0, w, h);
+    ctx.restore();
+  }
+  return count;
+}
