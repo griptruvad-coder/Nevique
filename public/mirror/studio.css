@@ -187,3 +187,110 @@
     padding: 10px 12px;
   }
 }
+
+.nv-studio nav {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 14px 9px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  background: #2c171e;
+}
+.nv-studio nav button {
+  flex: 0 0 104px;
+  aspect-ratio: auto;
+  border-radius: 12px;
+  padding: 6px 3px;
+  background: #40252c;
+  color: #fff8ec;
+  border: 1px solid transparent;
+  scroll-snap-align: center;
+}
+.nv-studio nav button[aria-pressed='true'] {
+  background: #f9edda;
+  color: #3c1522;
+  outline: none;
+  border-color: #ebc584;
+}
+.nv-studio nav img {
+  height: 38px;
+  display: block;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 2px 2px #33131733);
+}
+.nv-studio nav span,
+.nv-studio nav small {
+  display: block;
+  letter-spacing: 0;
+  font:
+    12px/1.35 Georgia,
+    serif;
+  white-space: nowrap;
+}
+.nv-studio nav small {
+  font: 11px/1.5 system-ui;
+  color: #ebc892;
+}
+.nv-studio nav button[aria-pressed='true'] small {
+  color: #733f24;
+}
+.nv-studio footer {
+  background: #351922;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 40px auto;
+  gap: 3px;
+  padding: 11px 12px;
+}
+.nv-studio footer a {
+  font-size: 16px;
+  white-space: normal;
+  line-height: 1.12;
+}
+.nv-studio footer small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.nv-studio footer button.primary {
+  background: #f7d699;
+  color: #421c27;
+  font-weight: 650;
+  min-height: 46px;
+  padding: 0 16px;
+}
+.nv-studio .tools button {
+  font-size: 12px;
+  color: #f7e4c5;
+  padding: 6px;
+}
+.nv-studio button[data-action='capture'] {
+  border: 1px solid #cdad83;
+  padding: 5px 12px;
+  min-height: 36px;
+}
+@media (max-width: 370px) {
+  .nv-studio .tools {
+    padding: 4px;
+  }
+  .nv-studio .tools button {
+    padding: 4px;
+  }
+  .nv-studio footer {
+    padding: 8px;
+  }
+  .nv-studio footer button.primary {
+    padding: 0 10px;
+  }
+}
+@media (max-height: 610px) {
+  .nv-studio nav img {
+    height: 28px;
+  }
+  .nv-studio nav span,
+  .nv-studio nav small {
+    display: none;
+  }
+  .nv-studio nav button {
+    flex-basis: 64px;
+  }
+}

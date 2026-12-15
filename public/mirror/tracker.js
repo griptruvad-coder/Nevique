@@ -32,8 +32,8 @@ self.onmessage = async ({ data: { frame, mask } }) => {
         vision.ImageSegmenter.createFromOptions(runtime, {
           baseOptions: { modelAssetPath: root + 'hair.tflite' },
           runningMode: 'VIDEO',
-          outputCategoryMask: true,
-          outputConfidenceMasks: false,
+          outputCategoryMask: false,
+          outputConfidenceMasks: true,
         })
           .then((m) => {
             hair = m;
@@ -43,8 +43,16 @@ self.onmessage = async ({ data: { frame, mask } }) => {
       }
       if (mask && hair) {
         try {
-          hair.segmentForVideo(frame, stamp, ({ categoryMask: m }) => {
-            if (m) result.hair = { w: m.width, h: m.height, bytes: m.getAsUint8Array().slice() };
+          hair.segmentForVideo(frame, stamp, ({ confidenceMasks }) => {
+            const m = confidenceMasks?.[1];
+            if (m)
+              result.hair = {
+                w: m.width,
+                h: m.height,
+                bytes: Uint8Array.from(m.getAsFloat32Array(), (v) =>
+                  Math.round(255 * Math.max(0, Math.min(1, (v - 0.28) / 0.47))),
+                ),
+              };
           });
         } catch {
           hair.close();

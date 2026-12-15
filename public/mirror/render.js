@@ -1,3 +1,4 @@
+import { relight } from './light.js';
 import { anchor, clamp, swing } from './fit.js';
 export function layer(w, h) {
   const c = document.createElement('canvas');
@@ -9,7 +10,7 @@ export function hairLayer({ w, h, bytes }) {
   const c = layer(w, h),
     ctx = c.getContext('2d'),
     pixels = ctx.createImageData(w, h);
-  for (let i = 0; i < bytes.length; i++) pixels.data[4 * i + 3] = bytes[i] ? 255 : 0;
+  for (let i = 0; i < bytes.length; i++) pixels.data[4 * i + 3] = bytes[i];
   ctx.putImageData(pixels, 0, 0);
   return c;
 }
@@ -51,23 +52,64 @@ export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, 
     ctx.save();
     ctx.globalAlpha = pose[side].vis;
     ctx.translate(x, y);
+    // The close earring rotates toward the viewer as the far one turns away.
+    const near = pose[side].near ?? 0;
+    const facing = clamp(near * 7, -1, 1);
+    const theta = Math.abs(pose.yaw);
+    const lateral = clamp(Math.cos(theta * 0.84) + 0.16 * facing, 0.46, 1);
+    const depth = 1 + 0.085 * facing;
+    const scene = light?.[side];
     ctx.rotate(pose.roll);
-    ctx.scale(clamp(Math.cos(pose.yaw), 0.58, 1), 1);
-    ctx.shadowBlur = width * 0.09;
-    ctx.shadowColor = 'rgba(43,20,8,.42)';
-    ctx.shadowOffsetY = width * 0.04;
-    if (Math.abs(light - 1) > 0.025) ctx.filter = 'brightness(' + light + ')';
+    ctx.transform(lateral * depth, Math.sin(pose.pitch || 0) * facing * 0.09, 0, depth, 0, 0);
+    const shade = scene?.shade || 0;
+    const radius = width * (asset.pendant ? 0.24 : 0.43);
+    const contact = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    contact.addColorStop(0, 'rgba(48,20,12,.39)');
+    contact.addColorStop(1, 'rgba(48,20,12,0)');
+    ctx.save();
+    ctx.translate(width * 0.04 * shade, width * 0.065);
+    ctx.scale(1, 0.74);
+    ctx.fillStyle = contact;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    ctx.restore();
+    ctx.shadowBlur = width * 0.055;
+    ctx.shadowColor = 'rgba(48,22,12,.29)';
+    ctx.shadowOffsetX = width * 0.036 * shade;
+    ctx.shadowOffsetY = width * 0.037;
+    ctx.imageSmoothingQuality = 'high';
+    if (scene && 'filter' in ctx) ctx.filter = 'blur(' + scene.blur.toFixed(2) + 'px)';
     const left = -width * (asset.pendant ? 0.55 : 0.5);
     if (asset.pendant) {
       motion[side] = swing(motion[side], x, pose.width, dt);
       const pivot = 0.32 * height - top;
       ctx.save();
       ctx.translate(0, pivot);
-      ctx.rotate(motion[side].angle - pose.roll * 0.85);
-      ctx.drawImage(asset.pendant, left, -top - pivot, width, height);
+      // Cancel the mounting frame before applying world-space gravity.
+      ctx.transform(
+        1 / (lateral * depth),
+        (-Math.sin(pose.pitch || 0) * facing * 0.09) / (lateral * depth * depth),
+        0,
+        1 / depth,
+        0,
+        0,
+      );
+      ctx.rotate(motion[side].angle - pose.roll);
+      ctx.scale(lateral * depth, depth);
+      ctx.shadowColor = 'transparent';
+      ctx.drawImage(relight(asset.pendant, side, scene, width), left, -top - pivot, width, height);
       ctx.restore();
     }
-    ctx.drawImage(asset.mount, left, -top, width, height);
+    ctx.drawImage(relight(asset.mount, side, scene, width), left, -top, width, height);
+    ctx.restore();
+  }
+  if (pose.contour && Math.abs(pose.yaw) > 0.18) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = clamp((Math.abs(pose.yaw) - 0.18) * 2.6);
+    ctx.beginPath();
+    for (const pt of pose.contour) ctx.lineTo(pt.x, pt.y);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
   if (mask) {

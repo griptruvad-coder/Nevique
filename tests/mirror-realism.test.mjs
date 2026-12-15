@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fit, framing, smooth, swing } from '../public/mirror/fit.js';
+import { estimate } from '../public/mirror/light.js';
+
+// Deterministic synthetic contour. Test projection invariants separately from inference.
+function head(degrees, roll = 0) {
+  const angle = (degrees * Math.PI) / 180,
+    c = Math.cos(roll),
+    s = Math.sin(roll);
+  const points = Array.from({ length: 478 }, () => [0.5, 0.5, 0]);
+  const place = (i, x, y) => {
+    points[i] = [0.5 + x * c - y * s, 0.5 + x * s + y * c, 0];
+  };
+  for (const [side, ids] of [
+    [-1, [234, 93, 132, 58, 172, 136, 150]],
+    [1, [454, 323, 361, 288, 397, 365, 379]],
+  ]) {
+    ids.forEach((id, i) =>
+      place(id, side * (0.2 - 0.006 * i) * Math.max(0.72, Math.cos(angle)), i * 0.04),
+    );
+  }
+  place(2, 0.095 * Math.sin(angle), 0.11);
+  place(152, 0, 0.24);
+  const matrix = Array(16).fill(0);
+  matrix[8] = Math.sin(angle);
+  matrix[10] = Math.cos(angle);
+  return fit({ points, matrix }, 800, 800, false);
+}
+test('front symmetry and both 55 degree side views suppress the far post', () => {
+  const g = head(0);
+  assert.equal(g.a.vis, 1);
+  assert.equal(g.b.vis, 1);
+  assert.ok(Math.abs(g.a.x + g.b.x - 800) < 0.01);
+  for (const dir of [-1, 1]) {
+    const side = head(dir * 55);
+    assert.equal(side[dir > 0 ? 'b' : 'a'].vis, 0);
+    assert.ok(side[dir > 0 ? 'a' : 'b'].vis > 0.9);
+    assert.ok(Math.abs(side.width - g.width) < 0.1);
+    const profile = head(dir * 90);
+    assert.equal(profile.a.vis + profile.b.vis, 0);
+  }
+});
+test('roll of ±25 degrees rotates anchors with the contour', () => {
+  const ref = head(0);
+  for (const r of [-25, 25]) {
+    const t = (r * Math.PI) / 180,
+      p = head(0, t);
+    const dx = ref.a.x - 400,
+      dy = ref.a.y - 400;
+    assert.ok(Math.abs(p.a.y - 400 - dx * Math.sin(t) - dy * Math.cos(t)) < 0.01);
+  }
+});
+test('rapid change immediately suppresses occluded side and bounds hinge', () => {
+  let state = null,
+    g = head(0);
+  for (let i = 0; i < 120; i++) {
+    const next = head(i % 2 ? 55 : -55);
+    g = smooth(g, next, 33);
+    assert.equal(g[i % 2 ? 'b' : 'a'].vis, 0);
+    state = swing(state, i % 2 ? 60 : 480, 300, 0.033);
+    assert.ok(Math.abs(state.angle) <= 0.35);
+  }
+});
+test('exposure, colour cast, contrast and focus respond to controlled patches', () => {
+  const patch = (r, g, b, d = 0) =>
+    estimate(
+      Uint8ClampedArray.from(
+        Array.from({ length: 576 }, (_, i) => [r, g + d * (i % 2 ? 1 : -1), b, 255]).flat(),
+      ),
+      24,
+    );
+  const warm = patch(180, 130, 80),
+    cool = patch(80, 130, 180),
+    low = patch(45, 45, 45),
+    bright = patch(200, 200, 200),
+    sharp = patch(128, 128, 128, 50);
+  assert.ok(warm.warmth > 0 && cool.warmth < 0);
+  assert.ok(low.gain < bright.gain && sharp.contrast > low.contrast && sharp.blur < low.blur);
+});
+test('camera and photo crops contain posts and stay inside the sensor', () => {
+  for (const live of [true, false])
+    for (const ratio of [0.5, 0.72, 1, 1.6]) {
+      const g = head(0),
+        crop = framing(800, 800, ratio, g, live);
+      assert.ok(
+        crop.x >= 0 && crop.y >= 0 && crop.x + crop.width <= 800.001 && crop.y + crop.height <= 800.001,
+      );
+      for (const p of [g.a, g.b])
+        assert.ok(
+          p.x >= crop.x && p.x <= crop.x + crop.width && p.y >= crop.y && p.y <= crop.y + crop.height,
+        );
+    }
+});

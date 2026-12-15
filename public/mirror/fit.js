@@ -14,7 +14,18 @@ export function fit({ points, matrix }, w, h, flip) {
   const down = (p) => (p.y - a.y) * dx - (p.x - a.x) * dy;
   const turn = clamp(along(nose) / width);
   const yaw = matrix ? Math.atan2(matrix[8], matrix[10]) : (turn - 0.5) * 2;
-  const level = down(nose) + 0.035 * down(chin);
+  // The tip of the nose travels more than the ear during a nod. Blend it
+  // with the local jaw height instead of dragging the post by the full delta.
+  const pitch = matrix ? Math.asin(clamp(matrix[9], -1, 1)) : 0;
+  const level = mix(down(nose), down(chin) * 0.48, 0.22 + 0.36 * Math.abs(Math.sin(pitch)));
+  const faceWidth = width / Math.max(0.72, Math.cos(yaw));
+  const contour = [
+    234, 93, 132, 58, 172, 136, 150, 149, 176, 148, 152, 377, 400, 378, 379, 365, 397, 288, 361, 323,
+    454,
+  ].map((i) => {
+    const p = xy(i);
+    return { x: flip ? w - p.x : p.x, y: p.y };
+  });
   // Contour at nose level is an estimate, never a detected piercing.
   function ear(ids, sign) {
     let i = 1;
@@ -23,34 +34,44 @@ export function fit({ points, matrix }, w, h, flip) {
       q = xy(ids[i]);
     const k = clamp((level - down(p)) / (down(q) - down(p) || 1));
     const near = sign * (turn - 0.5);
-    const offset = sign * width * (0.035 + 0.17 * Math.max(0, near));
+    const lateral = clamp(Math.abs(yaw) / 0.85);
+    const facing = near >= 0 ? 1 : -1;
+    const offset = sign * width * (0.036 + 0.17 * Math.max(0, near) + 0.022 * lateral * facing);
     const x = mix(p.x, q.x, k) - dx * offset;
     const y = mix(p.y, q.y, k) - dy * offset;
     return {
       x: flip ? w - x : x,
       y,
-      vis: clamp((near + 0.16) / 0.09) * clamp((1.05 - Math.abs(yaw)) / 0.32),
+      near,
+      vis: clamp((near + 0.15) / 0.095) * clamp((1.32 - Math.abs(yaw)) / 0.28),
     };
   }
   return {
     a: ear([234, 93, 132, 58, 172, 136, 150], 1),
     b: ear([454, 323, 361, 288, 397, 365, 379], -1),
-    width,
+    width: faceWidth,
+    contour,
+    pitch,
     roll: Math.atan2(dy, dx) * (flip ? -1 : 1),
     yaw: flip ? -yaw : yaw,
   };
 }
 export function smooth(old, next, ms) {
   if (!old || ms > 200) return next;
-  const k = 1 - Math.exp(-ms / 55);
+  const k = 1 - Math.exp(-Math.max(1, ms) / 65);
   for (const side of ['a', 'b']) {
     const a = old[side],
       b = next[side];
     const speed = Math.hypot(a.x - b.x, a.y - b.y) / next.width;
     const t = clamp(k + speed * 6);
-    for (const key of ['x', 'y', 'vis']) b[key] = mix(a[key], b[key], t);
+    for (const key of ['x', 'y']) b[key] = mix(a[key], b[key], t);
+    if (b.vis > 0) b.vis = mix(a.vis, b.vis, Math.max(0.55, t));
   }
-  for (const key of ['width', 'roll', 'yaw']) next[key] = mix(old[key], next[key], k);
+  next.width = mix(old.width, next.width, k);
+  for (const key of ['roll', 'yaw']) {
+    const delta = next[key] - old[key];
+    next[key] = old[key] + Math.atan2(Math.sin(delta), Math.cos(delta)) * clamp(k + Math.abs(delta));
+  }
   return next;
 }
 export function anchor(g, side, offset = [0, 0]) {
@@ -68,14 +89,39 @@ export function offsetFor(g, side, x, y) {
 }
 export function swing(state, x, width, dt) {
   if (!state || dt <= 0 || dt > 0.15) return { x, v: 0, w: 0, angle: 0 };
-  const v = (x - state.x) / width / dt;
+  // Low pass anchor velocity so detector cadence doesn't excite the hinge.
+  const v = mix(state.v, clamp((x - state.x) / width / dt, -3, 3), 1 - Math.exp(-dt / 0.048));
   const acc = clamp((v - state.v) / dt, -14, 14);
   let { angle, w } = state;
   while (dt > 0) {
     const step = Math.min(dt, 1 / 120);
-    w += (-62 * angle - 8 * w - 0.68 * acc) * step;
+    w += (-72 * Math.sin(angle) - 9 * w - 0.53 * acc) * step;
     angle = clamp(angle + w * step, -0.35, 0.35);
     dt -= step;
   }
   return { x, v, w, angle };
+}
+
+// Stay inside the input. Avoid zooming into an untracked camera feed.
+export function framing(w, h, ratio, g, live) {
+  const aspect = clamp(ratio, 0.48, 1.8);
+  const maximum = Math.min(w, h * aspect);
+  const desired = g ? Math.max(g.width * 1.82, g.width * 2.05 * aspect) : maximum;
+  const width = Math.min(
+    w,
+    Math.max(
+      Math.min(maximum, desired),
+      Math.min(w, (live ? 0.88 : 0.5) * maximum),
+      g ? g.width * 1.52 : 0,
+    ),
+  );
+  const height = Math.min(h, width / aspect);
+  const cx = g ? (g.a.x + g.b.x) / 2 : w / 2;
+  const cy = g ? (g.a.y + g.b.y) / 2 : h / 2;
+  return {
+    x: clamp(cx - width / 2, 0, w - width),
+    y: clamp(cy - height * 0.55, 0, h - height),
+    width,
+    height,
+  };
 }
