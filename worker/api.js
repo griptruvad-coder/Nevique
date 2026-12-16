@@ -56,7 +56,8 @@ function siteOrigins(env,url){return [url.origin,String(env.SITE_URL||''),...Str
 // domain (nevique.com), never Render's own URL. ALLOWED_ORIGINS / SITE_URL on the server can add more.
 const SHOP_ORIGINS=['https://nevique.com','https://www.nevique.com','https://nevique.netlify.app'];
 const NETLIFY_PREVIEW=/^https:\/\/[a-z0-9-]+--nevique\.netlify\.app$/; // deploy-preview-12--, main--, branch and per-deploy URLs
-function trustedOrigin(origin,env,url){origin=String(origin||'').trim().replace(/\/$/,'').toLowerCase();return !!origin&&origin!=='null'&&(siteOrigins(env,url).map(o=>o.toLowerCase()).includes(origin)||SHOP_ORIGINS.includes(origin)||NETLIFY_PREVIEW.test(origin));}
+const PAGES_PREVIEW=/^https:\/\/([a-z0-9-]+\.)?nevique\.pages\.dev$/; // Cloudflare Pages production and preview URLs
+function trustedOrigin(origin,env,url){origin=String(origin||'').trim().replace(/\/$/,'').toLowerCase();return !!origin&&origin!=='null'&&(siteOrigins(env,url).map(o=>o.toLowerCase()).includes(origin)||SHOP_ORIGINS.includes(origin)||NETLIFY_PREVIEW.test(origin)||PAGES_PREVIEW.test(origin));}
 // CSRF: prefer the Origin header, fall back to Referer, and accept the browser's own Sec-Fetch-Site: same-origin. Anything else is cross-site.
 function sameOriginRequest(req,env,url){const origin=req.headers.get('origin');if(trustedOrigin(origin,env,url))return true;if(req.headers.get('sec-fetch-site')==='same-origin')return true;if(origin&&origin!=='null')return false;let ref='';try{ref=new URL(req.headers.get('referer')||'').origin;}catch{}return trustedOrigin(ref,env,url);}
 // The front-end the customer is actually on (Netlify proxies /api to Render, so url.origin alone would be Render's).
