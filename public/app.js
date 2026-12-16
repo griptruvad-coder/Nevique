@@ -120,6 +120,8 @@ function renderProduct() {
   container.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const q = $('#productQty'); q.value = Math.max(1, Math.min(10, Number(q.value || 1) + Number(b.dataset.step))); });
   $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { const on = wishes.includes(p.id); const b = $('#productWish'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist'); b.querySelector('svg').style.fill = on ? 'currentColor' : ''; toast(on ? 'Saved to your wishlist.' : 'Removed from your wishlist.'); }).catch(showError));
   renderPdpOffers();
+  // Scripts loaded after this one (tryon.js) may register their listener late, so keep the product.
+  window.neviqueProduct = p;
   document.dispatchEvent(new CustomEvent('nevique:product', {detail: p}));
 }
 // ---- Product page: MRP, perk chips and offers ----

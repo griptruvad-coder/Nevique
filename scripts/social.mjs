@@ -52,4 +52,4 @@ writeFileSync('public/' + studio, `<!doctype html><html lang="en"><head><meta ch
 <title>${title}</title><meta name="description" content="${description}">
 <link rel="canonical" href="${absolute(studio)}">${tags}
 <script src="mirror/share.js" defer></script></head>
-<body><a href="doorknocker-drops.html?mirror=2#tryon">Open NEVIQUE Mirror Studio</a></body></html>\n`);
+<body><h1>NEVIQUE Mirror Studio</h1><a href="doorknocker-drops.html?mirror=2#tryon">Open NEVIQUE Mirror Studio</a></body></html>\n`);

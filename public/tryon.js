@@ -445,7 +445,9 @@
   let openingStudio = false;
   async function open(p) {
     const query = new URLSearchParams(location.search);
-    if (query.get('mirror') === '2' && PIECES[slugOf(p)]?.art) {
+    // Mirror Studio (MediaPipe, hair occlusion, light matching) is the default for photographed pieces.
+    // ?mirror=1 forces the classic mirror; Studio itself falls back to the lite tracker if its runtime is missing.
+    if (query.get('mirror') !== '1' && PIECES[slugOf(p)]?.art) {
       if (openingStudio) return;
       openingStudio = true;
       try {
@@ -465,8 +467,9 @@
   }
 
   /* ---------- Entry points on the product page ---------- */
-  document.addEventListener('nevique:product', ({detail: p}) => {
-    if (!PIECES[slugOf(p)]) return;
+  let autoOpened = false;
+  function mount(p) {
+    if (!p || !PIECES[slugOf(p)]) return;
     const row = document.querySelector('#productForm .buy-row');
     if (row && !document.querySelector('.tryon-btn')) {
       const btn = el(`<button type="button" class="tryon-btn">${ICON.cam}<span>Try it on<small>Live, in your own mirror</small></span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg></button>`);
@@ -477,8 +480,11 @@
       const pill = el(`<button type="button" class="tryon-pill">${ICON.cam} Try it on</button>`);
       frame.append(pill); pill.addEventListener('click', e => { e.stopPropagation(); open(p); });
     }
-    if (location.hash === '#tryon') open(p);
-  });
+    if (location.hash === '#tryon' && !autoOpened) { autoOpened = true; open(p); }
+  }
+  document.addEventListener('nevique:product', ({detail: p}) => mount(p));
+  // The product may already have rendered before this deferred script ran (fast cached API response).
+  if (window.neviqueProduct) mount(window.neviqueProduct);
 
   window.NeviqueTryOn = {open, pieces: PIECES, pose, landmarks: () => lm};
 })();
