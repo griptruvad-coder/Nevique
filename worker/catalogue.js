@@ -12,7 +12,9 @@ export const catalogue = [
     "price": 79900,
     "image": "hero",
     "label": "THE EVERYDAY EDIT",
-    "description": "Sculptural twists, a warm golden finish, and just the right amount of statement. Pair with an undone bun and your favourite white shirt.",
+    "tagline": "Not your ordinary hoops.",
+    "description": "Sculptural curves meet a warm golden glow in these beautifully twisted hoops. A distinctive silhouette that brings personality to even the simplest outfit, from morning meetings to dinner dates.",
+    "styleWith": "A crisp white shirt, slicked-back hair and your favourite denim.",
     "slug": "twist-hoops",
     "finish": "Gold tone",
     "occasions": [
@@ -31,7 +33,9 @@ export const catalogue = [
     "price": 219000,
     "image": "necklace",
     "label": "A LITTLE COLOUR",
-    "description": "A deep green centrepiece that catches the light. Wear solo for a quiet statement or layer with your everyday chain.",
+    "tagline": "A little mystery. A little magic.",
+    "description": "A captivating deep-green centrepiece framed by warm golden tones. Rich in colour and character, this necklace brings a beautifully unexpected accent to your jewellery collection.",
+    "styleWith": "Ivory, black or champagne-coloured outfits.",
     "slug": "emerald-muse",
     "finish": "Gold tone",
     "occasions": [
@@ -50,7 +54,9 @@ export const catalogue = [
     "price": 189000,
     "image": "rings",
     "label": "YOUR SIGNATURE",
-    "description": "A simple, polished band in a warm golden finish. Wear it alone or stack it with your everyday favourites.",
+    "tagline": "Your signature, simplified.",
+    "description": "A polished golden band with clean lines and enduring appeal. Beautiful on its own and equally expressive when stacked, it is a versatile addition to your personal jewellery collection.",
+    "styleWith": "Minimal rings or a contrasting statement piece.",
     "slug": "forever-ring",
     "finish": "Gold tone",
     "occasions": [
@@ -69,7 +75,9 @@ export const catalogue = [
     "price": 169000,
     "image": "bracelet",
     "label": "STACK IT YOUR WAY",
-    "description": "A polished finishing touch for your wrist. Let it shine on its own, or give your favourite stack a new companion.",
+    "tagline": "The finishing touch that feels like you.",
+    "description": "A polished golden bracelet that brings subtle sophistication to your wrist. Wear it alone for effortless refinement or introduce it to your favourite bracelet stack.",
+    "styleWith": "A classic watch, delicate rings or elegant evening wear.",
     "slug": "golden-loop",
     "finish": "Gold tone",
     "occasions": [
@@ -88,7 +96,9 @@ export const catalogue = [
     "price": 249000,
     "image": "https://images.unsplash.com/photo-1727990865600-91f8cb8b0168?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "THE EVERYDAY EDIT",
-    "description": "Softly sculpted drops that move as you do. Light enough for a full day, considered enough for the evening.",
+    "tagline": "Make simplicity unforgettable.",
+    "description": "Fluid contours and a radiant gold-tone finish create a striking silhouette. These sculptural drop earrings bring an artistic touch to contemporary dressing.",
+    "styleWith": "A satin dress or a tailored blazer.",
     "slug": "sculpted-drops",
     "finish": "Gold tone",
     "occasions": [
@@ -107,7 +117,9 @@ export const catalogue = [
     "price": 189000,
     "image": "https://images.unsplash.com/photo-1701777892740-88419a701472?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "THE EVERYDAY EDIT",
-    "description": "Small, polished and quietly confident. The pair you put on first and forget to take off.",
+    "tagline": "Small details. Beautiful beginnings.",
+    "description": "Understated and effortlessly refined, these polished studs are the finishing touch your everyday wardrobe deserves. Simple enough for work, elegant enough for everything after.",
+    "styleWith": "Everyday essentials, linen shirts and delicate necklaces.",
     "slug": "morning-studs",
     "finish": "Gold tone",
     "occasions": [
@@ -126,7 +138,9 @@ export const catalogue = [
     "price": 229000,
     "image": "https://images.unsplash.com/photo-1611107683227-e9060eccd846?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "LAYER IT UP",
-    "description": "A fine, fluid chain that rests just below the collarbone. Wear it alone, or as the first layer of many.",
+    "tagline": "Less, but never ordinary.",
+    "description": "A delicate golden chain with an understated elegance that complements almost any neckline. Wear it alone for a refined finish or layer it to express your personal style.",
+    "styleWith": "Open-collar shirts, V-neck tops and other delicate chains.",
     "slug": "fine-chain",
     "finish": "Gold tone",
     "occasions": [
@@ -145,7 +159,9 @@ export const catalogue = [
     "price": 349000,
     "image": "https://images.unsplash.com/photo-1625792508553-5e66a81659fa?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "LAYER IT UP",
-    "description": "A necklace with presence. Made for open necklines, long dinners and the photographs that follow.",
+    "tagline": "More than a finishing touch.",
+    "description": "A statement necklace with a layered aesthetic and distinctive golden presence. Made for memorable evenings, beautiful necklines and occasions that deserve something a little extra.",
+    "styleWith": "A plunging neckline, cocktail dress or festive ensemble.",
     "slug": "layered-muse",
     "finish": "Gold tone",
     "occasions": [
@@ -164,7 +180,9 @@ export const catalogue = [
     "price": 269000,
     "image": "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "YOUR SIGNATURE",
-    "description": "A modern take on a classic signet, with a smooth, weighty face. Made to be worn on any finger, every day.",
+    "tagline": "Quiet confidence, boldly expressed.",
+    "description": "A contemporary interpretation of the classic signet ring, featuring a smooth face and a striking silhouette. An understated statement with unmistakable personality.",
+    "styleWith": "Tailored outfits, neutral manicures and minimal accessories.",
     "slug": "the-signet",
     "finish": "Gold tone",
     "occasions": [
@@ -183,7 +201,9 @@ export const catalogue = [
     "price": 299000,
     "image": "https://images.unsplash.com/photo-1729101913526-e97b1462c3ea?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "YOUR SIGNATURE",
-    "description": "A ring with the feel of something passed down. Detailed, warm and made for the moments worth remembering.",
+    "tagline": "Tomorrow's favourite memory.",
+    "description": "Rich in detail and vintage-inspired character, this ring captures the romantic charm of treasured jewellery while complementing contemporary style.",
+    "styleWith": "Festive outfits, silk dresses and classic golden accessories.",
     "slug": "heirloom-ring",
     "finish": "Gold tone",
     "occasions": [
@@ -202,7 +222,9 @@ export const catalogue = [
     "price": 219000,
     "image": "https://images.unsplash.com/photo-1744472457504-f99a96ecbd3e?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "STACK IT YOUR WAY",
-    "description": "A delicate chain that catches the light with every gesture. Stack it, or let it stand alone.",
+    "tagline": "Grace in every gesture.",
+    "description": "Delicate lines and a warm golden finish create a bracelet that feels beautifully understated. A versatile detail for everyday dressing and special moments alike.",
+    "styleWith": "Rolled-up sleeves, a delicate necklace or a bracelet stack.",
     "slug": "wrist-chain",
     "finish": "Gold tone",
     "occasions": [
@@ -221,7 +243,9 @@ export const catalogue = [
     "price": 489000,
     "image": "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=1000&h=1250&q=80",
     "label": "STACK IT YOUR WAY",
-    "description": "Ornate bangles with a festive glow, made for mehendi nights, wedding mornings and every celebration in between.",
+    "tagline": "Tradition, beautifully reimagined.",
+    "description": "Ornate detailing and rich golden tones bring celebratory elegance to these timeless bangles. Inspired by traditional jewellery, with styling possibilities that extend beyond special occasions.",
+    "styleWith": "Sarees, lehengas and contemporary festive ensembles.",
     "slug": "heritage-bangles",
     "finish": "Gold tone",
     "occasions": [
@@ -244,7 +268,9 @@ export const catalogue = [
       "nv-petal-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "A five-petal bloom in mirror-polished gold tone, each petal gently curved so it catches the light from every angle.",
+    "tagline": "Elegance in full bloom.",
+    "description": "Five beautifully curved petals come together in a luminous floral silhouette. The polished golden surface reflects light across each petal, bringing a touch of romance to modern dressing.",
+    "styleWith": "A silk saree, floral dress or an elegant evening outfit.",
     "slug": "petal-bloom-studs",
     "finish": "Gold tone",
     "occasions": [
@@ -268,7 +294,9 @@ export const catalogue = [
       "nv-disc-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "A softly rippled disc, half high-polish and half hammered texture, so the light moves across it as you turn.",
+    "tagline": "Wear a little work of art.",
+    "description": "An expressive disc silhouette with contrasting polished and textured surfaces. Inspired by the organic appearance of molten metal, these earrings turn simplicity into something extraordinary.",
+    "styleWith": "Neutral tailoring, monochrome outfits and clean necklines.",
     "slug": "molten-disc-studs",
     "finish": "Gold tone",
     "occasions": [
@@ -292,7 +320,9 @@ export const catalogue = [
       "nv-dome-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "Two plump, polished domes side by side. Bold enough to wear alone, easy enough for every day.",
+    "tagline": "Double the dimension.",
+    "description": "Two rounded, polished forms create a bold yet beautifully balanced silhouette. A contemporary statement for days when your jewellery deserves to do the talking.",
+    "styleWith": "Oversized shirts, structured blazers and minimal accessories.",
     "slug": "twin-dome-studs",
     "finish": "Gold tone",
     "occasions": [
@@ -316,7 +346,9 @@ export const catalogue = [
       "nv-knocker-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "A rounded tab and a soft-cornered frame that swings as you move. A modern take on the classic doorknocker drop.",
+    "tagline": "Made to make an entrance.",
+    "description": "A sculptural frame suspended from a rounded golden top creates an expressive silhouette with graceful movement. A modern interpretation of vintage statement jewellery.",
+    "styleWith": "An off-shoulder dress, sleek bun or evening saree.",
     "slug": "doorknocker-drops",
     "finish": "Gold tone",
     "occasions": [
@@ -340,7 +372,9 @@ export const catalogue = [
       "nv-heart-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "A full, puffed heart in a high-shine golden finish. Sweet on its own, lovely as a gift.",
+    "tagline": "A little love, just for you.",
+    "description": "Soft curves and a dimensional heart silhouette meet a radiant golden finish. Playful, romantic and unmistakably charming — a beautiful reminder that love begins with yourself.",
+    "styleWith": "A casual dress, soft knits or your favourite date-night outfit.",
     "slug": "puffed-heart-studs",
     "finish": "Gold tone",
     "occasions": [
@@ -364,7 +398,9 @@ export const catalogue = [
       "nv-crumple-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "description": "A rectangle of hand-hammered texture with soft, uneven edges, so no two angles look the same.",
+    "tagline": "Beauty beyond perfection.",
+    "description": "An organic silhouette with irregular edges and a beautifully textured surface. These expressive studs celebrate the beauty of unexpected details and individuality.",
+    "styleWith": "Earthy tones, linen co-ords and minimalist evening wear.",
     "slug": "hammered-leaf-studs",
     "finish": "Gold tone",
     "occasions": [
