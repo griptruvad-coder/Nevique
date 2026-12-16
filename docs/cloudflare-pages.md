@@ -1,4 +1,17 @@
-# Hosting on Cloudflare Pages
+# Hosting on Cloudflare (Workers, or Pages)
+
+## Workers (in use)
+`wrangler.jsonc` + `edge/index.js`: static files from `public/` through the assets binding (`_headers` and `_redirects` apply), `/api/*` proxied to Render, `.html` URLs served as written, `/slug` falls back to `/slug.html`, real 404 page.
+
+| Setting | Value |
+|---|---|
+| Build command | `node scripts/cloudflare-build.mjs` |
+| Deploy command | `npx wrangler deploy` |
+| Build variable | `NODE_VERSION` = `22` |
+
+Custom domain: Worker → Settings → Domains & Routes → add `nevique.com` and `www.nevique.com` (the domain's DNS must be on Cloudflare, same steps as below).
+
+# Hosting on Cloudflare Pages (alternative)
 
 Netlify stopped deploying (account credit limit). The storefront moves to Cloudflare Pages; the API stays on Render.
 

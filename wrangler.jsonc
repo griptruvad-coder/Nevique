@@ -1,0 +1,14 @@
+// Cloudflare Workers deploy (Workers Builds: build `node scripts/cloudflare-build.mjs`, deploy `npx wrangler deploy`).
+{
+  "name": "nevique",
+  "main": "edge/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "html_handling": "none",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

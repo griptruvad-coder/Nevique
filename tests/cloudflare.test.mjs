@@ -23,3 +23,17 @@ test('Pages Function proxies /api to Render with method, body, query and forward
     assert.equal((await onRequest({ request: new Request('https://nevique.com/api/products'), env: {} })).status, 502);
   } finally { globalThis.fetch = real; }
 });
+test('Worker serves URLs as written, extensionless pages, index and a real 404', async () => {
+  const { default: edge } = await import('../edge/index.js');
+  const files = { '/index.html': 'home', '/twist-hoops.html': 'hoops', '/404.html': 'missing' };
+  const env = { ASSETS: { fetch: async (req) => {
+    const path = new URL(req.url).pathname;
+    return path in files ? new Response(files[path], { status: 200 }) : new Response('', { status: 404 });
+  } } };
+  const get = async (p) => { const r = await edge.fetch(new Request('https://nevique.com' + p), env); return [r.status, await r.text()]; };
+  assert.deepEqual(await get('/'), [200, 'home']);
+  assert.deepEqual(await get('/twist-hoops'), [200, 'hoops']);
+  assert.deepEqual(await get('/twist-hoops.html'), [200, 'hoops']);
+  assert.deepEqual(await get('/nope'), [404, 'missing']);
+  assert.deepEqual(await get('/nope.png'), [404, 'missing']);
+});
