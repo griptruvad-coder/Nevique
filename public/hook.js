@@ -50,13 +50,82 @@
     {occ: 'party', img: 'necklace', title: 'Made for the <em>second glance.</em>', line: 'One flash of colour. Let it do the talking.'},
     {occ: 'wedding', img: 'bracelet', title: 'Shine without <em>trying.</em>', line: 'Light enough to dance in. Bright enough for every photo.'}
   ];
+  const portraits = [
+    ['heart','Double Heart Drops'], ['emerald','The Emerald Muse necklace'],
+    ['pearl','Pearl-style Hoops'], ['drop','Teardrop Earrings']
+  ];
+  function portraitShow(frame, start) {
+    if (!frame) return;
+    let current = start, visible = !('IntersectionObserver' in window), timer, revision = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reduced.matches;
+    let active = frame.querySelector('img');
+    const controls = document.createElement('div');
+    controls.className = 'portrait-controls';
+    function control(label, glyph, action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label',label);
+      b.textContent = glyph;
+      b.onclick = action;
+      controls.append(b);
+      return b;
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (visible && !document.hidden && !paused) timer = setTimeout(() => show(current+1), 5000);
+    }
+    async function show(index) {
+      const version = ++revision;
+      clearTimeout(timer);
+      current = (index + portraits.length) % portraits.length;
+      const [key,name] = portraits[current];
+      const photo = new Image();
+      photo.alt = 'Model wearing ' + name;
+      photo.src = 'assets/nv-' + key + '-1.webp';
+      if (photo.src !== active.src) {
+        try { await photo.decode(); }
+        catch { if (version === revision) schedule(); return; }
+        if (version !== revision) return;
+        const old = active;
+        old.removeAttribute('id');
+        old.setAttribute('aria-hidden','true');
+        photo.id = frame.matches('.moment-photo') ? 'momentImg' : 'mirrorPortrait';
+        frame.insertBefore(photo,controls);
+        active = photo;
+        if (!reduced.matches && photo.animate) {
+          const fade = photo.animate([{opacity:0},{opacity:1}],{duration:850,easing:'ease-in-out'});
+          fade.onfinish = fade.oncancel = () => old.remove();
+        } else old.remove();
+      }
+      schedule();
+    }
+    control('Previous look','‹',()=>show(current-1));
+    const toggle = control('Pause slideshow','Ⅱ',()=>{ paused = !paused; sync(); });
+    control('Next look','›',()=>show(current+1));
+    frame.append(controls);
+    function sync() {
+      toggle.textContent = paused ? '▶' : 'Ⅱ';
+      toggle.setAttribute('aria-label',paused ? 'Play slideshow' : 'Pause slideshow');
+      schedule();
+    }
+    if (!visible) new IntersectionObserver(([entry])=>{
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(frame);
+    document.addEventListener('visibilitychange',schedule);
+    reduced.addEventListener?.('change',()=>{paused = reduced.matches; sync();});
+    sync();
+    return show;
+  }
+  const momentLook = portraitShow(q('.moment-photo'),0);
+  portraitShow(q('.mirror-photo'),2);
   function renderMoment(i) {
     const m = moments[i];
     qa('[data-moment]').forEach(b => { const on = Number(b.dataset.moment) === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const stage = q('.moment-stage');
     stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
-    q('#momentImg').src = 'assets/' + m.img + (i === 0 ? '.webp' : '.jpg');
-    q('#momentImg').alt = ['Model wearing double heart earrings','Twisted hoops','Green pendant necklace','Chain bracelet'][i];
+    momentLook?.([0,3,1,2][i]);
     q('#momentTitle').innerHTML = m.title;
     q('#momentLine').textContent = m.line;
     const list = (products || []).filter(p => p.occasions.includes(m.occ)).sort((a, b) => (Array.isArray(b.gallery) ? 1 : 0) - (Array.isArray(a.gallery) ? 1 : 0));
