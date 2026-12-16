@@ -48,6 +48,9 @@ function card(p) {
   const saved = wishes.includes(p.id);
   return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag${p.badge === 'New in' ? ' new' : ''}">${p.badge ? p.badge.toUpperCase() : p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
 }
+// Alternate categories across featured rows, keeping new SKUs discoverable.
+const featuredOrder = [12,1,2,3,15,6,16,11,13,7,8,17,14,10,0,9,4,5];
+const featuredRank = id => featuredOrder.includes(id) ? featuredOrder.indexOf(id) : featuredOrder.length;
 function renderCatalogue() {
   if (!$('#products')) return;
   const query = ($('#query')?.value || '').toLowerCase().trim();
@@ -55,7 +58,7 @@ function renderCatalogue() {
   const occasion = $('#occasion')?.value || params.get('occasion') || '';
   const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!occasion || p.occasions.includes(occasion)) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
   if (sort === 'new') list.sort((a, b) => (b.badge === 'New in') - (a.badge === 'New in') || b.id - a.id);
-  else if (sort === 'featured') list.sort((a, b) => (Array.isArray(b.gallery) ? 1 : 0) - (Array.isArray(a.gallery) ? 1 : 0) || a.id - b.id); // NEVIQUE's own photographed pieces first
+  else if (sort === 'featured') list.sort((a,b) => featuredRank(a.id) - featuredRank(b.id) || a.id - b.id);
   else list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
   const shown = document.querySelector('main.home8') && !query && !wishlist ? list.slice(0, 8) : list;
   $('#products').innerHTML = list.length ? shown.map(card).join('') + (shown.length < list.length ? `<a class="view-all" href="collection.html">View all ${list.length} pieces ${arrow}</a>` : '') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';

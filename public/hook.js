@@ -23,6 +23,14 @@
     current = (i + slides.length) % slides.length;
     slides.forEach((s, k) => s.classList.toggle('is-on', k === current));
     dots.forEach((d, k) => { d.classList.toggle('on', k === current); d.setAttribute('aria-pressed', k === current); });
+    if (tag && slides[current].dataset.edit) {
+      tag.href = '#earring-edit';
+      tag.querySelector('small').textContent = 'Preview the edit';
+      tag.querySelector('.look-name').textContent = 'Teardrop Earrings';
+      tag.querySelector('.look-price').textContent = '↓';
+      return;
+    }
+    if (tag) tag.querySelector('small').textContent = 'Shop the look';
     const id = Number(slides[current].dataset.pid);
     if (tag && typeof products !== 'undefined' && products[id]) {
       tag.classList.remove('swap'); void tag.offsetWidth; tag.classList.add('swap');
@@ -37,7 +45,7 @@
 
   /* ---------- Shop by moment ---------- */
   const moments = [
-    {occ: 'daily', img: 'on-model', title: 'Gold that <em>keeps up.</em>', line: 'Coffee run to the late meeting, without a second thought.'},
+    {occ: 'daily', img: 'nv-heart-1', title: 'Gold that <em>keeps up.</em>', line: 'Coffee run to the late meeting, without a second thought.'},
     {occ: 'office', img: 'hero', title: 'Quietly <em>powerful.</em>', line: 'Polished enough for the boardroom. Easy enough for the commute.'},
     {occ: 'party', img: 'necklace', title: 'Made for the <em>second glance.</em>', line: 'One flash of colour. Let it do the talking.'},
     {occ: 'wedding', img: 'bracelet', title: 'Shine without <em>trying.</em>', line: 'Light enough to dance in. Bright enough for every photo.'}
@@ -47,7 +55,8 @@
     qa('[data-moment]').forEach(b => { const on = Number(b.dataset.moment) === i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const stage = q('.moment-stage');
     stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
-    q('#momentImg').src = 'assets/' + m.img + '.jpg';
+    q('#momentImg').src = 'assets/' + m.img + (i === 0 ? '.webp' : '.jpg');
+    q('#momentImg').alt = ['Model wearing double heart earrings','Twisted hoops','Green pendant necklace','Chain bracelet'][i];
     q('#momentTitle').innerHTML = m.title;
     q('#momentLine').textContent = m.line;
     const list = (products || []).filter(p => p.occasions.includes(m.occ)).sort((a, b) => (Array.isArray(b.gallery) ? 1 : 0) - (Array.isArray(a.gallery) ? 1 : 0));
@@ -128,7 +137,7 @@
   /* ---------- Scroll reveals ---------- */
   if ('IntersectionObserver' in window && !calm) {
     const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } }), {threshold: .08});
-    qa('.moments, .concierge, .quiz').forEach(el => { el.classList.add('rise'); io.observe(el); });
+    qa('.moments, .concierge, .quiz, .mirror-photo, .nv-piece').forEach(el => { el.classList.add('rise'); io.observe(el); });
   }
 
   /* ---------- Film band: lazy autoplay video, poster with slow zoom as fallback ---------- */
@@ -151,3 +160,8 @@
     } else { load(); if (!userPaused) play(); }
   }
 })();
+
+
+document.querySelectorAll('.nv-piece').forEach(button => {
+  button.addEventListener('click', () => button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true')));
+});
