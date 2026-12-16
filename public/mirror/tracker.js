@@ -3,6 +3,8 @@ const root = new URL('./runtime/', self.location.href).href;
 importScripts(root + 'vision.js');
 let model,
   hair,
+  body,
+  bodyTried = false,
   runtime,
   attempted = false,
   previous = 0;
@@ -17,7 +19,7 @@ async function init() {
   postMessage({ ready: true });
 }
 init().catch(() => postMessage({ failed: true }));
-self.onmessage = async ({ data: { frame, mask } }) => {
+self.onmessage = async ({ data: { frame, mask, shoulders } }) => {
   try {
     const stamp = Math.max(previous + 1, Math.round(performance.now()));
     previous = stamp;
@@ -40,6 +42,34 @@ self.onmessage = async ({ data: { frame, mask } }) => {
             postMessage({ hairReady: true });
           })
           .catch(() => postMessage({ hairReady: false }));
+      }
+      // Necklaces only: shoulders from Pose Landmarker (11 = left, 12 = right shoulder).
+      if (shoulders && !bodyTried) {
+        bodyTried = true;
+        vision.PoseLandmarker.createFromOptions(runtime, {
+          baseOptions: { modelAssetPath: root + 'pose.task' },
+          runningMode: 'VIDEO',
+          numPoses: 1,
+        })
+          .then((m) => {
+            body = m;
+            postMessage({ bodyReady: true });
+          })
+          .catch(() => postMessage({ bodyReady: false }));
+      }
+      if (shoulders && body) {
+        try {
+          const lm = body.detectForVideo(frame, stamp).landmarks?.[0];
+          if (lm)
+            result.body = {
+              l: [lm[11].x, lm[11].y],
+              r: [lm[12].x, lm[12].y],
+              vis: Math.min(lm[11].visibility ?? 1, lm[12].visibility ?? 1),
+            };
+        } catch {
+          body.close();
+          body = null;
+        }
       }
       if (mask && hair) {
         try {

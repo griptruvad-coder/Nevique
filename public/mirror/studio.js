@@ -1,6 +1,7 @@
 import { sampleLight, refinePosts } from './light.js';
-import { framing, fit, smooth, offsetFor, anchor, clamp } from './fit.js';
+import { framing, fit, smooth, offsetFor, anchor, clamp, toSaved, fromSaved } from './fit.js';
 import { layer, prepare, hairLayer, paint } from './render.js';
+import { neck, smoothNeck, paintNecklace, necklaceAnchor, necklaceOffset } from './necklace.js';
 
 const template = `
 <header><span>NEVIQUE <i>Mirror Studio</i></span><button data-action="close" aria-label="Close mirror">✕</button></header>
@@ -57,6 +58,24 @@ export function studio(initial, api) {
     btn('favourite').textContent = on ? '♥' : '♡';
     btn('favourite').setAttribute('aria-pressed', String(on));
   }
+  // The shopper's own piercing correction, head-relative, kept only on this device.
+  const FIT_KEY = 'nv-mirror-fit';
+  let savedFit = null;
+  try {
+    savedFit = JSON.parse(localStorage.getItem(FIT_KEY) || 'null');
+  } catch {}
+  const cfgOf = (p) => api.pieces[api.slugOf(p)];
+  const isNecklace = (p) => cfgOf(p)?.kind === 'necklace';
+  const pictureOf = (p) => cfgOf(p).art || api.imgSrc(p);
+  // Necklaces frame the neckline instead of the ears.
+  function focus(g) {
+    if (!g || !g.neck || !piece || !isNecklace(piece)) return g;
+    const n = g.neck,
+      y = n.chin.y + (n.notch.y - n.chin.y) * 0.75;
+    return { ...g, width: Math.max(g.width, n.span * 0.62), a: { x: n.notch.x - 1, y }, b: { x: n.notch.x + 1, y } };
+  }
+  let lastBody = null,
+    reinfer = null;
   const cache = new Map(),
     events = new AbortController();
   let piece,
@@ -133,6 +152,7 @@ export function studio(initial, api) {
     undo = [];
     editing = before = ready = armed = flipped = false;
     lastSeen = lastMask = lastDraw = 0;
+    lastBody = reinfer = null;
     range.value = 100;
     canvas.hidden = true;
     canvas.width = canvas.height = 1;
@@ -165,6 +185,7 @@ export function studio(initial, api) {
   function preload(p) {
     const slug = api.slugOf(p),
       cfg = api.pieces[slug];
+    if (!cache.has(slug) && cfg.kind === 'necklace') cache.set(slug, Promise.resolve({ necklace: true }));
     if (!cache.has(slug)) {
       const img = new Image();
       img.src = cfg.art;
@@ -192,7 +213,9 @@ export function studio(initial, api) {
     q('footer a').textContent = p.name;
     q('footer a').href = api.productUrl(p.id);
     q('footer small').textContent = api.money(p.price) + ' · Approx. fit';
-    q('.welcome img').src = api.pieces[api.slugOf(p)].art;
+    q('.welcome img').src = pictureOf(p);
+    // A photo already tracked without shoulders: look again once a necklace is chosen.
+    if (isNecklace(p) && !live && frame && !lastBody) reinfer?.();
     for (const b of q('nav').children) {
       const chosen = +b.dataset.id === p.id;
       b.setAttribute('aria-pressed', String(chosen));
@@ -255,7 +278,7 @@ export function studio(initial, api) {
     }
     armed = false;
     if (!compare) {
-      const target = framing(w, h, stageRatio, pose, live);
+      const target = framing(w, h, stageRatio, focus(pose), live);
       if (!crop || !live) crop = target;
       else if (pose)
         for (const key of ['x', 'y', 'width', 'height']) crop[key] += (target[key] - crop[key]) * 0.08;
@@ -274,7 +297,9 @@ export function studio(initial, api) {
     const cfg = api.pieces[api.slugOf(piece)];
     const validMask = mask && (!live || t - lastMask < 170) ? mask : null;
     if (!light) light = sampleLight(sample, frame, pose, null);
-    const count = paint(
+    const count = asset.necklace
+      ? paintNecklace(overlay.getContext('2d'), w, h, pose, cfg, light?.a, validMask, flipped, +range.value / 100, offsets.n)
+      : paint(
       overlay.getContext('2d'),
       frame,
       pose,
@@ -293,9 +318,10 @@ export function studio(initial, api) {
     if (compare) {
       const current = layer(w, h);
       current.getContext('2d').drawImage(canvas, 0, 0);
-      const size = Math.min(w, h, pose.width * 1.65);
-      const left = clamp((pose.a.x + pose.b.x - size) / 2, 0, w - size);
-      const top = clamp((pose.a.y + pose.b.y) / 2 - size * 0.55, 0, h - size);
+      const fp = focus(pose);
+      const size = Math.min(w, h, fp.width * 1.65);
+      const left = clamp((fp.a.x + fp.b.x - size) / 2, 0, w - size);
+      const top = clamp((fp.a.y + fp.b.y) / 2 - size * 0.55, 0, h - size);
       const out = Math.min(w / 2, h * 0.76);
       c.fillStyle = '#241519';
       c.fillRect(0, 0, w, h);
@@ -318,8 +344,8 @@ export function studio(initial, api) {
       c.fillText(piece.name, w * 0.75, (h + out) / 2 + h * 0.065, w * 0.46);
     }
     if (editing) {
-      for (const side of ['a', 'b']) {
-        const a = anchor(pose, side, offsets[side]);
+      for (const side of asset.necklace ? ['n'] : ['a', 'b']) {
+        const a = side === 'n' ? necklaceAnchor(pose.neck, cfg, offsets.n) : anchor(pose, side, offsets[side]);
         c.beginPath();
         c.arc(a.x - view.x, a.y - view.y, w * 0.026, 0, 2 * Math.PI);
         c.strokeStyle = 'white';
@@ -328,7 +354,10 @@ export function studio(initial, api) {
       }
     }
     armed = count > 0 && !editing && !compare;
-    if (!count && !editing) status('Turn toward the camera.');
+    if (!count && !editing)
+      status(asset.necklace ? 'Step back so your neckline is in view.' : 'Turn toward the camera.');
+    else if (asset.necklace && pose.neck?.source === 'face' && live && !editing)
+      status('Show your shoulders for the closest fit.');
   }
   function accept(result, stamp) {
     const g =
@@ -355,6 +384,11 @@ export function studio(initial, api) {
       ear.y += Math.sin(g.roll) * outward - Math.cos(g.roll) * lift;
     }
     refinePosts(sample, frame, g);
+    if (result.body) {
+      const px = ([x, y]) => ({ x: flipped ? frame.width - x * frame.width : x * frame.width, y: y * frame.height });
+      lastBody = { l: px(result.body.l), r: px(result.body.r), vis: result.body.vis, at: stamp };
+    }
+    g.neck = neck(g, lastBody && (!live || stamp - lastBody.at < 400) ? lastBody : null);
     // Reject implausible jumps from a background edge in near-frontal views.
     if (Math.abs(g.yaw) < 0.26) {
       const difference = (g.b.y - g.a.y) * Math.cos(g.roll) - (g.b.x - g.a.x) * Math.sin(g.roll);
@@ -381,8 +415,12 @@ export function studio(initial, api) {
       )
     )
       mask = null;
+    const oldNeck = pose?.neck;
     pose = smooth(pose, g, stamp - lastSeen);
+    pose.neck = smoothNeck(oldNeck, pose.neck, stamp - lastSeen);
+    metrics.neck = pose.neck?.source || null;
     lastSeen = stamp;
+    if (savedFit && !editing && !offsets.a && !offsets.b) offsets = { ...offsets, ...fromSaved(pose, savedFit) };
     if (result.hair) {
       metrics.masks++;
       mask = hairLayer(result.hair);
@@ -447,7 +485,7 @@ export function studio(initial, api) {
           }
           const useMask = !live || (slow < 3 && stamp - maskAt > 120);
           if (useMask) maskAt = stamp;
-          worker.postMessage({ frame: bitmap, mask: useMask }, [bitmap]);
+          worker.postMessage({ frame: bitmap, mask: useMask, shoulders: isNecklace(piece) }, [bitmap]);
           return;
         }
         const pts = await api.detect(frame, live ? 320 : 512);
@@ -461,6 +499,7 @@ export function studio(initial, api) {
               width: g.W,
               roll: Math.atan2(g.across.y, g.across.x),
               yaw: (g.turn - 0.5) * 2,
+              chin: g.chin,
             },
           },
           stamp,
@@ -486,7 +525,10 @@ export function studio(initial, api) {
     if (live) tick();
     else copy();
     draw();
-    status('Finding your ears…');
+    reinfer = () => {
+      if (current() && !live) infer();
+    };
+    status(isNecklace(piece) ? 'Finding you…' : 'Finding your ears…');
     if (query.get('tracker') === 'lite' || !window.Worker || !window.createImageBitmap)
       return fallback();
     try {
@@ -501,8 +543,8 @@ export function studio(initial, api) {
           infer();
           return;
         }
-        if ('hairReady' in data) {
-          if (data.hairReady && !live) infer();
+        if ('hairReady' in data || 'bodyReady' in data) {
+          if ((data.hairReady || data.bodyReady) && !live) infer();
           return;
         }
         busy = false;
@@ -597,7 +639,9 @@ export function studio(initial, api) {
     editing = true;
     q('.tools').hidden = true;
     q('.edit').hidden = false;
-    status('Tap each piercing to move the nearest earring.');
+    if (asset?.necklace && !pose.neck)
+      pose.neck = neck({ ...pose, chin: pose.chin || { x: frame.width / 2, y: frame.height * 0.42 } }, null);
+    status(asset?.necklace ? 'Tap where the pendant should sit.' : 'Tap each piercing to move the nearest earring.');
     draw();
   }
   canvas.onclick = (e) => {
@@ -611,6 +655,12 @@ export function studio(initial, api) {
       const pt = anchor(pose, s, offsets[s]);
       return Math.hypot(x - pt.x, y - pt.y);
     };
+    if (asset?.necklace && pose.neck) {
+      undo.push({ ...offsets });
+      offsets.n = necklaceOffset(pose.neck, api.pieces[api.slugOf(piece)], x, y);
+      draw();
+      return;
+    }
     const side = distance('a') < distance('b') ? 'a' : 'b';
     undo.push({ ...offsets });
     offsets[side] = offsetFor(pose, side, x, y);
@@ -710,6 +760,10 @@ export function studio(initial, api) {
     capture,
     clear() {
       offsets = {};
+      savedFit = null;
+      try {
+        localStorage.removeItem(FIT_KEY);
+      } catch {}
       undo = [];
       range.value = 100;
       draw();
@@ -722,7 +776,13 @@ export function studio(initial, api) {
       editing = false;
       q('.edit').hidden = true;
       q('.tools').hidden = false;
-      status('Fit saved for this frame.');
+      if (pose && (offsets.a || offsets.b)) {
+        savedFit = toSaved(pose, offsets);
+        try {
+          localStorage.setItem(FIT_KEY, JSON.stringify(savedFit));
+        } catch {}
+        status('Fit saved on this device. We will use it next time.');
+      } else status('Fit saved for this frame.');
       draw();
     },
     before() {
@@ -778,7 +838,7 @@ export function studio(initial, api) {
     b.dataset.id = item.id;
     b.setAttribute('aria-label', item.name);
     const img = new Image();
-    img.src = api.pieces[api.slugOf(item)].art;
+    img.src = pictureOf(item);
     img.alt = '';
     const label = document.createElement('span');
     label.textContent = item.name.replace(/^The /, '').replace(/ (Studs|Drops)$/, '');

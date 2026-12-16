@@ -46,3 +46,23 @@ test('smoothing rejects a stale previous position after a gap', () => {
   assert.ok(smooth(g(1), g(2), 16).a.x < 2);
   assert.equal(smooth(g(1), g(2), 250).a.x, 2);
 });
+test('iris scale converts a verified piece width to pixels and corrects for ear depth', async () => {
+  const { irisScale, projectedWidth, IRIS_MM } = await import('../public/mirror/fit.js');
+  const points = Array.from({ length: 478 }, () => [0.5, 0.5, 0]);
+  // Two irises 23.4 px wide on a 1000 px frame: 2 px per mm at the iris plane.
+  for (const c of [468, 473]) {
+    points[c + 1] = [0.4, 0.5]; points[c + 3] = [0.4234, 0.5];
+    points[c + 2] = [0.41, 0.49]; points[c + 4] = [0.41, 0.5134];
+  }
+  const flat = irisScale(points, 1000, 1000, 0, null);
+  assert.ok(Math.abs(flat.pxPerMm - 23.4 / IRIS_MM) < 0.01);
+  assert.equal(flat.source, 'iris');
+  const matrix = new Array(16).fill(0); matrix[14] = -40;
+  const deep = irisScale(points, 1000, 1000, 0, matrix);
+  assert.ok(Math.abs(deep.pxPerMm - flat.pxPerMm * 40 / 48.5) < 0.01);
+  assert.equal(irisScale(points.slice(0, 468), 1000, 1000), null);
+  const pose = { width: 300, calibration: flat };
+  assert.equal(projectedWidth({ artWidth: 0.2 }, pose), 60);
+  assert.equal(projectedWidth({ artWidth: 0.2, measurements: { widthMm: 18, verified: false, source: 'x' } }, pose), 60);
+  assert.ok(Math.abs(projectedWidth({ artWidth: 0.2, measurements: { widthMm: 18, verified: true, source: 'calipers' } }, pose) - 36) < 0.1);
+});

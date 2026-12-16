@@ -47,6 +47,8 @@ export function fit({ points, matrix }, w, h, flip) {
     };
   }
   return {
+    calibration: irisScale(points, w, h, yaw, matrix),
+    chin: { x: flip ? w - chin.x : chin.x, y: chin.y },
     a: ear([234, 93, 132, 58, 172, 136, 150], 1),
     b: ear([454, 323, 361, 288, 397, 365, 379], -1),
     width: faceWidth,
@@ -55,6 +57,33 @@ export function fit({ points, matrix }, w, h, flip) {
     roll: Math.atan2(dy, dx) * (flip ? -1 : 1),
     yaw: flip ? -yaw : yaw,
   };
+}
+// Iris scale. The visible iris (horizontal visible iris diameter, HVID) is 11.7 mm on
+// average with a small spread (about ±0.5 mm in adults), far tighter than face width.
+// The dense model returns 478 points: 468–472 and 473–477 are the two irises
+// (centre, then four rim points). The ear plane sits roughly 8.5 cm behind the iris, so
+// under perspective it appears smaller; the facial transformation matrix gives the
+// head's distance from the camera in cm, which corrects that. This is an estimate
+// (about ±6%), never a measured piercing, and is only used with owner-verified sizes.
+export const IRIS_MM = 11.7;
+const EAR_BEHIND_IRIS_CM = 8.5;
+export function irisScale(points, w, h, yaw = 0, matrix = null) {
+  if (!points || points.length < 478) return null;
+  const px = (i) => ({ x: points[i][0] * w, y: points[i][1] * h });
+  const width = (c) => {
+    const l = px(c + 1), r = px(c + 3), t = px(c + 2), b = px(c + 4);
+    // Horizontal rim shrinks with yaw; vertical rim is clipped by eyelids. Use the larger.
+    return Math.max(Math.hypot(l.x - r.x, l.y - r.y) / Math.max(0.6, Math.cos(yaw)), Math.hypot(t.x - b.x, t.y - b.y));
+  };
+  const a = width(468), b = width(473);
+  if (!(a > 4 && b > 4)) return null;
+  // Facing sideways, trust the iris nearer the camera.
+  const k = clamp(0.5 + yaw * 1.2);
+  const iris = a * (1 - k) + b * k;
+  let ear = 1;
+  const distance = matrix ? -matrix[14] : NaN;
+  if (Number.isFinite(distance) && distance > 15 && distance < 150) ear = distance / (distance + EAR_BEHIND_IRIS_CM);
+  return { pxPerMm: (iris / IRIS_MM) * ear, source: 'iris', uncertainty: 0.06 };
 }
 export function smooth(old, next, ms) {
   if (!old || ms > 200) return next;
@@ -68,6 +97,9 @@ export function smooth(old, next, ms) {
     if (b.vis > 0) b.vis = mix(a.vis, b.vis, Math.max(0.55, t));
   }
   next.width = mix(old.width, next.width, k);
+  // Iris rims are a few pixels wide, so their scale jitters more than the pose: smooth it slower.
+  if (old.calibration && next.calibration)
+    next.calibration.pxPerMm = mix(old.calibration.pxPerMm, next.calibration.pxPerMm, k * 0.35);
   if (Number.isFinite(next.pitch)) next.pitch = mix(old.pitch ?? next.pitch, next.pitch, k);
   for (const side of ['a', 'b'])
     if (Number.isFinite(next[side].near))
@@ -82,7 +114,7 @@ export function anchor(g, side, offset = [0, 0]) {
   const c = Math.cos(g.roll),
     s = Math.sin(g.roll),
     [u, v] = offset;
-  return { x: g[side].x + g.width * (u * c - v * s), y: g[side].y + g.width * (v * c + u) };
+  return { x: g[side].x + g.width * (u * c - v * s), y: g[side].y + g.width * (v * c + u * s) };
 }
 export function offsetFor(g, side, x, y) {
   const c = Math.cos(g.roll),
@@ -90,6 +122,27 @@ export function offsetFor(g, side, x, y) {
   const u = (x - g[side].x) / g.width,
     v = (y - g[side].y) / g.width;
   return [clamp(u * c + v * s, -0.2, 0.2), clamp(v * c - u * s, -0.2, 0.2)];
+}
+// A shopper's own piercing correction, kept on this device. Lateral offsets are stored
+// as outward/inward from the face so they survive the mirrored camera and unmirrored photos.
+export function outward(g, side) {
+  const other = g[side === 'a' ? 'b' : 'a'];
+  return g[side].x >= other.x ? 1 : -1;
+}
+export function toSaved(g, offsets) {
+  const saved = {};
+  for (const side of ['a', 'b'])
+    if (offsets[side]) saved[side] = [offsets[side][0] * outward(g, side), offsets[side][1]];
+  return saved;
+}
+export function fromSaved(g, saved) {
+  const offsets = {};
+  for (const side of ['a', 'b']) {
+    const o = saved?.[side];
+    if (Array.isArray(o) && o.length === 2 && o.every(Number.isFinite))
+      offsets[side] = [clamp(o[0], -0.2, 0.2) * outward(g, side), clamp(o[1], -0.2, 0.2)];
+  }
+  return offsets;
 }
 export function swing(state, x, width, dt) {
   if (!state || dt <= 0 || dt > 0.15) return { x, v: 0, w: 0, angle: 0 };
@@ -131,8 +184,9 @@ export function framing(w, h, ratio, g, live) {
   };
 }
 
-// A physical conversion needs two independent measurements. Neither the
-// historic artwork fractions nor a population average establish face scale.
+// A physical conversion needs two measurements: the piece's real width, verified by the
+// owner with a source, and a scale for this frame. The scale is either a verified reference
+// or the iris estimate above. Without a verified piece width the artwork fraction is kept.
 export function projectedWidth(cfg, pose, adjustment = 1) {
   const measured = cfg.measurements;
   const reference = pose.calibration;
@@ -141,7 +195,7 @@ export function projectedWidth(cfg, pose, adjustment = 1) {
     measured.source?.trim() &&
     Number.isFinite(measured.widthMm) &&
     measured.widthMm > 0 &&
-    reference?.verified === true &&
+    (reference?.verified === true || reference?.source === 'iris') &&
     Number.isFinite(reference.pxPerMm) &&
     reference.pxPerMm > 0
   )
