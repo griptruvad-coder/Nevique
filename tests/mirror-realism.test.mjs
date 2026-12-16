@@ -118,3 +118,43 @@ test('neutral samples preserve channel balance and dim scenes never boost exposu
     assert.ok(m.gain <= 1 && m.gain > 0);
   }
 });
+test('contact shadow follows skin tone and adjust offsets round-trip without drift', async () => {
+  const { shadowTone } = await import('../public/mirror/render.js');
+  const { estimate } = await import('../public/mirror/light.js');
+  const { anchor, offsetFor, toSaved, fromSaved } = await import('../public/mirror/fit.js');
+  const patch = (r, g, b) => { const d = new Uint8ClampedArray(4 * 64); for (let i = 0; i < 64; i++) d.set([r, g, b, 255], 4 * i); return estimate(d, 8); };
+  const fair = shadowTone(patch(232, 190, 165))(0.4), deep = shadowTone(patch(120, 78, 55))(0.4);
+  assert.notEqual(fair, deep);
+  const rgb = (s) => s.match(/\d+/g).slice(0, 3).map(Number);
+  assert.ok(rgb(fair)[0] > rgb(deep)[0]);
+  assert.equal(shadowTone(null)(0), 'rgba(44,31,25,0.000)');
+  // A sideways tap at zero roll must not push the earring down.
+  const g = { width: 100, roll: 0, a: { x: 10, y: 20 }, b: { x: 90, y: 20 } };
+  const p = anchor(g, 'a', offsetFor(g, 'a', 16, 20));
+  assert.ok(Math.abs(p.x - 16) < 1e-9 && Math.abs(p.y - 20) < 1e-9);
+  // Saved outward offsets flip with the mirrored camera.
+  const saved = toSaved(g, { a: offsetFor(g, 'a', 6, 24) });
+  const mirrored = { width: 100, roll: 0, a: { x: 90, y: 20 }, b: { x: 10, y: 20 } };
+  const back = anchor(mirrored, 'a', fromSaved(mirrored, saved).a);
+  assert.ok(Math.abs(back.x - 94) < 1e-9 && Math.abs(back.y - 24) < 1e-9);
+});
+test('necklace sits between the shoulders when they are visible, and below the chin otherwise', async () => {
+  const { neck, smoothNeck, necklaceAnchor, necklaceOffset } = await import('../public/mirror/necklace.js');
+  const face = { width: 200, chin: { x: 300, y: 400 } };
+  const fallback = neck(face, null);
+  assert.equal(fallback.source, 'face');
+  assert.deepEqual(fallback.notch, { x: 300, y: 556 });
+  assert.ok(fallback.left.x < 300 && fallback.right.x > 300);
+  const shoulders = neck(face, { l: { x: 520, y: 620 }, r: { x: 80, y: 620 }, vis: 0.9 });
+  assert.equal(shoulders.source, 'body');
+  assert.ok(Math.abs(shoulders.notch.x - 300) < 1e-9 && shoulders.notch.y < 620);
+  assert.equal(neck(face, { l: { x: 310, y: 620 }, r: { x: 290, y: 620 }, vis: 0.9 }).source, 'face');
+  assert.equal(neck(face, { l: { x: 520, y: 620 }, r: { x: 80, y: 620 }, vis: 0.2 }).source, 'face');
+  const cfg = { chains: [{ len: 0.32, pendant: 'emerald' }] };
+  const at = necklaceAnchor(shoulders, cfg, null);
+  const off = necklaceOffset(shoulders, cfg, at.x + 22, at.y + 11);
+  const moved = necklaceAnchor(shoulders, cfg, off);
+  assert.ok(Math.abs(moved.x - at.x - 22) < 1e-9 && Math.abs(moved.y - at.y - 11) < 1e-9);
+  const later = neck({ width: 200, chin: { x: 340, y: 400 } }, null);
+  assert.ok(smoothNeck(fallback, later, 16).notch.x < 340);
+});

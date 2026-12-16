@@ -37,6 +37,18 @@ export function prepare(img, drop) {
   bottom.drawImage(mount, 0, 0);
   return { mount, pendant };
 }
+// Shadows on skin are the skin colour with less light, not a fixed brown. Darken the
+// sampled tone to about a quarter and keep its hue; brighter skin takes a slightly
+// stronger shadow so it stays visible.
+export function shadowTone(scene) {
+  const r = scene?.toneR ?? 168,
+    g = scene?.toneG ?? 120,
+    b = scene?.toneB ?? 96;
+  const k = 0.26,
+    lift = clamp((0.2126 * r + 0.7152 * g + 0.0722 * b - 90) / 140, 0, 1);
+  const c = (v) => Math.round(clamp(v * k, 0, 255));
+  return (alpha) => `rgba(${c(r)},${c(g)},${c(b)},${(alpha * (0.85 + 0.3 * lift)).toFixed(3)})`;
+}
 export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, motion, dt, light) {
   const w = frame.width,
     h = frame.height;
@@ -64,9 +76,10 @@ export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, 
     const shade = scene?.shade || 0;
     const radius = width * (asset.pendant ? 0.34 : 0.58);
     const contact = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    contact.addColorStop(0, 'rgba(43,18,11,.42)');
-    contact.addColorStop(0.6, 'rgba(43,18,11,.16)');
-    contact.addColorStop(1, 'rgba(48,20,12,0)');
+    const tone = shadowTone(scene);
+    contact.addColorStop(0, tone(0.42));
+    contact.addColorStop(0.6, tone(0.16));
+    contact.addColorStop(1, tone(0));
     ctx.save();
     ctx.translate(width * 0.04 * shade, width * 0.11);
     ctx.scale(1, 0.74);
@@ -74,7 +87,7 @@ export function paint(ctx, frame, pose, offsets, scale, asset, cfg, mask, flip, 
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
     ctx.shadowBlur = Math.min(5, width * 0.041);
-    ctx.shadowColor = 'rgba(48,22,12,.22)';
+    ctx.shadowColor = tone(0.22);
     ctx.shadowOffsetX = width * 0.036 * shade;
     ctx.shadowOffsetY = width * 0.037;
     ctx.imageSmoothingQuality = 'high';

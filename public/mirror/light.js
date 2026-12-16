@@ -8,7 +8,11 @@ export function estimate(data, n) {
     warm = 0,
     neutral = 0,
     left = 0,
-    right = 0;
+    right = 0,
+    skin = 0,
+    sr = 0,
+    sg = 0,
+    sb = 0;
   const count = n * n;
   for (let i = 0; i < count; i++) {
     const j = 4 * i,
@@ -27,6 +31,13 @@ export function estimate(data, n) {
       clamp((255 - y) / 45);
     warm += weight * (data[j] - data[j + 2]);
     neutral += weight;
+    // Skin-like pixels (red over green over blue, midtone) give the shadow its hue, so a
+    // contact shadow on fair, wheatish or dark skin reads as a darker version of that skin.
+    const s = data[j] > data[j + 1] && data[j + 1] >= data[j + 2] && y > 35 && y < 235 ? 1 : 0;
+    skin += s;
+    sr += s * data[j];
+    sg += s * data[j + 1];
+    sb += s * data[j + 2];
     if (i % n < n / 2) left += y;
     else right += y;
     if (i % n) edge += Math.abs(data[j + 1] - data[j - 3]);
@@ -39,6 +50,10 @@ export function estimate(data, n) {
     warmth: clamp(warm / (neutral + count * 0.25) / 690, -0.038, 0.038),
     blur: clamp(0.54 - edge / count / 34, 0.08, 0.5),
     shade: clamp((left - right) / count / 16, -1, 1),
+    // Mean skin colour, falling back to a neutral warm mid-tone when little skin is in view.
+    toneR: skin > count * 0.08 ? sr / skin : 168,
+    toneG: skin > count * 0.08 ? sg / skin : 120,
+    toneB: skin > count * 0.08 ? sb / skin : 96,
   };
 }
 export function sampleLight(sample, frame, pose, previous) {

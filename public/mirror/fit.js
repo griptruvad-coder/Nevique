@@ -48,6 +48,7 @@ export function fit({ points, matrix }, w, h, flip) {
   }
   return {
     calibration: irisScale(points, w, h, yaw, matrix),
+    chin: { x: flip ? w - chin.x : chin.x, y: chin.y },
     a: ear([234, 93, 132, 58, 172, 136, 150], 1),
     b: ear([454, 323, 361, 288, 397, 365, 379], -1),
     width: faceWidth,
@@ -113,7 +114,7 @@ export function anchor(g, side, offset = [0, 0]) {
   const c = Math.cos(g.roll),
     s = Math.sin(g.roll),
     [u, v] = offset;
-  return { x: g[side].x + g.width * (u * c - v * s), y: g[side].y + g.width * (v * c + u) };
+  return { x: g[side].x + g.width * (u * c - v * s), y: g[side].y + g.width * (v * c + u * s) };
 }
 export function offsetFor(g, side, x, y) {
   const c = Math.cos(g.roll),
@@ -121,6 +122,27 @@ export function offsetFor(g, side, x, y) {
   const u = (x - g[side].x) / g.width,
     v = (y - g[side].y) / g.width;
   return [clamp(u * c + v * s, -0.2, 0.2), clamp(v * c - u * s, -0.2, 0.2)];
+}
+// A shopper's own piercing correction, kept on this device. Lateral offsets are stored
+// as outward/inward from the face so they survive the mirrored camera and unmirrored photos.
+export function outward(g, side) {
+  const other = g[side === 'a' ? 'b' : 'a'];
+  return g[side].x >= other.x ? 1 : -1;
+}
+export function toSaved(g, offsets) {
+  const saved = {};
+  for (const side of ['a', 'b'])
+    if (offsets[side]) saved[side] = [offsets[side][0] * outward(g, side), offsets[side][1]];
+  return saved;
+}
+export function fromSaved(g, saved) {
+  const offsets = {};
+  for (const side of ['a', 'b']) {
+    const o = saved?.[side];
+    if (Array.isArray(o) && o.length === 2 && o.every(Number.isFinite))
+      offsets[side] = [clamp(o[0], -0.2, 0.2) * outward(g, side), clamp(o[1], -0.2, 0.2)];
+  }
+  return offsets;
 }
 export function swing(state, x, width, dt) {
   if (!state || dt <= 0 || dt > 0.15) return { x, v: 0, w: 0, angle: 0 };

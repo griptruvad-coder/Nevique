@@ -445,15 +445,16 @@
   let openingStudio = false;
   async function open(p) {
     const query = new URLSearchParams(location.search);
-    // Mirror Studio (MediaPipe, hair occlusion, light matching) is the default for photographed pieces.
+    // Mirror Studio (MediaPipe, hair occlusion, light matching) is the default for photographed earrings and necklaces.
     // ?mirror=1 forces the classic mirror; Studio itself falls back to the lite tracker if its runtime is missing.
-    if (query.get('mirror') !== '1' && PIECES[slugOf(p)]?.art) {
+    const studioReady = (item) => PIECES[slugOf(item)]?.art || PIECES[slugOf(item)]?.kind === 'necklace';
+    if (query.get('mirror') !== '1' && studioReady(p)) {
       if (openingStudio) return;
       openingStudio = true;
       try {
         const {studio} = await import('./mirror/studio.js');
-        studio(p, {pieces: PIECES, list: tryable().filter(item => PIECES[slugOf(item)]?.art),
-          slugOf, money, productUrl, addToBag, showError, loadEngine, detect, pose,
+        studio(p, {pieces: PIECES, list: tryable().filter(studioReady),
+          slugOf, money, productUrl, imgSrc, addToBag, showError, loadEngine, detect, pose,
           quantity: id => cart.find(item => item.id === id && item.size === 'One size')?.qty || 0});
         return;
       } catch (error) { console.warn('Mirror Studio unavailable', error.name); }

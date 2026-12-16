@@ -34,8 +34,14 @@ try {
     root + 'image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite',
     '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84',
   );
+  // Shoulders for necklaces (landmarks 11 and 12). Loaded by the tracker only for necklaces.
+  download(
+    'pose.task',
+    root + 'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+    '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a',
+  );
   mkdirSync(dest, { recursive: true });
-  for (const file of ['face.task', 'hair.tflite']) cpSync(join(tmp, file), join(dest, file));
+  for (const file of ['face.task', 'hair.tflite', 'pose.task']) cpSync(join(tmp, file), join(dest, file));
   cpSync(join(tmp, 'package/wasm'), dest, { recursive: true });
   const bundle = readFileSync(join(tmp, 'package/vision_bundle.cjs'), 'utf8');
   writeFileSync(
