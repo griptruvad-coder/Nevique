@@ -55,8 +55,10 @@ export default {
   freeShippingThreshold: 0,
 
   // ---- Product truth ----
-  material: 'Brass base, anti-tarnish gold-tone finish',
-  materialNote: 'Gold-tone fashion jewellery · not solid gold',
+  material: 'Stainless steel, anti-tarnish gold-tone finish',
+  materialNote: 'Gold-tone stainless steel · hypoallergenic · not solid gold',
+  // Owner-stated 17 Dec 2026: pieces are stainless steel and hypoallergenic. Shown as a chip and a Details row.
+  hypoallergenic: true,
   // Turned off 17 Dec 2026 at the owner's request: no nickel-free claim on the site.
   // While false, the "Skin-friendly: Nickel-free" row and chip are not shown anywhere.
   nickelFree: false,

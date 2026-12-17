@@ -102,7 +102,7 @@ function renderProduct() {
   const p = byId(Number(container.dataset.id));
   const saved = wishes.includes(p.id);
   // Only what a shopper needs: what it is made of and when to wear it (ring size only for rings).
-  const rows = [['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')]];
+  const rows = [['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(SITE_CONFIG.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic, lightweight']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')]];
   const sizePicker = p.category === 'Rings' ? `<fieldset class="size-pick"><legend>Ring size <a class="size-link" href="care.html#sizeGuide">Size guide →</a></legend>${['6', '7', '8'].map((n, i) => `<label><input type="radio" name="size" value="Size ${n}" ${i === 1 ? 'checked' : ''}><span>US ${n}</span></label>`).join('')}</fieldset>` : '';
   container.innerHTML = `<div class="product-gallery"><div class="zoom-frame" id="zoomFrame"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, ${p.category.toLowerCase()} in a golden finish" ${imgFallback}></div>${Array.isArray(p.gallery) && p.gallery.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="More photos">${p.gallery.map((g, i) => `<button type="button" data-shot="${i}" class="${i ? '' : 'on'}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="assets/${g}.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<div class="gallery-controls"><button data-view="full" class="active" aria-pressed="true">Full view</button><button data-view="detail" aria-pressed="false">Closer look</button></div></div>
   <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${priceHtml(p)}<small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p><ul class="perk-chips" id="perkChips" aria-label="Why you'll love it">${perkChips().map(perkChip).join('')}</ul><section class="pdp-offers" id="pdpOffers" hidden aria-labelledby="pdpOffersTitle"><h2 id="pdpOffersTitle"><span aria-hidden="true">%</span> Offers for you</h2><div class="offer-rail"></div></section>${p.tagline?`<p class="product-tagline">${p.tagline}</p>`:''}<p class="product-desc">${p.description}</p>${p.styleWith?`<p class="style-with"><b>Style it with:</b> ${p.styleWith}</p>`:''}
@@ -146,6 +146,7 @@ function perkChips() {
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   return [['tarnish', 'Anti-tarnish'],
     ...(SITE_CONFIG.nickelFree ? [['skin', 'Skin-safe · nickel-free']] : []),
+    ...(SITE_CONFIG.hypoallergenic ? [['skin', 'Hypoallergenic']] : []),
     ...(SITE_CONFIG.freeShippingThreshold === 0 ? [['ship', 'Free shipping, prepaid']] : []),
     ['gift', 'Gift-ready box']];
 }
@@ -263,9 +264,25 @@ async function api(path, data) {
 }
 function showError(error) { toast(error.message); if(error.status===401)location.href=signinUrl(); }
 function acceptState(state) { const known=i=>!products.length||byId(typeof i==='object'?i.id:i); cart=state.cart.filter(known); wishes=state.wishes.filter(known); refreshCards(); if($('#bagDialog').open)renderBag(); if($('#checkoutItems'))renderCheckout(); }
-async function changeCart(id,size,qty) { const state=await api('cart',{id,size,qty:Math.max(0,Math.min(10,qty))});acceptState(state); }
-async function addToBag(id,size,qty) { const previous=cart.find(p=>p.id===id&&p.size===size);await changeCart(id,size,(previous?.qty||0)+qty);toast('Saved to your account bag.');const p=byId(id);if(p)document.dispatchEvent(new CustomEvent('nevique:add_to_cart',{detail:{items:[{id:p.sku||String(p.id),name:p.name,category:p.category,price:p.price,quantity:qty}],value:p.price*qty}})); }
-async function toggleWish(id) { acceptState(await api('wishlist',{id,saved:!wishes.includes(id)})); }
+/* Guest bag: shoppers can add to bag and save pieces without an account. It lives on this device
+   and moves into their account the moment they sign in (sign-in is only needed to place the order). */
+const GUEST_KEY = 'nevique-guest-bag';
+const guestRead = () => { try { const g = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}'); return {cart: Array.isArray(g.cart) ? g.cart : [], wishes: Array.isArray(g.wishes) ? g.wishes : []}; } catch { return {cart: [], wishes: []}; } };
+const guestWrite = g => { try { localStorage.setItem(GUEST_KEY, JSON.stringify(g)); } catch {} };
+function guestState() {
+  const g = guestRead();
+  return {cart: g.cart.filter(i => byId(i.id)).map(i => { const p = byId(i.id); return {id: p.id, size: i.size, qty: i.qty, name: p.name, price: p.price, image: p.image, slug: p.slug, stock: p.stock, active: 1, available: p.stock >= i.qty}; }), wishes: g.wishes.filter(id => byId(id))};
+}
+async function mergeGuestBag() {
+  const g = guestRead();
+  if (!g.cart.length && !g.wishes.length) return;
+  for (const i of g.cart) { if (!byId(i.id)) continue; const have = cart.find(c => c.id === i.id && c.size === i.size); try { acceptState(await api('cart', {id: i.id, size: i.size, qty: Math.min(10, (have?.qty || 0) + i.qty)})); } catch {} }
+  for (const id of g.wishes) if (byId(id) && !wishes.includes(id)) { try { acceptState(await api('wishlist', {id, saved: true})); } catch {} }
+  try { localStorage.removeItem(GUEST_KEY); } catch {}
+}
+async function changeCart(id,size,qty) { if(!currentUser){ const g=guestRead(); const q=Math.max(0,Math.min(10,qty)); const i=g.cart.findIndex(x=>x.id===id&&x.size===size); if(i>=0){ if(q) g.cart[i].qty=q; else g.cart.splice(i,1); } else if(q) g.cart.push({id,size,qty:q}); guestWrite(g); acceptState(guestState()); return; } const state=await api('cart',{id,size,qty:Math.max(0,Math.min(10,qty))});acceptState(state); }
+async function addToBag(id,size,qty) { const previous=cart.find(p=>p.id===id&&p.size===size);await changeCart(id,size,(previous?.qty||0)+qty);toast('Added to your bag.');const p=byId(id);if(p)document.dispatchEvent(new CustomEvent('nevique:add_to_cart',{detail:{items:[{id:p.sku||String(p.id),name:p.name,category:p.category,price:p.price,quantity:qty}],value:p.price*qty}})); }
+async function toggleWish(id) { if(!currentUser){ const g=guestRead(); g.wishes=g.wishes.includes(id)?g.wishes.filter(x=>x!==id):[...g.wishes,id]; guestWrite(g); acceptState(guestState()); return; } acceptState(await api('wishlist',{id,saved:!wishes.includes(id)})); }
 let quoteSequence=0;
 const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function checkoutPin(){const f=$('#shipForm');const pin=f?.elements.pincode?.value||'';return /^[1-9]\d{5}$/.test(pin)?pin:'';}
@@ -282,7 +299,7 @@ async function applyCoupon(code){code=String(code||'').trim().toUpperCase().repl
 async function renderCheckout(opts={}) {
  if(!$('#checkoutItems'))return;
  $('#checkoutItems').innerHTML=cart.length?cart.map(bagLine).join(''):'<div class="empty-state"><h2>Your bag is empty.</h2><a class="text-link" href="collection.html">Explore the collection →</a></div>';
- if(!currentUser){$('#checkoutTotal').innerHTML='<a href="signin.html?return_to=%2Fcheckout.html">Sign in to review your bag →</a>';if($('#couponBox'))$('#couponBox').hidden=true;return;}
+ if(!currentUser){$('#checkoutTotal').innerHTML=cart.length?'<a class="cta solid" href="signin.html?return_to=%2Fcheckout.html">Sign in to place your order →</a><p class="guest-note">Your bag comes with you. It takes a minute.</p>':'<a href="collection.html">Explore the collection →</a>';if($('#couponBox'))$('#couponBox').hidden=true;return;}
  if($('#couponBox'))$('#couponBox').hidden=false;
  // Auto-apply a coupon the customer unlocked (e.g. from the welcome popup), once per page load.
  if(!appliedCoupon&&!autoApplied){autoApplied=true;try{const d=await loadOffers();const c=d.coupons.find(x=>x.claimed&&x.eligible);if(c){setCoupon(c.code);opts.auto=c.code;}}catch{}}
@@ -349,7 +366,7 @@ function setupSignin(){const page=$('#authPage');if(!page)return;
 // Save an unlocked offer to the account; if the account cannot use it (e.g. not a first order) say so on the next page.
 async function claimOffer(code){try{await api('coupons/claim',{code});setCoupon(code);try{sessionStorage.setItem('nevique-unlocked',code);}catch{}}catch(e){try{sessionStorage.setItem('nevique-offer-note',e.message);}catch{}}}
 async function boot(){
- try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;window.googleReady=!!profile.googleReady;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';}
+ try{const [catalog,profile]=await Promise.all([api('products'),api('me')]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;window.googleReady=!!profile.googleReady;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';await mergeGuestBag();}else{const g=guestState();cart=g.cart;wishes=g.wishes;}
  setupCheckoutOffers();renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
  try{const n=sessionStorage.getItem('nevique-offer-note');if(n){sessionStorage.removeItem('nevique-offer-note');setTimeout(()=>toast(n),400);}}catch{}
  try{const u=sessionStorage.getItem('nevique-unlocked');if(u){sessionStorage.removeItem('nevique-unlocked');setTimeout(()=>toast(`${u} unlocked ✦ It applies automatically at checkout.`),400);}}catch{}

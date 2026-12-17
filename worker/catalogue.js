@@ -2,7 +2,7 @@
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
-// Every piece: brass base with an anti-tarnish gold-tone finish (not solid gold). Override `material` per piece if one differs.
+// Every piece: stainless steel with an anti-tarnish gold-tone finish (not solid gold), hypoallergenic per the owner. Override `material` per piece if one differs.
 // TODO(owner): ids 12–27 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
 // Ids 0–11 (stock-photo samples) were retired in Dec 2026; seed() deactivates any product row not listed here.
 export const catalogue = [
@@ -175,7 +175,7 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A garden in full bloom.",
-    "description": "A hammered gold-tone ring set with faceted aqua crystals, sparkling stones and a soft mint blossom, hung from a round crystal stud.",
+    "description": "A hammered gold-tone hoop set with faceted aqua crystals, sparkling stones and a soft mint blossom, hung from a round crystal stud.",
     "styleWith": "A white kurta, a linen dress or a pastel saree.",
     "slug": "aqua-garden-drops",
     "finish": "Gold tone",
@@ -187,7 +187,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-019",
     "badge": "Signature",
-    "material": "Gold-tone metal with glass crystal and enamel accents"
+    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
   },
   {
     "id": 19,
@@ -213,7 +213,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-020",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   },
   {
     "id": 20,
@@ -240,7 +240,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-021",
     "badge": "New in",
-    "material": "Gold-tone metal with glass crystal and enamel accents"
+    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
   },
   {
     "id": 21,
@@ -267,7 +267,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-022",
     "badge": "New in",
-    "material": "Gold-tone metal with glass crystal and enamel accents"
+    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
   },
   {
     "id": 22,
@@ -294,7 +294,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-023",
     "badge": "New in",
-    "material": "Gold-tone metal with glass crystal and enamel accents"
+    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
   },
   {
     "id": 23,
@@ -321,7 +321,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-024",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   },
   {
     "id": 24,
@@ -347,7 +347,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-025",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   },
   {
     "id": 25,
@@ -374,7 +374,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-026",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   },
   {
     "id": 26,
@@ -401,7 +401,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-027",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   },
   {
     "id": 27,
@@ -428,6 +428,6 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-028",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish"
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   }
-].map(p => ({material: 'Brass base, anti-tarnish gold-tone finish', ...p}));
+].map(p => ({material: 'Stainless steel, anti-tarnish gold-tone finish', ...p}));
