@@ -57,9 +57,9 @@ export default {
   // ---- Product truth ----
   material: 'Brass base, anti-tarnish gold-tone finish',
   materialNote: 'Gold-tone fashion jewellery · not solid gold',
-  // Turned on 10 Dec 2026 at the owner's request. Keep the supplier's nickel/lead test report on file; set back to false if it can't be produced.
-  // While false, the "Skin-friendly: Nickel-free" row is not shown anywhere.
-  nickelFree: true,
+  // Turned off 17 Dec 2026 at the owner's request: no nickel-free claim on the site.
+  // While false, the "Skin-friendly: Nickel-free" row and chip are not shown anywhere.
+  nickelFree: false,
 
   // ---- Export / wholesale page ----
   // TODO(owner): minimum order quantity text, e.g. '50 pieces per design'. Empty = "depends on the design".

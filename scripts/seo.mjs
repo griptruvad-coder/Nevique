@@ -129,7 +129,7 @@ function page({headHtml, main, scripts = SCRIPTS}) {
 }
 
 // ---------- Product pages ----------
-const DETAIL_ROWS = p => [['SKU', p.sku], ['Material', p.material || config.material], ...(config.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ['Finish', 'Golden finish'], ['Fit', p.category === 'Rings' ? 'US sizes 6, 7 and 8' : 'One size'], ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')], ['Presented in', `The ivory ${BRAND} gift box`]];
+const DETAIL_ROWS = p => [['Material', p.material || config.material], ...(config.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')]];
 function productMain(p) {
   const cat = CATEGORIES[p.category];
   return `<main id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${cat.file}">${p.category}</a> / <span aria-current="page">${esc(p.name)}</span></nav>` +
