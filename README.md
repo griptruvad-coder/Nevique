@@ -237,3 +237,9 @@ Setup: Google Cloud console → APIs & Services → Credentials → OAuth client
 - `assets/on-model.jpg` now shows The Doorknocker Drops (hero "Shop the look" points to id 15); the homepage gifting image is the heart studs in the box.
 - Virtual try-on uses transparent cutouts in `assets/tryon/`.
 - On-model and box images are composites of the real photographed pieces, not shot on a person.
+
+## Edition — real catalogue only (Dec 2026)
+- Retired the 12 stock-photo sample pieces (ids 0–11: Twist Hoops, Emerald Muse, rings, bangles…). Their rows stay in the database (old orders reference them) but `seed()` sets `active=0` for any id not in `worker/catalogue.js`; old URLs 301 to their category in `public/_redirects`.
+- Added ten more photographed pieces (ids 18–27: nine drop earrings and the Ruby Heart Pendant), each with a studio shot, a gift-box shot and, where the pair could be separated, an on-model shot. Names, prices and materials are TODO(owner) placeholders.
+- Product ids are no longer contiguous: front-end code must use `byId(id)` (in `data.js`), never `products[id]`.
+- Rings and Bracelets have no pieces yet: they are hidden from menus, the footer and the catalogue, and their pages show a "coming soon" note.

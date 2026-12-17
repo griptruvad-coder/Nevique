@@ -9,9 +9,6 @@
      Optional `art`: a transparent PNG cut-out of the real piece (earrings: hangs from its top centre;
      necklaces: used as the pendant). When present it replaces the drawn shape. */
   const PIECES = {
-    'twist-hoops': {kind: 'earring', draw: 'hoop'},
-    'sculpted-drops': {kind: 'earring', draw: 'drop'},
-    'morning-studs': {kind: 'earring', draw: 'stud'},
     // NEVIQUE's own photographed pieces: transparent cutouts from the product shoot.
     'petal-bloom-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/petal.png', artWidth: .2, artTop: .5},
     'molten-disc-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/disc.png', artWidth: .19, artTop: .5},
@@ -19,9 +16,16 @@
     'doorknocker-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/knocker.png', artWidth: .16, artTop: .1},
     'puffed-heart-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/heart.png', artWidth: .13, artTop: .45},
     'hammered-leaf-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/crumple.png', artWidth: .15, artTop: .45},
-    'emerald-muse': {kind: 'necklace', chains: [{len: .32, pendant: 'emerald'}]},
-    'fine-chain': {kind: 'necklace', chains: [{len: .12, weight: .8}]},
-    'layered-muse': {kind: 'necklace', chains: [{len: .05, weight: .8, beads: true}, {len: .26, pendant: 'coin'}, {len: .5, pendant: 'bar'}]}
+    'aqua-garden-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/teal-circle.png', artWidth: .2, artTop: .04},
+    'filigree-bloom-drops': {kind: 'earring', draw: 'drop'},
+    'emerald-heart-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/green-heart.png', artWidth: .17, artTop: .04},
+    'aqua-petal-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/teal-square.png', artWidth: .12, artTop: .03},
+    'sapphire-heart-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/blue-heart.png', artWidth: .17, artTop: .04},
+    'blossom-vine-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/cz-vine.png', artWidth: .1, artTop: .04},
+    'pearl-petal-drops': {kind: 'earring', draw: 'drop'},
+    'teardrop-chandelier': {kind: 'earring', draw: 'drop', art: 'assets/tryon/chandelier.png', artWidth: .15, artTop: .03},
+    'golden-branch-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/leaf-branch.png', artWidth: .13, artTop: .04},
+    'ruby-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/ruby-heart.png', artWidth: .09}
   };
   const GOLD = {hi: '#fff3c9', light: '#f1d27a', mid: '#cfa040', deep: '#8f6a1e', dark: '#5d430f'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

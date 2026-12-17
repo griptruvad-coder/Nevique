@@ -125,8 +125,8 @@ function shippingDetails(b){const s=b&&typeof b==='object'?b:{};const d={name:cl
 const isAdmin=(me,env)=>!!(me&&me.email&&String(env.ADMIN_EMAILS||'').toLowerCase().split(',').map(s=>s.trim()).filter(Boolean).includes(me.email.toLowerCase()));
 const authorName=n=>{const parts=String(n||'Customer').trim().split(/\s+/);return parts[0]+(parts[1]?' '+parts[1][0].toUpperCase()+'.':'');};
 async function seed(db){await db.batch(AUTH_SCHEMA.concat(OFFER_SCHEMA,PUSH_SCHEMA).map(sql=>db.prepare(sql)));await db.batch(DEFAULT_COUPONS.map(c=>db.prepare('INSERT OR IGNORE INTO coupons (code,title,kind,value,min_subtotal,max_discount,first_order_only,per_user_limit,usage_limit,expires_at,popup,public,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1)').bind(c.code,c.title,c.kind,c.value,c.min_subtotal,c.max_discount,c.first_order_only,c.per_user_limit,null,null,c.popup,c.public)));await db.batch(catalogue.map(p=>db.prepare('INSERT OR IGNORE INTO products (id,name,category,price,image,slug,description,finish,occasions,stock) VALUES (?,?,?,?,?,?,?,?,?,?)').bind(p.id,p.name,p.category,p.price,p.image,p.slug,p.description,p.finish,JSON.stringify(p.occasions),p.stock)));
- const ring=catalogue.find(p=>p.id===2);
- await db.prepare('UPDATE products SET name=?,description=?,finish=? WHERE id=2 AND name=?').bind(ring.name,ring.description,ring.finish,'The Forever Ring').run();
+ // Retired pieces stay in the table (old orders reference them) but are hidden from the shop.
+ await db.prepare(`UPDATE products SET active=0 WHERE id NOT IN (${catalogue.map(p=>Number(p.id)).join(',')})`).run();
 }
 function product(p){const extra=catalogue.find(c=>c.id===p.id)||{};return {...p,description:extra.description||p.description,tagline:extra.tagline||null,styleWith:extra.styleWith||null,occasions:JSON.parse(p.occasions),price:p.price/100,pricePaise:p.price,sku:extra.sku||null,badge:extra.badge||null,material:extra.material||null,gallery:extra.gallery||null,mrp:extra.mrp>p.price?extra.mrp/100:null};}
 async function available(db){return (await db.prepare('SELECT * FROM products WHERE active=1 ORDER BY id').all()).results.map(product);}

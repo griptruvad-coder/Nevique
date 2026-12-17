@@ -45,17 +45,17 @@ test('claiming a coupon needs sign-in and is saved to the account', async () => 
 test('percent coupon is capped, flat coupon needs a minimum, codes are case-insensitive', async () => {
   const {call, user} = setup();
   const c = await user('caps@example.com');
-  await call('cart', {id: 0, qty: 10, size: 'One size'}, c); // 10 × ₹799 = ₹7,990
+  await call('cart', {id: 16, qty: 10, size: 'One size'}, c); // 10 × ₹999 = ₹9,990
   const q = (await call('quote', {promo: ' welcome10 '}, c)).data;
-  assert.equal(q.subtotal, 799000);
-  assert.equal(q.discount, 50000, '10% would be ₹799 but WELCOME10 caps at ₹500');
+  assert.equal(q.subtotal, 999000);
+  assert.equal(q.discount, 50000, '10% would be ₹999 but WELCOME10 caps at ₹500');
   assert.equal(q.promo, 'WELCOME10');
   const flat = (await call('quote', {promo: 'NEVIQUE200'}, c)).data;
   assert.equal(flat.discount, 20000);
-  await call('cart', {id: 0, qty: 1, size: 'One size'}, c); // ₹799
+  await call('cart', {id: 16, qty: 1, size: 'One size'}, c); // ₹999
   const short = await call('quote', {promo: 'NEVIQUE200'}, c);
   assert.equal(short.status, 400); assert.equal(short.data.field, 'promo');
-  assert.match(short.data.error, /Add ₹1,200 more/);
+  assert.match(short.data.error, /Add ₹1,000 more/);
   const bad = await call('quote', {promo: 'FREE100'}, c);
   assert.equal(bad.status, 400); assert.equal(bad.data.field, 'promo');
 });
@@ -63,24 +63,24 @@ test('percent coupon is capped, flat coupon needs a minimum, codes are case-inse
 test('cash on delivery adds the fee, is stored with the order and respects the limit', async () => {
   const {call, user} = setup();
   const c = await user('cod@example.com');
-  await call('cart', {id: 0, qty: 1, size: 'One size'}, c);
+  await call('cart', {id: 16, qty: 1, size: 'One size'}, c);
   const q = (await call('quote', {payment: 'cod'}, c)).data;
-  assert.equal(q.codFee, 4900); assert.equal(q.total, 79900 + 4900); assert.equal(q.cod.available, true);
+  assert.equal(q.codFee, 4900); assert.equal(q.total, 99900 + 4900); assert.equal(q.cod.available, true);
   const order = await call('orders', {requestId: crypto.randomUUID(), shipping: SHIP, payment: 'cod', promo: 'WELCOME10', total: 1}, c);
   assert.equal(order.status, 201);
-  assert.equal(order.data.order.total, 79900 - 7990 + 4900, 'server price: subtotal − coupon + COD fee');
+  assert.equal(order.data.order.total, 99900 - 9990 + 4900, 'server price: subtotal − coupon + COD fee');
   assert.equal(order.data.order.payment_method, 'cod');
   const mine = (await call('orders', undefined, c)).data.orders[0];
   assert.equal(mine.payment_method, 'cod'); assert.equal(mine.cod_fee, 4900); assert.equal(mine.promo, 'WELCOME10');
   // Welcome code is now used, and the coupon list says so.
-  await call('cart', {id: 0, qty: 1, size: 'One size'}, c);
+  await call('cart', {id: 16, qty: 1, size: 'One size'}, c);
   assert.equal((await call('quote', {promo: 'WELCOME10'}, c)).status, 400);
   assert.equal((await call('coupons', undefined, c)).data.coupons.find(x => x.code === 'WELCOME10').eligible, false);
   // Over the COD ceiling → pay online only.
-  await call('cart', {id: 0, qty: 10, size: 'One size'}, c);
+  await call('cart', {id: 16, qty: 10, size: 'One size'}, c);
   const {call: call2, user: user2} = setup({COD_MAX_PAISE: '500000'});
   const c2 = await user2('big@example.com');
-  await call2('cart', {id: 0, qty: 10, size: 'One size'}, c2);
+  await call2('cart', {id: 16, qty: 10, size: 'One size'}, c2);
   const big = await call2('quote', {payment: 'cod'}, c2);
   assert.equal(big.status, 400); assert.equal(big.data.field, 'payment');
   assert.equal((await call2('quote', {}, c2)).data.cod.available, false);
@@ -89,14 +89,14 @@ test('cash on delivery adds the fee, is stored with the order and respects the l
 test('COD can be blocked by PIN prefix and limited to two open COD orders', async () => {
   const {call, user} = setup({COD_BLOCKED_PIN_PREFIXES: '79'});
   const c = await user('pins@example.com');
-  await call('cart', {id: 0, qty: 1, size: 'One size'}, c);
+  await call('cart', {id: 16, qty: 1, size: 'One size'}, c);
   assert.equal((await call('quote', {payment: 'cod', pincode: '791001'}, c)).status, 400);
   assert.equal((await call('orders', {requestId: crypto.randomUUID(), shipping: {...SHIP, pincode: '791001'}, payment: 'cod'}, c)).status, 400);
   for (let i = 0; i < 2; i++) {
-    await call('cart', {id: 0, qty: 1, size: 'One size'}, c);
+    await call('cart', {id: 16, qty: 1, size: 'One size'}, c);
     assert.equal((await call('orders', {requestId: crypto.randomUUID(), shipping: SHIP, payment: 'cod'}, c)).status, 201);
   }
-  await call('cart', {id: 0, qty: 1, size: 'One size'}, c);
+  await call('cart', {id: 16, qty: 1, size: 'One size'}, c);
   const third = await call('quote', {payment: 'cod'}, c);
   assert.equal(third.status, 400); assert.match(third.data.error, /awaiting confirmation/);
   assert.equal((await call('orders', {requestId: crypto.randomUUID(), shipping: SHIP, payment: 'prepaid'}, c)).status, 201, 'pay online still works');
@@ -113,8 +113,8 @@ test('admin can create, update and switch off coupons and mark payments', async 
   const list = (await call('coupons')).data.coupons;
   assert.equal(list.filter(c => c.popup).length, 1, 'only one popup offer at a time');
   assert.equal(list.find(c => c.popup).code, 'DIWALI15');
-  await call('cart', {id: 0, qty: 2, size: 'One size'}, shopper);
-  assert.equal((await call('quote', {promo: 'DIWALI15'}, shopper)).data.discount, 23970);
+  await call('cart', {id: 16, qty: 2, size: 'One size'}, shopper);
+  assert.equal((await call('quote', {promo: 'DIWALI15'}, shopper)).data.discount, 29970);
   assert.equal((await call('admin/coupon-active', {code: 'DIWALI15', active: false}, owner)).status, 200);
   assert.equal((await call('quote', {promo: 'DIWALI15'}, shopper)).status, 400);
   const {data: {order}} = await call('orders', {requestId: crypto.randomUUID(), shipping: SHIP, payment: 'cod'}, shopper);

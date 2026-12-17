@@ -5,7 +5,7 @@
   const q = s => document.querySelector(s);
   const qa = s => [...document.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const priceOf = id => (typeof products !== 'undefined' && products[id]) ? money(products[id].price) : '';
+  const priceOf = id => (typeof products !== 'undefined' && byId(id)) ? money(byId(id).price) : '';
 
   function whenProducts(fn) {
     let tries = 0;
@@ -32,10 +32,10 @@
     }
     if (tag) tag.querySelector('small').textContent = 'Shop the look';
     const id = Number(slides[current].dataset.pid);
-    if (tag && typeof products !== 'undefined' && products[id]) {
+    if (tag && typeof products !== 'undefined' && byId(id)) {
       tag.classList.remove('swap'); void tag.offsetWidth; tag.classList.add('swap');
       tag.href = productUrl(id);
-      tag.querySelector('.look-name').textContent = products[id].name;
+      tag.querySelector('.look-name').textContent = byId(id).name;
       tag.querySelector('.look-price').textContent = priceOf(id);
     }
   }
@@ -46,12 +46,12 @@
   /* ---------- Shop by moment ---------- */
   const moments = [
     {occ: 'daily', img: 'nv-heart-1', title: 'Gold that <em>keeps up.</em>', line: 'Coffee run to the late meeting, without a second thought.'},
-    {occ: 'office', img: 'hero', title: 'Quietly <em>powerful.</em>', line: 'Polished enough for the boardroom. Easy enough for the commute.'},
-    {occ: 'party', img: 'necklace', title: 'Made for the <em>second glance.</em>', line: 'One flash of colour. Let it do the talking.'},
-    {occ: 'wedding', img: 'bracelet', title: 'Shine without <em>trying.</em>', line: 'Light enough to dance in. Bright enough for every photo.'}
+    {occ: 'office', img: 'nv-teal-circle', title: 'Quietly <em>powerful.</em>', line: 'Polished enough for the boardroom. Easy enough for the commute.'},
+    {occ: 'party', img: 'nv-red-heart', title: 'Made for the <em>second glance.</em>', line: 'One flash of colour. Let it do the talking.'},
+    {occ: 'wedding', img: 'nv-chandelier', title: 'Shine without <em>trying.</em>', line: 'Light enough to dance in. Bright enough for every photo.'}
   ];
   const portraits = [
-    ['heart','Double Heart Drops'], ['emerald','The Emerald Muse necklace'],
+    ['heart','Double Heart Drops'], ['aqua','The Aqua Garden Drops'],
     ['pearl','Pearl-style Hoops'], ['drop','Teardrop Earrings']
   ];
   function portraitShow(frame, start) {

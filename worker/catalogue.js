@@ -3,259 +3,9 @@
 // Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Every piece: brass base with an anti-tarnish gold-tone finish (not solid gold). Override `material` per piece if one differs.
-// TODO(owner): ids 12–17 are NEVIQUE's own photographed earrings; names and prices are placeholders to confirm.
+// TODO(owner): ids 12–27 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
+// Ids 0–11 (stock-photo samples) were retired in Dec 2026; seed() deactivates any product row not listed here.
 export const catalogue = [
-  {
-    "id": 0,
-    "name": "The Twist Hoops",
-    "category": "Earrings",
-    "price": 79900,
-    "image": "hero",
-    "label": "THE EVERYDAY EDIT",
-    "tagline": "Not your ordinary hoops.",
-    "description": "Sculptural curves meet a warm golden glow in these beautifully twisted hoops. A distinctive silhouette that brings personality to even the simplest outfit, from morning meetings to dinner dates.",
-    "styleWith": "A crisp white shirt, slicked-back hair and your favourite denim.",
-    "slug": "twist-hoops",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "festive"
-    ],
-    "stock": 24,
-    "sku": "NV-ER-001",
-    "badge": "Signature"
-  },
-  {
-    "id": 1,
-    "name": "The Emerald Muse",
-    "category": "Necklaces",
-    "price": 219000,
-    "image": "necklace",
-    "label": "A LITTLE COLOUR",
-    "tagline": "A little mystery. A little magic.",
-    "description": "A captivating deep-green centrepiece framed by warm golden tones. Rich in colour and character, this necklace brings a beautifully unexpected accent to your jewellery collection.",
-    "styleWith": "Ivory, black or champagne-coloured outfits.",
-    "slug": "emerald-muse",
-    "finish": "Gold tone",
-    "occasions": [
-      "party",
-      "festive",
-      "wedding"
-    ],
-    "stock": 24,
-    "sku": "NV-NK-002",
-    "badge": "Signature"
-  },
-  {
-    "id": 2,
-    "name": "The Everyday Band",
-    "category": "Rings",
-    "price": 189000,
-    "image": "rings",
-    "label": "YOUR SIGNATURE",
-    "tagline": "Your signature, simplified.",
-    "description": "A polished golden band with clean lines and enduring appeal. Beautiful on its own and equally expressive when stacked, it is a versatile addition to your personal jewellery collection.",
-    "styleWith": "Minimal rings or a contrasting statement piece.",
-    "slug": "forever-ring",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "party",
-      "wedding"
-    ],
-    "stock": 24,
-    "sku": "NV-RG-003",
-    "badge": "Signature"
-  },
-  {
-    "id": 3,
-    "name": "The Golden Loop",
-    "category": "Bracelets",
-    "price": 169000,
-    "image": "bracelet",
-    "label": "STACK IT YOUR WAY",
-    "tagline": "The finishing touch that feels like you.",
-    "description": "A polished golden bracelet that brings subtle sophistication to your wrist. Wear it alone for effortless refinement or introduce it to your favourite bracelet stack.",
-    "styleWith": "A classic watch, delicate rings or elegant evening wear.",
-    "slug": "golden-loop",
-    "finish": "Gold tone",
-    "occasions": [
-      "party",
-      "festive",
-      "wedding"
-    ],
-    "stock": 24,
-    "sku": "NV-BR-004",
-    "badge": "Signature"
-  },
-  {
-    "id": 4,
-    "name": "The Sculpted Drops",
-    "category": "Earrings",
-    "price": 249000,
-    "image": "https://images.unsplash.com/photo-1727990865600-91f8cb8b0168?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "THE EVERYDAY EDIT",
-    "tagline": "Make simplicity unforgettable.",
-    "description": "Fluid contours and a radiant gold-tone finish create a striking silhouette. These sculptural drop earrings bring an artistic touch to contemporary dressing.",
-    "styleWith": "A satin dress or a tailored blazer.",
-    "slug": "sculpted-drops",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "party"
-    ],
-    "stock": 18,
-    "sku": "NV-ER-005",
-    "badge": "New in"
-  },
-  {
-    "id": 5,
-    "name": "The Morning Studs",
-    "category": "Earrings",
-    "price": 189000,
-    "image": "https://images.unsplash.com/photo-1701777892740-88419a701472?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "THE EVERYDAY EDIT",
-    "tagline": "Small details. Beautiful beginnings.",
-    "description": "Understated and effortlessly refined, these polished studs are the finishing touch your everyday wardrobe deserves. Simple enough for work, elegant enough for everything after.",
-    "styleWith": "Everyday essentials, linen shirts and delicate necklaces.",
-    "slug": "morning-studs",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "festive"
-    ],
-    "stock": 18,
-    "sku": "NV-ER-006",
-    "badge": "New in"
-  },
-  {
-    "id": 6,
-    "name": "The Fine Chain",
-    "category": "Necklaces",
-    "price": 229000,
-    "image": "https://images.unsplash.com/photo-1611107683227-e9060eccd846?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "LAYER IT UP",
-    "tagline": "Less, but never ordinary.",
-    "description": "A delicate golden chain with an understated elegance that complements almost any neckline. Wear it alone for a refined finish or layer it to express your personal style.",
-    "styleWith": "Open-collar shirts, V-neck tops and other delicate chains.",
-    "slug": "fine-chain",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "party"
-    ],
-    "stock": 18,
-    "sku": "NV-NK-007",
-    "badge": "New in"
-  },
-  {
-    "id": 7,
-    "name": "The Layered Muse",
-    "category": "Necklaces",
-    "price": 349000,
-    "image": "https://images.unsplash.com/photo-1625792508553-5e66a81659fa?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "LAYER IT UP",
-    "tagline": "More than a finishing touch.",
-    "description": "A statement necklace with a layered aesthetic and distinctive golden presence. Made for memorable evenings, beautiful necklines and occasions that deserve something a little extra.",
-    "styleWith": "A plunging neckline, cocktail dress or festive ensemble.",
-    "slug": "layered-muse",
-    "finish": "Gold tone",
-    "occasions": [
-      "party",
-      "festive",
-      "wedding"
-    ],
-    "stock": 18,
-    "sku": "NV-NK-008",
-    "badge": "New in"
-  },
-  {
-    "id": 8,
-    "name": "The Signet",
-    "category": "Rings",
-    "price": 269000,
-    "image": "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "YOUR SIGNATURE",
-    "tagline": "Quiet confidence, boldly expressed.",
-    "description": "A contemporary interpretation of the classic signet ring, featuring a smooth face and a striking silhouette. An understated statement with unmistakable personality.",
-    "styleWith": "Tailored outfits, neutral manicures and minimal accessories.",
-    "slug": "the-signet",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "party"
-    ],
-    "stock": 18,
-    "sku": "NV-RG-009",
-    "badge": "New in"
-  },
-  {
-    "id": 9,
-    "name": "The Heirloom Ring",
-    "category": "Rings",
-    "price": 299000,
-    "image": "https://images.unsplash.com/photo-1729101913526-e97b1462c3ea?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "YOUR SIGNATURE",
-    "tagline": "Tomorrow's favourite memory.",
-    "description": "Rich in detail and vintage-inspired character, this ring captures the romantic charm of treasured jewellery while complementing contemporary style.",
-    "styleWith": "Festive outfits, silk dresses and classic golden accessories.",
-    "slug": "heirloom-ring",
-    "finish": "Gold tone",
-    "occasions": [
-      "party",
-      "festive",
-      "wedding"
-    ],
-    "stock": 18,
-    "sku": "NV-RG-010",
-    "badge": "New in"
-  },
-  {
-    "id": 10,
-    "name": "The Wrist Chain",
-    "category": "Bracelets",
-    "price": 219000,
-    "image": "https://images.unsplash.com/photo-1744472457504-f99a96ecbd3e?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "STACK IT YOUR WAY",
-    "tagline": "Grace in every gesture.",
-    "description": "Delicate lines and a warm golden finish create a bracelet that feels beautifully understated. A versatile detail for everyday dressing and special moments alike.",
-    "styleWith": "Rolled-up sleeves, a delicate necklace or a bracelet stack.",
-    "slug": "wrist-chain",
-    "finish": "Gold tone",
-    "occasions": [
-      "daily",
-      "office",
-      "party"
-    ],
-    "stock": 18,
-    "sku": "NV-BR-011",
-    "badge": "New in"
-  },
-  {
-    "id": 11,
-    "name": "The Heritage Bangles",
-    "category": "Bracelets",
-    "price": 489000,
-    "image": "https://images.unsplash.com/photo-1758995116383-f51775896add?auto=format&fit=crop&w=1000&h=1250&q=80",
-    "label": "STACK IT YOUR WAY",
-    "tagline": "Tradition, beautifully reimagined.",
-    "description": "Ornate detailing and rich golden tones bring celebratory elegance to these timeless bangles. Inspired by traditional jewellery, with styling possibilities that extend beyond special occasions.",
-    "styleWith": "Sarees, lehengas and contemporary festive ensembles.",
-    "slug": "heritage-bangles",
-    "finish": "Gold tone",
-    "occasions": [
-      "festive",
-      "wedding"
-    ],
-    "stock": 18,
-    "sku": "NV-BR-012",
-    "badge": "New in"
-  },
   {
     "id": 12,
     "name": "The Petal Bloom Studs",
@@ -411,5 +161,273 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-018",
     "badge": "New in"
+  },
+  {
+    "id": 18,
+    "name": "The Aqua Garden Drops",
+    "category": "Earrings",
+    "price": 149900,
+    "image": "nv-teal-circle",
+    "gallery": [
+      "nv-teal-circle",
+      "nv-teal-circle-model",
+      "nv-teal-circle-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A garden in full bloom.",
+    "description": "A hammered gold-tone ring set with faceted aqua crystals, sparkling stones and a soft mint blossom, hung from a round crystal stud.",
+    "styleWith": "A white kurta, a linen dress or a pastel saree.",
+    "slug": "aqua-garden-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-019",
+    "badge": "Signature",
+    "material": "Gold-tone metal with glass crystal and enamel accents"
+  },
+  {
+    "id": 19,
+    "name": "The Filigree Bloom Drops",
+    "category": "Earrings",
+    "price": 179900,
+    "image": "nv-filigree",
+    "gallery": [
+      "nv-filigree",
+      "nv-filigree-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Light as a petal, impossible to miss.",
+    "description": "An open-wire gold flower with a pearl centre, trailing two fine chains of smaller blossoms that move as you do.",
+    "styleWith": "Hair swept up, a bare neckline and a festive drape.",
+    "slug": "filigree-bloom-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "festive",
+      "wedding",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-020",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish"
+  },
+  {
+    "id": 20,
+    "name": "The Emerald Heart Drops",
+    "category": "Earrings",
+    "price": 139900,
+    "image": "nv-green-heart",
+    "gallery": [
+      "nv-green-heart",
+      "nv-green-heart-model",
+      "nv-green-heart-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A little romance in green.",
+    "description": "An open gold heart with a green crystal butterfly, a shell-finish flower and a tiny pearl, finished with a faceted green crystal heart.",
+    "styleWith": "Ivory, black or deep green, worn with your hair tucked back.",
+    "slug": "emerald-heart-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-021",
+    "badge": "New in",
+    "material": "Gold-tone metal with glass crystal and enamel accents"
+  },
+  {
+    "id": 21,
+    "name": "The Aqua Petal Drops",
+    "category": "Earrings",
+    "price": 129900,
+    "image": "nv-teal-square",
+    "gallery": [
+      "nv-teal-square",
+      "nv-teal-square-model",
+      "nv-teal-square-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Spring, in three tiers.",
+    "description": "A cushion-cut aqua crystal stud above pearl-finish leaves, a shimmering shell flower and a matte mint blossom.",
+    "styleWith": "Pastels, florals and a low bun.",
+    "slug": "aqua-petal-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-022",
+    "badge": "New in",
+    "material": "Gold-tone metal with glass crystal and enamel accents"
+  },
+  {
+    "id": 22,
+    "name": "The Sapphire Heart Drops",
+    "category": "Earrings",
+    "price": 139900,
+    "image": "nv-blue-heart",
+    "gallery": [
+      "nv-blue-heart",
+      "nv-blue-heart-model",
+      "nv-blue-heart-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Deep blue, lightly worn.",
+    "description": "An open gold heart with a blue crystal butterfly, a shell-finish flower and a pearl, finished with a faceted midnight-blue crystal heart.",
+    "styleWith": "Navy, white or silver-grey, for evenings out.",
+    "slug": "sapphire-heart-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-023",
+    "badge": "New in",
+    "material": "Gold-tone metal with glass crystal and enamel accents"
+  },
+  {
+    "id": 23,
+    "name": "The Blossom Vine Drops",
+    "category": "Earrings",
+    "price": 119900,
+    "image": "nv-cz-vine",
+    "gallery": [
+      "nv-cz-vine",
+      "nv-cz-vine-model",
+      "nv-cz-vine-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Delicate, with a little sparkle.",
+    "description": "A gold flower stud with a sparkling stone bow, a slender vine and a tiny bezel-set stone at the end.",
+    "styleWith": "Office shirts, summer dresses and everyday kurtas.",
+    "slug": "blossom-vine-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-024",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish"
+  },
+  {
+    "id": 24,
+    "name": "The Pearl Petal Drops",
+    "category": "Earrings",
+    "price": 169900,
+    "image": "nv-matte-flower",
+    "gallery": [
+      "nv-matte-flower",
+      "nv-matte-flower-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "The flower that steals the room.",
+    "description": "Two soft-brushed gold flowers, each with a pearl centre, one small and one large, for a bold floral statement.",
+    "styleWith": "A solid colour outfit and nothing else at the neck.",
+    "slug": "pearl-petal-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-025",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish"
+  },
+  {
+    "id": 25,
+    "name": "The Teardrop Chandelier",
+    "category": "Earrings",
+    "price": 129900,
+    "image": "nv-chandelier",
+    "gallery": [
+      "nv-chandelier",
+      "nv-chandelier-model",
+      "nv-chandelier-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Movement in every step.",
+    "description": "An open teardrop frame with a sparkling stone at its heart and three wavy gold tassels that swing as you move.",
+    "styleWith": "Lehengas, sarees and festive suits.",
+    "slug": "teardrop-chandelier",
+    "finish": "Gold tone",
+    "occasions": [
+      "festive",
+      "wedding",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-026",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish"
+  },
+  {
+    "id": 26,
+    "name": "The Golden Branch Drops",
+    "category": "Earrings",
+    "price": 119900,
+    "image": "nv-leaf-branch",
+    "gallery": [
+      "nv-leaf-branch",
+      "nv-leaf-branch-model",
+      "nv-leaf-branch-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A branch from a golden garden.",
+    "description": "A cut-out branch of gold leaves with a small flower and a sparkling pear-cut stone, hung below a round stud and textured beads.",
+    "styleWith": "Earthy tones, cotton sarees and weekend dresses.",
+    "slug": "golden-branch-drops",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-027",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish"
+  },
+  {
+    "id": 27,
+    "name": "The Ruby Heart Pendant",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-red-heart",
+    "gallery": [
+      "nv-red-heart",
+      "nv-red-heart-full",
+      "nv-red-heart-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A small heart that says a lot.",
+    "description": "A faceted ruby-red stone heart on a fine gold-tone chain, with an extender so it sits just where you like it.",
+    "styleWith": "Open necklines, everyday tees and date-night dresses.",
+    "slug": "ruby-heart-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-028",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish"
   }
 ].map(p => ({material: 'Brass base, anti-tarnish gold-tone finish', ...p}));

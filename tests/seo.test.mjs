@@ -92,11 +92,11 @@ test('launch audit: no pre-launch wording, one returns and shipping claim, no gm
 test('every product page states the material, the not-solid-gold note and Product JSON-LD with material', () => {
   for (const p of catalogue) {
     const html = read(p.slug + '.html');
-    assert.match(html, /<th scope="row">Material<\/th><td>Brass base, anti-tarnish gold-tone finish<\/td>/, p.slug);
+    assert.ok(html.includes(`<th scope="row">Material</th><td>${p.material}</td>`), p.slug);
     assert.match(html, /not solid gold/, p.slug);
     if (!config.nickelFree) assert.doesNotMatch(html, /Nickel-free/i, p.slug);
     const product = ld(html).find(x => x['@type'] === 'Product');
-    assert.equal(product.material, 'Brass base, anti-tarnish gold-tone finish');
+    assert.equal(product.material, p.material);
     assert.equal(product.offers.priceCurrency, 'INR'); assert.equal(product.brand.name, 'NEVIQUE'); assert.ok(product.sku && product.image.length && product.offers.availability);
   }
 });

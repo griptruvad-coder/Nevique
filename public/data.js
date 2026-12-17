@@ -4,4 +4,6 @@ const CONTACT_EMAIL = SITE_CONFIG.contactEmail;
 const FREE_SHIPPING_THRESHOLD = SITE_CONFIG.freeShippingThreshold;
 /* ---- END SITE CONFIG ---- */
 let products = [];
-const slugs=['twist-hoops', 'emerald-muse', 'forever-ring', 'golden-loop'];
+const slugs = [];
+// Product ids are not contiguous (retired ids are skipped), so always look pieces up by id, never by array index.
+const byId = id => products.find(p => p && p.id === Number(id));

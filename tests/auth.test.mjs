@@ -48,7 +48,7 @@ test('each account has its own bag; spoofed platform headers are ignored', async
   const call = setup();
   const a = (await call('auth/signup', {name: 'A', email: 'a@shop.test', password: 'password-a'})).cookie;
   const b = (await call('auth/signup', {name: 'B', email: 'b@shop.test', password: 'password-b'})).cookie;
-  assert.equal((await call('cart', {id: 4, qty: 1, size: 'One size'}, {cookie: a})).status, 200);
+  assert.equal((await call('cart', {id: 13, qty: 1, size: 'One size'}, {cookie: a})).status, 200);
   assert.equal((await call('state', undefined, {cookie: a})).data.cart.length, 1);
   assert.equal((await call('state', undefined, {cookie: b})).data.cart.length, 0);
   assert.equal((await call('state', undefined, {headers: {'oai-authenticated-user-id': 'anyone'}})).status, 401);
@@ -70,12 +70,13 @@ test('login attempts are rate limited per client', async () => {
   assert.equal(last.status, 429);
 });
 
-test('catalogue has 18 pieces across all categories', async () => {
+test('catalogue lists only NEVIQUE\'s own photographed pieces', async () => {
   const call = setup();
   const {products} = (await call('products')).data;
-  assert.equal(products.length, 18);
-  assert.equal(products.filter(p => p.category === 'Earrings').length, 9);
-  for (const c of ['Necklaces', 'Rings', 'Bracelets']) assert.equal(products.filter(p => p.category === c).length, 3);
+  assert.equal(products.length, 16);
+  assert.equal(products.filter(p => p.category === 'Earrings').length, 15);
+  assert.equal(products.filter(p => p.category === 'Necklaces').length, 1);
+  assert.ok(products.every(p => p.id >= 12 && !/unsplash/.test(p.image)));
 });
 
 // ---- Sign in with Google ----

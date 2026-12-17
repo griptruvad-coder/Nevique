@@ -15,7 +15,7 @@ test('built worker serves pages with security headers, clean URLs and a real 404
   assert.equal(clean.status, 200); assert.match(await clean.text(), /Earrings, <em>considered/);
   const missing = await worker.fetch(new Request('https://shop.test/not-a-page'), env);
   assert.equal(missing.status, 404); assert.match(await missing.text(), /slipped away/);
-  const img = await worker.fetch(new Request('https://shop.test/assets/hero.jpg'), env);
+  const img = await worker.fetch(new Request('https://shop.test/assets/nv-petal.jpg'), env);
   assert.match(img.headers.get('cache-control'), /max-age=604800/);
   assert.equal((await worker.fetch(new Request('https://shop.test/sitemap.xml'), env)).headers.get('content-type'), 'application/xml; charset=utf-8');
 });

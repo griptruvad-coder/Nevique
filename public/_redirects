@@ -1,1 +1,26 @@
+# Retired stock-photo sample pieces (Dec 2026)
+/twist-hoops.html  /earrings.html  301
+/twist-hoops  /earrings.html  301
+/sculpted-drops.html  /earrings.html  301
+/sculpted-drops  /earrings.html  301
+/morning-studs.html  /earrings.html  301
+/morning-studs  /earrings.html  301
+/emerald-muse.html  /necklaces.html  301
+/emerald-muse  /necklaces.html  301
+/fine-chain.html  /necklaces.html  301
+/fine-chain  /necklaces.html  301
+/layered-muse.html  /necklaces.html  301
+/layered-muse  /necklaces.html  301
+/forever-ring.html  /collection.html  301
+/forever-ring  /collection.html  301
+/the-signet.html  /collection.html  301
+/the-signet  /collection.html  301
+/heirloom-ring.html  /collection.html  301
+/heirloom-ring  /collection.html  301
+/golden-loop.html  /collection.html  301
+/golden-loop  /collection.html  301
+/wrist-chain.html  /collection.html  301
+/wrist-chain  /collection.html  301
+/heritage-bangles.html  /collection.html  301
+/heritage-bangles  /collection.html  301
 /api/*  https://nevique.onrender.com/api/:splat  200
