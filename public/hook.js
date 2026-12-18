@@ -8,9 +8,12 @@
   const priceOf = id => (typeof products !== 'undefined' && byId(id)) ? money(byId(id).price) : '';
 
   function whenProducts(fn) {
-    let tries = 0;
+    let tries = 0, done = false;
+    const go = () => { if (done) return; done = true; clearInterval(t); fn(); };
+    // app.js fires nevique:ready once products are in (live API or the static fallback); polling is the backup.
+    document.addEventListener('nevique:ready', go, {once: true});
     const t = setInterval(() => {
-      if ((typeof products !== 'undefined' && products.length) || ++tries > 80) { clearInterval(t); fn(); }
+      if ((typeof products !== 'undefined' && products.length) || ++tries > 250) go();
     }, 100);
   }
 
