@@ -25,6 +25,7 @@ export function shippingClaim(t = config.freeShippingThreshold) {
   return {short: 'Free shipping on prepaid orders', long: 'Shipping is free on every prepaid order across India.'};
 }
 const SHIP = shippingClaim();
+const DISPATCH_NOTE = 'Orders are dispatched in 1–2 business days and usually arrive 3–5 business days later.';
 const EXCHANGE_SHORT = '7-day exchange';
 const legalLine = () => [esc(config.businessName), esc(config.ownerLine), config.gstin ? 'GSTIN ' + esc(config.gstin) : ''].filter(Boolean).join(' · ');
 const ldScript = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
@@ -55,7 +56,7 @@ export const HOME_FAQ = [
   ['Can someone help me choose?', 'Yes. Request private styling and a NEVIQUE stylist will suggest three pieces for your occasion, outfit or the person you are buying for.'],
   ['Will it irritate sensitive ears?', 'NEVIQUE pieces are hypoallergenic stainless steel with an anti-tarnish gold-tone finish, and they are light enough to wear all day.'],
   ['What is your returns policy?', 'We offer a 7-day exchange: request it within 7 days of delivery for an unused piece in its original box, and swap it for another piece. We do not give refunds for a change of mind. If a piece arrives damaged, defective or wrong, we replace it free, or refund you in full if a replacement is out of stock.'],
-  ['How much is shipping?', SHIP.long + ' Orders are dispatched in 1–2 business days and usually arrive 3–5 business days later.'],
+  ['How much is shipping?', SHIP.long + ' ' + DISPATCH_NOTE],
   ['Is NEVIQUE jewellery real gold?', `No. NEVIQUE pieces are fashion jewellery: ${config.material.charAt(0).toLowerCase() + config.material.slice(1)}. They are not solid gold and are not sold as precious metal.`]
 ];
 
@@ -184,10 +185,15 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
   const itemList = {'@context': 'https://schema.org', '@type': 'ItemList', name: `The ${BRAND} Signature Catalogue`, itemListElement: catalogue.map((p, i) => ({'@type': 'ListItem', position: i + 1, url: SITE + '/' + p.slug + '.html', name: p.name}))};
   writeFileSync('public/catalogue.html', page({headHtml: head({...PAGES['catalogue.html'], path: 'catalogue.html', ld: [crumbsLd([['Home', ''], ['Catalogue', 'catalogue.html']]), itemList]}), main}));
   // Same catalogue, as data, for the chat panel (public/nivi.js).
+  // Try-on is offered only where tryon.js has a real cut-out ("art") for the piece.
+  const tryonSrc = readFileSync('public/tryon.js', 'utf8');
+  const tryOnSlugs = new Set([...tryonSrc.matchAll(/'([a-z0-9-]+)': \{kind: '(?:earring|necklace)'[^\n]*\bart: '/g)].map(m => m[1]));
   writeFileSync('public/catalogue.json', JSON.stringify({
-    chapters: chapters.map(ch => ({name: ch.name, id: ch.id, roman: ch.roman, intro: ch.c.intro})),
+    chapters: chapters.filter(ch => ch.items.length).map(ch => ({name: ch.name, id: ch.id, roman: ch.roman, intro: ch.c.intro})),
     occasions: OCC,
-    pieces: catalogue.map(p => ({id: p.id, slug: p.slug, name: p.name, category: p.category, price: p.price, image: imgOf(p), label: p.label, badge: p.badge || '', occasions: p.occasions}))
+    // Style facets for Nivi. Live price and stock always come from /api/products, never from this file.
+    pieces: catalogue.map(p => ({id: p.id, slug: p.slug, sku: p.sku || null, name: p.name, category: p.category, price: p.price, image: imgOf(p), label: p.label, badge: p.badge || '', occasions: p.occasions,
+      form: p.form || null, look: p.look || null, tones: p.tones || [], feature: p.feature || null, material: p.material, tryOn: tryOnSlugs.has(p.slug)}))
   }));
 }
 // ---------- 404 ----------
@@ -224,7 +230,7 @@ function applyConfig(html) {
   const START = '/* ---- SITE CONFIG: generated from site.config.mjs by `npm run build`. Edit it there, not here. ---- */';
   const END = '/* ---- END SITE CONFIG ---- */';
   const block = [START,
-    `const SITE_CONFIG = Object.freeze(${JSON.stringify({brand: BRAND, contactEmail: CONTACT_EMAIL, whatsapp: config.whatsapp, freeShippingThreshold: config.freeShippingThreshold, shippingShort: SHIP.short, shippingLong: SHIP.long, exchangeShort: EXCHANGE_SHORT, material: config.material, materialNote: config.materialNote, nickelFree: !!config.nickelFree, hypoallergenic: !!config.hypoallergenic, ga4Id: config.ga4Id, metaPixelId: config.metaPixelId, currency: config.currency})});`,
+    `const SITE_CONFIG = Object.freeze(${JSON.stringify({brand: BRAND, contactEmail: CONTACT_EMAIL, whatsapp: config.whatsapp, freeShippingThreshold: config.freeShippingThreshold, shippingShort: SHIP.short, shippingLong: SHIP.long, exchangeShort: EXCHANGE_SHORT, material: config.material, materialNote: config.materialNote, nickelFree: !!config.nickelFree, hypoallergenic: !!config.hypoallergenic, dispatchNote: DISPATCH_NOTE, ga4Id: config.ga4Id, metaPixelId: config.metaPixelId, currency: config.currency})});`,
     'const CONTACT_EMAIL = SITE_CONFIG.contactEmail;',
     'const FREE_SHIPPING_THRESHOLD = SITE_CONFIG.freeShippingThreshold;',
     END].join('\n');

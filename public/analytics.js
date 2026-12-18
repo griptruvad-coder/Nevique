@@ -51,6 +51,13 @@
     });
   }
 
+  // Nivi stylist: the event name and the SKU, nothing else (no chat text, no contact details).
+  const niviEvents = new Set(['nivi_reco_click', 'nivi_tryon_open', 'nivi_add_to_bag']);
+  document.addEventListener('nevique:nivi', ({detail}) => {
+    if (!detail || !niviEvents.has(detail.event) || !/^[A-Z0-9-]{3,24}$/.test(detail.sku || '')) return;
+    send(() => { if (GA && window.gtag) window.gtag('event', detail.event, {item_id: detail.sku}); });
+  });
+
   // Studio sends only consented product events. No frames, pose or arbitrary query strings.
   const actions = new Set(['open','select','camera','tracked','capture','compare','link','share','bag']);
   const mirrorQuery = new URLSearchParams(location.search);
