@@ -196,6 +196,13 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
       form: p.form || null, look: p.look || null, tones: p.tones || [], feature: p.feature || null, material: p.material, tryOn: tryOnSlugs.has(p.slug)}))
   }));
 }
+// Same shape as GET /api/products, used by app.js only when the API is down or too slow.
+// Stock here is the seeded figure; checkout still goes through the API, so nothing can be sold from this copy.
+writeFileSync('public/products-fallback.json', JSON.stringify({products: catalogue.filter(p => p.active !== false).map(p => ({
+  id: p.id, name: p.name, category: p.category, image: p.image, slug: p.slug, description: p.description, finish: p.finish,
+  stock: p.stock, active: 1, tagline: p.tagline || null, styleWith: p.styleWith || null, occasions: p.occasions,
+  price: p.price / 100, pricePaise: p.price, sku: p.sku || null, badge: p.badge || null, material: p.material || null,
+  gallery: p.gallery || null, mrp: p.mrp > p.price ? p.mrp / 100 : null}))}));
 // ---------- 404 ----------
 writeFileSync('public/404.html', page({headHtml: head({...PAGES['404.html'], path: '404.html'}), main: `<main id="main"><section class="section not-found"><div class="eyebrow">ERROR 404</div><h1>This piece has <em>slipped away.</em></h1><p>The page you are looking for has moved or no longer exists. Let us take you somewhere beautiful instead.</p><div class="nf-links"><a class="cta solid" href="collection.html">Explore the collection</a><a class="text-link" href="index.html">Back to home →</a></div><div class="products" id="relatedProducts"></div></section></main>`}));
 
