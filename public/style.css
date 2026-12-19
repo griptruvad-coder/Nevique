@@ -793,3 +793,6 @@ nav.checkout-steps{gap:26px}
 .signin-next{display:flex;justify-content:center;margin-top:14px}
 .checkout-page[data-step="signin"] .guest-note{font-size:13px;line-height:1.55;color:#5f554e;margin-top:12px}
 .purchase-info+.pdp-offers{margin-top:22px}
+
+/* Aqua Garden Drops on-model hero slide: keep the earring in frame when the slide is cropped */
+.slide img.aqua-worn{object-position:62% 45%}
