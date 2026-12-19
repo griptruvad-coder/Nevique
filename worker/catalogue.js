@@ -19,6 +19,7 @@ export const catalogue = [
     "gallery": [
       "nv-petal",
       "nv-petal-model",
+      "nv-petal-look",
       "nv-petal-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -49,6 +50,7 @@ export const catalogue = [
     "gallery": [
       "nv-disc",
       "nv-disc-model",
+      "nv-disc-look",
       "nv-disc-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -79,6 +81,7 @@ export const catalogue = [
     "gallery": [
       "nv-dome",
       "nv-dome-model",
+      "nv-dome-look",
       "nv-dome-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -109,6 +112,7 @@ export const catalogue = [
     "gallery": [
       "nv-knocker",
       "nv-knocker-model",
+      "nv-knocker-look",
       "nv-knocker-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -139,6 +143,7 @@ export const catalogue = [
     "gallery": [
       "nv-heart",
       "nv-heart-model",
+      "nv-heart-look",
       "nv-heart-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -169,6 +174,7 @@ export const catalogue = [
     "gallery": [
       "nv-crumple",
       "nv-crumple-model",
+      "nv-crumple-look",
       "nv-crumple-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -261,6 +267,7 @@ export const catalogue = [
     "gallery": [
       "nv-green-heart",
       "nv-green-heart-model",
+      "nv-green-heart-look",
       "nv-green-heart-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -292,6 +299,7 @@ export const catalogue = [
     "gallery": [
       "nv-teal-square",
       "nv-teal-square-model",
+      "nv-teal-square-look",
       "nv-teal-square-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -323,6 +331,7 @@ export const catalogue = [
     "gallery": [
       "nv-blue-heart",
       "nv-blue-heart-model",
+      "nv-blue-heart-look",
       "nv-blue-heart-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -354,6 +363,7 @@ export const catalogue = [
     "gallery": [
       "nv-cz-vine",
       "nv-cz-vine-model",
+      "nv-cz-vine-look",
       "nv-cz-vine-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -415,6 +425,7 @@ export const catalogue = [
     "gallery": [
       "nv-chandelier",
       "nv-chandelier-model",
+      "nv-chandelier-look",
       "nv-chandelier-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -446,6 +457,7 @@ export const catalogue = [
     "gallery": [
       "nv-leaf-branch",
       "nv-leaf-branch-model",
+      "nv-leaf-branch-look",
       "nv-leaf-branch-box"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -476,6 +488,8 @@ export const catalogue = [
     "image": "nv-red-heart",
     "gallery": [
       "nv-red-heart",
+      "nv-red-heart-model",
+      "nv-red-heart-look",
       "nv-red-heart-full",
       "nv-red-heart-box"
     ],
@@ -507,6 +521,8 @@ export const catalogue = [
     "image": "nv-butterfly-rose",
     "gallery": [
       "nv-butterfly-rose",
+      "nv-butterfly-rose-model",
+      "nv-butterfly-rose-look",
       "nv-butterfly-rose-full"
     ],
     "label": "THE NEVIQUE EDIT",
@@ -537,6 +553,8 @@ export const catalogue = [
     "image": "nv-green-pendant",
     "gallery": [
       "nv-green-pendant",
+      "nv-green-pendant-model",
+      "nv-green-pendant-look",
       "nv-green-pendant-close"
     ],
     "label": "THE NEVIQUE EDIT",
