@@ -493,5 +493,65 @@ export const catalogue = [
     "sku": "NV-NK-028",
     "badge": "Signature",
     "material": "Stainless steel, anti-tarnish gold-tone finish"
+  },
+  {
+    "id": 28,
+    "form": "pendant",
+    "look": "statement",
+    "tones": ["pearl", "clear"],
+    "feature": {"en":"a mother-of-pearl butterfly over a gold rose, ringed with crystals","hl":"gold gulab ke upar seep jaisi titli, chaaron taraf crystals","hi":"सुनहरे गुलाब के ऊपर सीप जैसी तितली, चारों ओर क्रिस्टल"},
+    "name": "The Butterfly Rose Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-butterfly-rose",
+    "gallery": [
+      "nv-butterfly-rose",
+      "nv-butterfly-rose-full"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Where the garden comes to rest.",
+    "description": "A pearly white butterfly sits at the top of an open gold ring set with four sparkling crystals, with a sculpted gold rose at its base. It hangs from a bold paperclip-link chain with an extender.",
+    "styleWith": "Pastel kurtas, summer dresses and a crisp white shirt.",
+    "slug": "butterfly-rose-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-029",
+    "badge": "New in",
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
+  },
+  {
+    "id": 29,
+    "form": "pendant",
+    "look": "subtle",
+    "tones": ["green"],
+    "feature": {"en":"a glossy green heart framed in gold on a beaded chain","hl":"gold frame mein chamakta hara heart, beads wali chain","hi":"सुनहरे फ्रेम में चमकता हरा हार्ट, मोतियों वाली चेन"},
+    "name": "The Evergreen Heart Pendant",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-green-pendant",
+    "gallery": [
+      "nv-green-pendant",
+      "nv-green-pendant-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Keep it close. Keep it green.",
+    "description": "A smooth, glossy green heart in a clean gold frame, hung on a fine snake chain dotted with tiny gold beads. Comes with an extender so you can set the length.",
+    "styleWith": "White tees, ivory sarees and festive greens.",
+    "slug": "evergreen-heart-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-030",
+    "badge": "New in",
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
   }
 ].map(p => ({material: 'Stainless steel, anti-tarnish gold-tone finish', ...p}));

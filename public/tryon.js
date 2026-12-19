@@ -25,7 +25,9 @@
     'pearl-petal-drops': {kind: 'earring', draw: 'drop'},
     'teardrop-chandelier': {kind: 'earring', draw: 'drop', art: 'assets/tryon/chandelier.png', artWidth: .15, artTop: .03},
     'golden-branch-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/leaf-branch.png', artWidth: .13, artTop: .04},
-    'ruby-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/ruby-heart.png', artWidth: .09}
+    'ruby-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/ruby-heart.png', artWidth: .09},
+    'butterfly-rose-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/butterfly-rose.png', artWidth: .16},
+    'evergreen-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-pendant.png', artWidth: .12}
   };
   const GOLD = {hi: '#fff3c9', light: '#f1d27a', mid: '#cfa040', deep: '#8f6a1e', dark: '#5d430f'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
