@@ -759,3 +759,37 @@ footer{overflow-x:clip;padding-bottom:0}
 .film-media::after{display:none}
 .film-poster{animation:none}
 @media(max-width:650px){.film{grid-template-columns:1fr;min-height:0}.film-media{min-height:0;aspect-ratio:4/5}.film-copy{padding:44px 7% 56px}}
+
+/* ---- First-time shopper review (Dec 2026) ---- */
+/* Welcome offer: in the page flow below the sticky header, never over navigation or products. */
+.offer-bar{position:relative;top:auto;left:auto;z-index:auto;margin:14px auto 4px;transform:none;visibility:visible;opacity:0;transition:opacity .45s ease}
+.offer-bar.in{transform:none;opacity:1}
+.offer-bar[hidden]{display:none}
+.offer-chip{position:relative;left:auto;bottom:auto;z-index:auto;margin:12px auto 0;width:max-content;max-width:calc(100% - 24px);transform:none;box-shadow:none}
+.offer-chip.in{transform:none}
+body.buy-up .offer-chip{bottom:auto}
+@media(max-width:650px){.offer-bar{top:auto;margin-top:10px}.offer-chip{left:auto;bottom:auto}}
+@media(prefers-reduced-motion:reduce){.offer-bar{transition:none}}
+/* Collection loading state */
+.catalogue-loading{grid-column:1/-1;padding:48px 0;color:#7a6e66;font-size:14px;letter-spacing:.3px}
+.products[aria-busy="true"] .catalogue-loading::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:1.5px solid var(--gold);border-right-color:transparent;border-radius:50%;animation:nv-spin .9s linear infinite}
+@keyframes nv-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.products[aria-busy="true"] .catalogue-loading::after{animation:none}}
+/* Product page: size & fit, then delivery and exchange next to Buy now */
+.fit-box{margin:18px 0 6px;padding:14px 16px;border:1px solid #561d2b1f;border-radius:10px;background:#fffaf3}
+.product-copy .fit-box h2,.fit-box h2{font-family:'DM Sans',system-ui,sans-serif;font-size:11px;font-weight:600;line-height:1.4;letter-spacing:1.8px;text-transform:uppercase;color:var(--wine);margin:0 0 8px}
+.fit-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 18px;margin:0 0 6px}
+.fit-list div{display:flex;flex-direction:column}.fit-list dt{font-size:11px;color:#7a6e66}.fit-list dd{margin:0;font-size:15px;color:var(--wine)}
+.fit-gap{font-size:13px;line-height:1.5;color:#6a6058;margin:0}.fit-gap a{color:var(--wine);text-decoration:underline;text-underline-offset:3px}
+.fit-worn{margin-top:10px;padding:0;border:0;background:none;font-size:13px;font-weight:600;color:var(--wine);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.purchase-info{margin:14px 0 4px;display:grid;gap:10px}
+.purchase-info .pin-check{margin:0}
+.exchange-line{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:#4f4540}
+.exchange-line svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--wine);stroke-width:1.4}
+.exchange-line a{color:var(--wine);text-decoration:underline;text-underline-offset:3px;margin-left:4px}
+/* Checkout: one next step at a time */
+.checkout-page [hidden]{display:none!important}
+nav.checkout-steps{gap:26px}
+.signin-next{display:flex;justify-content:center;margin-top:14px}
+.checkout-page[data-step="signin"] .guest-note{font-size:13px;line-height:1.55;color:#5f554e;margin-top:12px}
+.purchase-info+.pdp-offers{margin-top:22px}

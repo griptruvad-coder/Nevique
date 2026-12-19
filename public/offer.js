@@ -1,5 +1,6 @@
 'use strict';
-/* Edition 14 — welcome offer on the landing page: a slim card that slides down from the top (not a modal).
+/* Edition 14 — welcome offer on the landing page: a slim card placed in the page flow just below the header
+   (not a modal, not fixed), so it never covers navigation or the products and scrolls away with the page.
    Flow: the card shows the offer with the code hidden → tapping the coupon
    - signed out: goes to sign-in / sign-up with ?offer=CODE; after login the code is saved to the account and auto-applied at checkout;
    - signed in: unlocks the code on the spot (saved to the account, copied to the clipboard), confirms once, then slides away.
@@ -20,7 +21,8 @@
 
   function amount(c) { return c.kind === 'percent' ? c.value + '%' : inr(c.value); }
 
-  // A slim card that slides down from the top of the landing page. It never blocks the page (no backdrop, no focus trap).
+  // In the page flow right after the sticky header: never over navigation, no backdrop, no focus trap.
+  const place = node => { const h = document.querySelector('body > header'); if (h) h.after(node); else document.body.prepend(node); };
   function build() {
     bar = document.createElement('aside');
     bar.className = 'offer-bar';
@@ -36,7 +38,8 @@
         <span class="ticket-cta" data-cta>${currentUser ? 'Tap to unlock' : 'Sign in to unlock'} <i aria-hidden="true">→</i></span>
       </button>
       <button class="offer-x" type="button" aria-label="Close offer">×</button>`;
-    document.body.append(bar);
+    bar.hidden = true;
+    place(bar);
     bar.addEventListener('click', e => {
       if (e.target.closest('.offer-x')) dismiss();
       else if (e.target.closest('[data-claim]')) claim();
@@ -48,7 +51,7 @@
     clearTimeout(hideTimer);
     if (!bar) return;
     bar.classList.remove('in');
-    bar.inert = true;
+    bar.hidden = true;
   }
   // Closed without unlocking: snooze for two days and leave the small reminder chip.
   function dismiss() { hide(); markSeen(); if (!unlocked) showChip(); }
@@ -107,14 +110,14 @@
     chip.innerHTML = `<span class="chip-gift" aria-hidden="true">✦</span><span><b>${esc(amount(offer))} off</b> your first order</span>`;
     chip.setAttribute('aria-label', `Open the welcome offer: ${amount(offer)} off`);
     chip.addEventListener('click', open);
-    document.body.append(chip);
+    place(chip);
     requestAnimationFrame(() => chip.classList.add('in'));
   }
 
   function open() {
     if (!bar) build();
     if (chip) chip.hidden = true;
-    bar.inert = false;
+    bar.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('in')));
   }
 

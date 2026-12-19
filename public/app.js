@@ -19,7 +19,7 @@ function persist(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; }
   catch { return false; }
 }
-let cart = [], wishes = [], currentUser = null;
+let cart = [], wishes = [], currentUser = null, catalogueReady = false;
 const params = new URLSearchParams(location.search);
 const pageCategory = document.querySelector('main[data-category]')?.dataset.category;
 let category = pageCategory || (['Earrings', 'Necklaces', 'Rings', 'Bracelets'].includes(params.get('category')) ? params.get('category') : 'All');
@@ -51,19 +51,28 @@ function card(p) {
 // Alternate categories across featured rows, keeping new SKUs discoverable.
 const featuredOrder = [18,12,27,15,19,20,24,13,25,22,16,21,26,23,17,14];
 const featuredRank = id => featuredOrder.includes(id) ? featuredOrder.indexOf(id) : featuredOrder.length;
+function setCount(text) {
+  if ($('#resultCount')) $('#resultCount').textContent = text;
+  document.querySelectorAll('[data-live-count]').forEach(n => { n.textContent = text; });
+}
 function renderCatalogue() {
   if (!$('#products')) return;
+  // Until the catalogue has loaded, show a loading state rather than a count or an empty result.
+  if (!catalogueReady) { $('#products').setAttribute('aria-busy', 'true'); setCount('Loading pieces…'); return; }
+  $('#products').removeAttribute('aria-busy');
   const query = ($('#query')?.value || '').toLowerCase().trim();
   const sort = $('#sort')?.value || 'featured';
   const occasion = $('#occasion')?.value || params.get('occasion') || '';
   const list = products.filter(p => (!params.get('finish') || p.finish === params.get('finish')) && (!occasion || p.occasions.includes(occasion)) && (!Number(params.get('max')) || p.price <= Number(params.get('max'))) && (category === 'All' || p.category === category) && (!wishlist || wishes.includes(p.id)) && `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query));
   if (sort === 'new') list.sort((a, b) => (b.badge === 'New in') - (a.badge === 'New in') || b.id - a.id);
   else if (sort === 'featured') list.sort((a,b) => featuredRank(a.id) - featuredRank(b.id) || a.id - b.id);
+  // A search that names a piece puts that piece first.
+  if (query && sort === 'featured') list.sort((a, b) => b.name.toLowerCase().includes(query) - a.name.toLowerCase().includes(query));
   else list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
   const shown = document.querySelector('main.home8') && !query && !wishlist ? list.slice(0, 8) : list;
-  if (!list.length && category !== 'All' && !products.some(p => p.category === category)) { $('#products').innerHTML = `<div class="empty-state coming-soon"><h3>Coming soon.</h3><p>New ${category.toLowerCase()} are being photographed and land here soon. Until then, explore our <a href="earrings.html">earrings</a> and <a href="necklaces.html">necklaces</a>.</p></div>`; return; }
+  if (!list.length && category !== 'All' && !products.some(p => p.category === category)) { setCount('0 pieces'); $('#products').innerHTML = `<div class="empty-state coming-soon"><h3>Coming soon.</h3><p>New ${category.toLowerCase()} are being photographed and land here soon. Until then, explore our <a href="earrings.html">earrings</a> and <a href="necklaces.html">necklaces</a>.</p></div>`; return; }
   $('#products').innerHTML = list.length ? shown.map(card).join('') + (shown.length < list.length ? `<a class="view-all" href="collection.html">View all ${list.length} pieces ${arrow}</a>` : '') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';
-  if ($('#resultCount')) $('#resultCount').textContent = (wishlist ? 'YOUR WISHLIST / ' : '') + `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`;
+  setCount((wishlist ? 'Your wishlist / ' : '') + `${list.length} ${list.length === 1 ? 'piece' : 'pieces'}`);
   document.querySelectorAll('[data-cat]').forEach(link => { const on = link.dataset.cat === category; link.classList.toggle('active', on); if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-filter]').forEach(button => {
     const active = button.dataset.filter === category;
@@ -102,13 +111,14 @@ function renderProduct() {
   const p = byId(Number(container.dataset.id));
   const saved = wishes.includes(p.id);
   // Only what a shopper needs: what it is made of and when to wear it (ring size only for rings).
-  const rows = [['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(SITE_CONFIG.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic, lightweight']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')]];
+  const rows = [['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(SITE_CONFIG.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')]];
   const sizePicker = p.category === 'Rings' ? `<fieldset class="size-pick"><legend>Ring size <a class="size-link" href="care.html#sizeGuide">Size guide →</a></legend>${['6', '7', '8'].map((n, i) => `<label><input type="radio" name="size" value="Size ${n}" ${i === 1 ? 'checked' : ''}><span>US ${n}</span></label>`).join('')}</fieldset>` : '';
   container.innerHTML = `<div class="product-gallery"><div class="zoom-frame" id="zoomFrame"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, ${p.category.toLowerCase()} in a golden finish" ${imgFallback}></div>${Array.isArray(p.gallery) && p.gallery.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="More photos">${p.gallery.map((g, i) => `<button type="button" data-shot="${i}" class="${i ? '' : 'on'}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="assets/${g}.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<div class="gallery-controls"><button data-view="full" class="active" aria-pressed="true">Full view</button><button data-view="detail" aria-pressed="false">Closer look</button></div></div>
-  <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${priceHtml(p)}<small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p><ul class="perk-chips" id="perkChips" aria-label="Why you'll love it">${perkChips().map(perkChip).join('')}</ul><section class="pdp-offers" id="pdpOffers" hidden aria-labelledby="pdpOffersTitle"><h2 id="pdpOffersTitle"><span aria-hidden="true">%</span> Offers for you</h2><div class="offer-rail"></div></section>${p.tagline?`<p class="product-tagline">${p.tagline}</p>`:''}<p class="product-desc">${p.description}</p>${p.styleWith?`<p class="style-with"><b>Style it with:</b> ${p.styleWith}</p>`:''}
+  <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${priceHtml(p)}<small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p>${fitBlock(p)}<ul class="perk-chips" id="perkChips" aria-label="Why you'll love it">${perkChips().map(perkChip).join('')}</ul>${p.tagline?`<p class="product-tagline">${p.tagline}</p>`:''}<p class="product-desc">${p.description}</p>${p.styleWith?`<p class="style-with"><b>Style it with:</b> ${p.styleWith}</p>`:''}
   <form id="productForm">${sizePicker}<div class="buy-row"><div class="qty-step" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input id="productQty" type="number" value="1" min="1" max="10" aria-label="Quantity" required><button type="button" data-step="1" aria-label="Increase quantity">+</button></div><button class="cta solid add-bag" type="submit">Add to bag</button><button type="button" class="wish-round" id="productWish" aria-pressed="${saved}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button></div><button type="button" class="cta buy-now" id="buyNow">Buy now</button></form>
+  <div class="purchase-info" aria-label="Delivery and exchange"><div class="pin-check" id="pinCheck"></div><p class="exchange-line">${icon(PERK_ICONS.exchange)}<span>7-day exchange; no change-of-mind refund. <a href="refund.html">Exchange policy</a></span></p></div>
+  <section class="pdp-offers" id="pdpOffers" hidden aria-labelledby="pdpOffersTitle"><h2 id="pdpOffersTitle"><span aria-hidden="true">%</span> Offers for you</h2><div class="offer-rail"></div></section>
   <ul class="trust-row"><li>${icon('<rect x="3" y="8" width="18" height="13" rx="1"/><path d="M3 12h18M12 8v13M12 8c-2-4-7-4-6-1s6 1 6 1c2-4 7-4 6-1s-6 1-6 1"/>')}Ivory gift box</li><li>${icon('<path d="M4 20h4L19 9l-4-4L4 16v4Z M13 7l4 4"/>')}Handwritten note</li><li>${icon('<path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/>')}Private styling</li><li>${icon('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z M9 12l2 2 4-4"/>')}Secure checkout</li></ul>
-  <div class="pin-check" id="pinCheck"></div>
   <div class="accordions"><details open><summary>Details</summary><table class="spec-table">${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</table></details><details><summary>Care</summary><p>Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it gently with a soft cloth after wearing and store it on its own in the NEVIQUE pouch or box.</p><a class="text-link" href="care.html">Full care guide →</a></details><details><summary>Delivery & exchange</summary><p>${SITE_CONFIG.shippingLong} Dispatched in 1–2 business days; delivery usually takes 3–5 business days after that. ${SITE_CONFIG.exchangeShort[0].toUpperCase() + SITE_CONFIG.exchangeShort.slice(1)} on unused pieces in their original box; no refunds for a change of mind. Read our <a href="shipping.html">shipping</a> and <a href="refund.html">returns &amp; exchange</a> policies.</p></details></div>
   <div class="share-row" id="shareRow"></div></div>`;
   const addCurrent = () => {
@@ -118,16 +128,51 @@ function renderProduct() {
     return addToBag(p.id, size, qty);
   };
   $('#productForm').addEventListener('submit', event => { event.preventDefault(); addCurrent().catch(showError); });
+  // Buy now sets this piece to the chosen quantity (it never stacks on repeat or double clicks), then goes to checkout.
+  let buying = false;
   $('#buyNow').addEventListener('click', async () => {
-    const b = $('#buyNow'); b.disabled = true;
-    try { await addCurrent(); location.href = 'checkout.html'; } catch (e) { showError(e); } finally { b.disabled = false; }
+    if (buying) return;
+    const b = $('#buyNow'); const qty = Number($('#productQty').value);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) { showError(new Error('Choose a quantity between 1 and 10.')); return; }
+    const size = container.querySelector('input[name=size]:checked')?.value || 'One size';
+    buying = true; b.disabled = true;
+    try {
+      const had = cart.find(i => i.id === p.id && i.size === size)?.qty || 0;
+      if (had !== qty) await changeCart(p.id, size, qty);
+      if (qty > had) document.dispatchEvent(new CustomEvent('nevique:add_to_cart', {detail: {items: [{id: p.sku || String(p.id), name: p.name, category: p.category, price: p.price, quantity: qty - had}], value: p.price * (qty - had)}}));
+      location.href = 'checkout.html';
+    } catch (e) { buying = false; b.disabled = false; showError(e); }
   });
+  const worn = $('#seeWorn');
+  if (worn) worn.onclick = () => { const thumb = container.querySelector(`[data-shot="${worn.dataset.wornShot}"]`); if (thumb) thumb.click(); $('#zoomFrame')?.scrollIntoView({behavior: 'smooth', block: 'center'}); };
   container.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const q = $('#productQty'); q.value = Math.max(1, Math.min(10, Number(q.value || 1) + Number(b.dataset.step))); });
   $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { const on = wishes.includes(p.id); const b = $('#productWish'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist'); b.querySelector('svg').style.fill = on ? 'currentColor' : ''; toast(on ? 'Saved to your wishlist.' : 'Removed from your wishlist.'); }).catch(showError));
   renderPdpOffers();
   // Scripts loaded after this one (tryon.js) may register their listener late, so keep the product.
   window.neviqueProduct = p;
   document.dispatchEvent(new CustomEvent('nevique:product', {detail: p}));
+}
+// ---- Product page: size & fit ----
+// Only measured values from the catalogue's `fit` field are shown. Anything not yet measured is named as missing,
+// never estimated. Earrings: drop length and weight per earring. Necklaces: chain length and extender length.
+const FIT_FIELDS = {
+  Earrings: [['dropLength', 'Drop length'], ['weightEach', 'Weight per earring']],
+  Necklaces: [['chainLength', 'Chain length'], ['extender', 'Extender'], ['pendantSize', 'Pendant size']]
+};
+const wornShot = p => Array.isArray(p.gallery) ? p.gallery.findIndex(g => /-(model|worn)$/.test(g)) : -1;
+function fitBlock(p) {
+  const fields = FIT_FIELDS[p.category];
+  if (!fields) return '';
+  const fit = p.fit || {};
+  const known = fields.filter(([k]) => fit[k]);
+  const required = fields.filter(([k]) => k !== 'pendantSize');
+  const missing = required.filter(([k]) => !fit[k]).map(([, label]) => label.toLowerCase());
+  const shot = wornShot(p);
+  const ask = `https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(`Hi NEVIQUE, could you share the exact size of ${p.name}?`)}`;
+  const list = known.length ? `<dl class="fit-list">${known.map(([k, label]) => `<div><dt>${label}</dt><dd>${escapeText(fit[k])}</dd></div>`).join('')}</dl>` : '';
+  const gap = missing.length ? `<p class="fit-gap">${missing.join(' and ').replace(/^./, c => c.toUpperCase())} ${missing.length > 1 ? 'are' : 'is'} being measured. <a href="${ask}" target="_blank" rel="noopener">Ask us for the exact size</a></p>` : '';
+  const worn = shot > 0 ? `<button type="button" class="fit-worn" id="seeWorn" data-worn-shot="${shot}">See it ${p.category === 'Earrings' ? 'on the ear' : 'worn'} →</button>` : '';
+  return `<section class="fit-box" aria-labelledby="fitTitle"><h2 id="fitTitle">Size &amp; fit</h2>${list}${gap}${worn}</section>`;
 }
 // ---- Product page: MRP, perk chips and offers ----
 function priceHtml(p) {
@@ -253,6 +298,7 @@ if (params.get('edit') === 'bestsellers' && $('#resultCount')) {
   const heading = document.querySelector('#shop h2');
   if (heading) heading.innerHTML = 'Shop <em>bestsellers.</em>';
 }
+renderCatalogue();
 boot();
 
 // Server-backed commerce. Browser totals are display only; quotes/orders are priced in API.
@@ -276,9 +322,11 @@ function guestState() {
 async function mergeGuestBag() {
   const g = guestRead();
   if (!g.cart.length && !g.wishes.length) return;
-  for (const i of g.cart) { if (!byId(i.id)) continue; const have = cart.find(c => c.id === i.id && c.size === i.size); try { acceptState(await api('cart', {id: i.id, size: i.size, qty: Math.min(10, (have?.qty || 0) + i.qty)})); } catch {} }
-  for (const id of g.wishes) if (byId(id) && !wishes.includes(id)) { try { acceptState(await api('wishlist', {id, saved: true})); } catch {} }
-  try { localStorage.removeItem(GUEST_KEY); } catch {}
+  const left = {cart: [], wishes: []};
+  for (const i of g.cart) { if (!byId(i.id)) continue; const have = cart.find(c => c.id === i.id && c.size === i.size); try { acceptState(await api('cart', {id: i.id, size: i.size, qty: Math.min(10, (have?.qty || 0) + i.qty)})); } catch { left.cart.push(i); } }
+  for (const id of g.wishes) if (byId(id) && !wishes.includes(id)) { try { acceptState(await api('wishlist', {id, saved: true})); } catch { left.wishes.push(id); } }
+  // Remove only what reached the account, so a failed request never drops a piece from the bag.
+  if (left.cart.length || left.wishes.length) guestWrite(left); else try { localStorage.removeItem(GUEST_KEY); } catch {}
 }
 async function changeCart(id,size,qty) { if(!currentUser){ const g=guestRead(); const q=Math.max(0,Math.min(10,qty)); const i=g.cart.findIndex(x=>x.id===id&&x.size===size); if(i>=0){ if(q) g.cart[i].qty=q; else g.cart.splice(i,1); } else if(q) g.cart.push({id,size,qty:q}); guestWrite(g); acceptState(guestState()); return; } const state=await api('cart',{id,size,qty:Math.max(0,Math.min(10,qty))});acceptState(state); }
 async function addToBag(id,size,qty) { const previous=cart.find(p=>p.id===id&&p.size===size);await changeCart(id,size,(previous?.qty||0)+qty);toast('Added to your bag.');const p=byId(id);if(p)document.dispatchEvent(new CustomEvent('nevique:add_to_cart',{detail:{items:[{id:p.sku||String(p.id),name:p.name,category:p.category,price:p.price,quantity:qty}],value:p.price*qty}})); }
@@ -299,8 +347,13 @@ async function applyCoupon(code){code=String(code||'').trim().toUpperCase().repl
 async function renderCheckout(opts={}) {
  if(!$('#checkoutItems'))return;
  $('#checkoutItems').innerHTML=cart.length?cart.map(bagLine).join(''):'<div class="empty-state"><h2>Your bag is empty.</h2><a class="text-link" href="collection.html">Explore the collection →</a></div>';
- if(!currentUser){$('#checkoutTotal').innerHTML=cart.length?'<a class="cta solid" href="signin.html?return_to=%2Fcheckout.html">Sign in to place your order →</a><p class="guest-note">Your bag comes with you. It takes a minute.</p>':'<a href="collection.html">Explore the collection →</a>';if($('#couponBox'))$('#couponBox').hidden=true;return;}
- if($('#couponBox'))$('#couponBox').hidden=false;
+ // Only one next step at a time: sign in (signed out), explore (empty bag), or the order request form.
+ const step=!currentUser?(cart.length?'signin':'empty'):(cart.length?'order':'empty');
+ const co=document.querySelector('.checkout-page');if(co)co.dataset.step=step;
+ for(const s of ['#shipForm','#payNote','#placeRequest'])if($(s))$(s).hidden=step!=='order';
+ if($('#couponBox'))$('#couponBox').hidden=step!=='order';
+ if(step==='signin'){const n=cart.reduce((t,i)=>t+i.qty,0);$('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal · ${n} ${n===1?'piece':'pieces'}</span><strong>${money(subtotal())}</strong></div><a class="cta solid signin-next" href="signin.html?return_to=%2Fcheckout.html">Sign in to continue</a><p class="guest-note">Your bag stays saved on this device and moves into your account when you sign in. Next you add delivery details and send an order request; nothing is charged at checkout.</p>`;return;}
+ if(step==='empty'){$('#checkoutTotal').innerHTML='<a class="text-link" href="collection.html">Explore the collection →</a>';return;}
  // Auto-apply a coupon the customer unlocked (e.g. from the welcome popup), once per page load.
  if(!appliedCoupon&&!autoApplied){autoApplied=true;try{const d=await loadOffers();const c=d.coupons.find(x=>x.claimed&&x.eligible);if(c){setCoupon(c.code);opts.auto=c.code;}}catch{}}
  const sequence=++quoteSequence;
@@ -323,8 +376,8 @@ function paintQuote(q){
  $('#checkoutTotal').innerHTML=`<div class="total"><span>Subtotal</span><strong>${money(q.subtotal/100)}</strong></div>${q.discount?`<div class="discount-row"><span>${escapeText(q.coupon.code)} · ${escapeText(q.coupon.label)}<button type="button" class="coupon-remove" id="couponRemove" aria-label="Remove coupon ${escapeText(q.coupon.code)}">Remove</button></span><strong>−${money(q.discount/100)}</strong></div>`:''}${q.codFee?`<div class="discount-row fee-row"><span>Cash on delivery fee</span><strong>+${money(q.codFee/100)}</strong></div>`:''}<div class="total grand"><span>Total</span><strong>${money(q.total/100)}</strong></div>${q.discount?`<p class="you-save">You save ${money(q.discount/100)} on this order ✦</p>`:''}<p class="demo-note">Inclusive of all taxes · ${SITE_CONFIG.shippingShort} · ${SITE_CONFIG.exchangeShort}</p>`;
  if($('#couponRemove'))$('#couponRemove').onclick=()=>{setCoupon('');couponStatus('Coupon removed.');renderCheckout();};
  const cod=$('#payCod');if(cod){cod.disabled=!q.cod.available;cod.closest('.pay-card').classList.toggle('off',!q.cod.available);$('#codNote').textContent=q.cod.available?`Pay in cash or UPI to the courier when it arrives. ${codFeeText} cash handling fee.`:q.cod.reason;}
- const note=$('#payNote');if(note)note.innerHTML=payMethod==='cod'?`<strong>Cash on delivery</strong><p>Place your order and NEVIQUE will call to confirm it. Keep ${money(q.total/100)} ready in cash or UPI for the courier. Pay online next time to skip the ${codFeeText} fee.</p>`:`<strong>How payment works</strong><p>Place your order and NEVIQUE will confirm availability and delivery with you, then share a secure UPI / card payment link. Nothing is charged until you approve it.</p>`;
- const btn=$('#placeRequest');if(btn&&!btn.dataset.busy){btn.disabled=!cart.length;btn.textContent=payMethod==='cod'?`Place COD order · ${money(q.total/100)}`:`Place order · ${money(q.total/100)}`;}
+ const note=$('#payNote');if(note)note.innerHTML=payMethod==='cod'?`<strong>What happens next</strong><p>This sends a cash-on-delivery order request. NEVIQUE calls you to confirm availability and delivery before dispatch, then you pay ${money(q.total/100)} to the courier in cash or UPI. Pay online next time to skip the ${codFeeText} fee.</p>`:`<strong>What happens next</strong><p>This sends an order request; nothing is charged now. NEVIQUE confirms availability and delivery with you, then sends a secure UPI / card payment link. Your order is confirmed once you pay.</p>`;
+ const btn=$('#placeRequest');if(btn&&!btn.dataset.busy){btn.disabled=!cart.length;btn.textContent=payMethod==='cod'?`Request COD order · ${money(q.total/100)}`:`Request order · ${money(q.total/100)}`;}
  renderCouponList();
 }
 function setupCheckoutOffers(){
@@ -366,7 +419,7 @@ function setupSignin(){const page=$('#authPage');if(!page)return;
 // Save an unlocked offer to the account; if the account cannot use it (e.g. not a first order) say so on the next page.
 async function claimOffer(code){try{await api('coupons/claim',{code});setCoupon(code);try{sessionStorage.setItem('nevique-unlocked',code);}catch{}}catch(e){try{sessionStorage.setItem('nevique-offer-note',e.message);}catch{}}}
 async function boot(){
- try{const slow=(p,ms)=>Promise.race([api(p),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);const [catalog,profile]=await Promise.all([slow('products',8000).catch(()=>fetch('products-fallback.json').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');window.neviqueOffline=true;return r.json();})),slow('me',8000).catch(()=>({user:null}))]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});currentUser=profile.user;window.googleReady=!!profile.googleReady;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';await mergeGuestBag();}else{const g=guestState();cart=g.cart;wishes=g.wishes;}
+ try{const slow=(p,ms)=>Promise.race([api(p),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);const [catalog,profile]=await Promise.all([slow('products',8000).catch(()=>fetch('products-fallback.json').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');window.neviqueOffline=true;return r.json();})),slow('me',8000).catch(()=>({user:null}))]);products=catalog.products;products.forEach(p=>{slugs[p.id]=p.slug;p.label=p.category.toUpperCase();});catalogueReady=true;currentUser=profile.user;window.googleReady=!!profile.googleReady;markAccount();if(currentUser){const state=await api('state');cart=state.cart;wishes=state.wishes;$('#menuAccountLabel').textContent='MY ACCOUNT & ORDERS →';await mergeGuestBag();}else{const g=guestState();cart=g.cart;wishes=g.wishes;}
  setupCheckoutOffers();renderProduct();refreshCards();renderCheckout();renderAccount();setupSignin();
  try{const n=sessionStorage.getItem('nevique-offer-note');if(n){sessionStorage.removeItem('nevique-offer-note');setTimeout(()=>toast(n),400);}}catch{}
  try{const u=sessionStorage.getItem('nevique-unlocked');if(u){sessionStorage.removeItem('nevique-unlocked');setTimeout(()=>toast(`${u} unlocked ✦ It applies automatically at checkout.`),400);}}catch{}
@@ -374,7 +427,7 @@ async function boot(){
  if($('#stylistMode'))$('#stylistMode').textContent=profile.aiReady?'Your AI stylist, picking only from our catalogue.':'Your stylist, picking only from our catalogue.';
  if($('#stylistForm')){$('#stylistForm').onsubmit=async event=>{event.preventDefault();const button=$('#askStylist');button.disabled=true;button.textContent='Finding your pieces…';try{const result=await api('stylist',{message:$('#styleMessage').value,budget:Number($('#styleBudget').value),occasion:$('#styleOccasion').value,finish:$('#styleFinish').value,category:$('#styleCategory').value});displayStylist(result);loadHistory();}catch(error){$('#stylistResult').textContent=error.message;if(error.status===401)showError(error);}finally{button.disabled=false;button.textContent='Find my pieces →';}};loadHistory();}
  if($('#accountBag'))$('#accountBag').onclick=()=>{renderBag();$('#bagDialog').showModal();};
- }catch(error){toast('Unable to load the store: '+error.message);if($('#products'))$('#products').innerHTML='<p>We could not load the catalogue. Please reload to try again.</p>';}
+ }catch(error){toast('Unable to load the store: '+error.message);if($('#products')){$('#products').removeAttribute('aria-busy');$('#products').innerHTML='<p>We could not load the catalogue. Please reload to try again.</p>';setCount('');}}
 }
 
 // Progressive enhancement: content stays visible when motion is disabled.

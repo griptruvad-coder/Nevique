@@ -54,7 +54,7 @@ export const HOME_FAQ = [
   ['How do I care for my jewellery?', 'Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it with a soft cloth after wearing and store each piece separately in a dry pouch or lined box.'],
   ['Do you offer gift packaging?', 'Every piece is presented in the ivory NEVIQUE box. You can add a handwritten note when you place your order.'],
   ['Can someone help me choose?', 'Yes. Request private styling and a NEVIQUE stylist will suggest three pieces for your occasion, outfit or the person you are buying for.'],
-  ['Will it irritate sensitive ears?', 'NEVIQUE pieces are hypoallergenic stainless steel with an anti-tarnish gold-tone finish, and they are light enough to wear all day.'],
+  ['Will it irritate sensitive ears?', 'NEVIQUE pieces are hypoallergenic stainless steel with an anti-tarnish gold-tone finish.'],
   ['What is your returns policy?', 'We offer a 7-day exchange: request it within 7 days of delivery for an unused piece in its original box, and swap it for another piece. We do not give refunds for a change of mind. If a piece arrives damaged, defective or wrong, we replace it free, or refund you in full if a replacement is out of stock.'],
   ['How much is shipping?', SHIP.long + ' ' + DISPATCH_NOTE],
   ['Is NEVIQUE jewellery real gold?', `No. NEVIQUE pieces are fashion jewellery: ${config.material.charAt(0).toLowerCase() + config.material.slice(1)}. They are not solid gold and are not sold as precious metal.`]
@@ -130,7 +130,7 @@ function page({headHtml, main, scripts = SCRIPTS}) {
 }
 
 // ---------- Product pages ----------
-const DETAIL_ROWS = p => [['Material', p.material || config.material], ...(config.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(config.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic, lightweight']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')]];
+const DETAIL_ROWS = p => [['Material', p.material || config.material], ...(config.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(config.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')]];
 function productMain(p) {
   const cat = CATEGORIES[p.category];
   return `<main id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${cat.file}">${p.category}</a> / <span aria-current="page">${esc(p.name)}</span></nav>` +
@@ -202,7 +202,7 @@ writeFileSync('public/products-fallback.json', JSON.stringify({products: catalog
   id: p.id, name: p.name, category: p.category, image: p.image, slug: p.slug, description: p.description, finish: p.finish,
   stock: p.stock, active: 1, tagline: p.tagline || null, styleWith: p.styleWith || null, occasions: p.occasions,
   price: p.price / 100, pricePaise: p.price, sku: p.sku || null, badge: p.badge || null, material: p.material || null,
-  gallery: p.gallery || null, mrp: p.mrp > p.price ? p.mrp / 100 : null}))}));
+  gallery: p.gallery || null, fit: p.fit || null, mrp: p.mrp > p.price ? p.mrp / 100 : null}))}));
 // ---------- 404 ----------
 writeFileSync('public/404.html', page({headHtml: head({...PAGES['404.html'], path: '404.html'}), main: `<main id="main"><section class="section not-found"><div class="eyebrow">ERROR 404</div><h1>This piece has <em>slipped away.</em></h1><p>The page you are looking for has moved or no longer exists. Let us take you somewhere beautiful instead.</p><div class="nf-links"><a class="cta solid" href="collection.html">Explore the collection</a><a class="text-link" href="index.html">Back to home →</a></div><div class="products" id="relatedProducts"></div></section></main>`}));
 
