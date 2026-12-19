@@ -113,7 +113,7 @@ function renderProduct() {
   // Only what a shopper needs: what it is made of and when to wear it (ring size only for rings).
   const rows = [['Material', p.material || SITE_CONFIG.material], ...(SITE_CONFIG.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(SITE_CONFIG.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => OCCASION_NAMES[o] || o).join(', ')]];
   const sizePicker = p.category === 'Rings' ? `<fieldset class="size-pick"><legend>Ring size <a class="size-link" href="care.html#sizeGuide">Size guide →</a></legend>${['6', '7', '8'].map((n, i) => `<label><input type="radio" name="size" value="Size ${n}" ${i === 1 ? 'checked' : ''}><span>US ${n}</span></label>`).join('')}</fieldset>` : '';
-  container.innerHTML = `<div class="product-gallery"><div class="zoom-frame" id="zoomFrame"><img id="detailPhoto" src="${imgSrc(p)}" alt="${p.name}, ${p.category.toLowerCase()} in a golden finish" ${imgFallback}></div>${Array.isArray(p.gallery) && p.gallery.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="More photos">${p.gallery.map((g, i) => `<button type="button" data-shot="${i}" class="${i ? '' : 'on'}" aria-pressed="${!i}" aria-label="Photo ${i + 1}"><img src="assets/${g}.jpg" alt="" loading="lazy"></button>`).join('')}</div>` : ''}<div class="gallery-controls"><button data-view="full" class="active" aria-pressed="true">Full view</button><button data-view="detail" aria-pressed="false">Closer look</button></div></div>
+  container.innerHTML = `${galleryHtml(p)}
   <div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}${p.badge ? ' · ' + p.badge.toUpperCase() : ''}</div><h1>${p.name}</h1><a class="rating-link" id="ratingSummary" href="#reviews" hidden></a><div class="product-price">${priceHtml(p)}<small>Inclusive of all taxes</small></div><p class="material-note">${SITE_CONFIG.materialNote}</p>${fitBlock(p)}<ul class="perk-chips" id="perkChips" aria-label="Why you'll love it">${perkChips().map(perkChip).join('')}</ul>${p.tagline?`<p class="product-tagline">${p.tagline}</p>`:''}<p class="product-desc">${p.description}</p>${p.styleWith?`<p class="style-with"><b>Style it with:</b> ${p.styleWith}</p>`:''}
   <form id="productForm">${sizePicker}<div class="buy-row"><div class="qty-step" role="group" aria-label="Quantity"><button type="button" data-step="-1" aria-label="Decrease quantity">−</button><input id="productQty" type="number" value="1" min="1" max="10" aria-label="Quantity" required><button type="button" data-step="1" aria-label="Increase quantity">+</button></div><button class="cta solid add-bag" type="submit">Add to bag</button><button type="button" class="wish-round" id="productWish" aria-pressed="${saved}" aria-label="${saved ? 'Remove from wishlist' : 'Save to wishlist'}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button></div><button type="button" class="cta buy-now" id="buyNow">Buy now</button></form>
   <div class="purchase-info" aria-label="Delivery and exchange"><div class="pin-check" id="pinCheck"></div><p class="exchange-line">${icon(PERK_ICONS.exchange)}<span>7-day exchange; no change-of-mind refund. <a href="refund.html">Exchange policy</a></span></p></div>
@@ -144,7 +144,8 @@ function renderProduct() {
     } catch (e) { buying = false; b.disabled = false; showError(e); }
   });
   const worn = $('#seeWorn');
-  if (worn) worn.onclick = () => { const thumb = container.querySelector(`[data-shot="${worn.dataset.wornShot}"]`); if (thumb) thumb.click(); $('#zoomFrame')?.scrollIntoView({behavior: 'smooth', block: 'center'}); };
+  if (worn) worn.onclick = () => { const shot = container.querySelector(`.pdp-shot[data-role="worn"]`); if (!shot) return; const track = shot.parentElement; track.scrollTo({left: shot.offsetLeft - track.offsetLeft, behavior: 'smooth'}); shot.scrollIntoView({behavior: 'smooth', block: 'center', inline: 'nearest'}); };
+  setupShots(container);
   container.querySelectorAll('[data-step]').forEach(b => b.onclick = () => { const q = $('#productQty'); q.value = Math.max(1, Math.min(10, Number(q.value || 1) + Number(b.dataset.step))); });
   $('#productWish').addEventListener('click', () => toggleWish(p.id).then(() => { const on = wishes.includes(p.id); const b = $('#productWish'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist'); b.querySelector('svg').style.fill = on ? 'currentColor' : ''; toast(on ? 'Saved to your wishlist.' : 'Removed from your wishlist.'); }).catch(showError));
   renderPdpOffers();
@@ -159,6 +160,32 @@ const FIT_FIELDS = {
   Earrings: [['dropLength', 'Drop length'], ['weightEach', 'Weight per earring']],
   Necklaces: [['chainLength', 'Chain length'], ['extender', 'Extender'], ['pendantSize', 'Pendant size']]
 };
+// ---- Product page: four-photo gallery ----
+// Slot order: product → worn close-up → full look → detail. Roles come from the asset name suffix
+// (-model/-worn, -look, -detail/-close); empty slots fall back to the piece's other real photos (box, full chain).
+const SHOT_ROLES = [['worn', /-(model|worn)$/], ['look', /-look$/], ['detail', /-(detail|close)$/]];
+const SHOT_LABEL = {product: 'Product', worn: 'Worn', look: 'Full look', detail: 'Detail', box: 'In the gift box', more: 'Another view'};
+function galleryShots(p) {
+  const all = Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [];
+  const first = all[0];
+  const shots = [{src: first ? `assets/${first}.jpg` : imgSrc(p), role: 'product'}];
+  const used = new Set([first]);
+  for (const [role, re] of SHOT_ROLES) { const g = all.find(x => !used.has(x) && re.test(x)); if (g) { used.add(g); shots.push({src: `assets/${g}.jpg`, role}); } }
+  for (const g of all) { if (shots.length >= 4) break; if (!used.has(g)) { used.add(g); shots.push({src: `assets/${g}.jpg`, role: /-box$/.test(g) ? 'box' : 'more'}); } }
+  return shots.slice(0, 4);
+}
+function galleryHtml(p) {
+  const shots = galleryShots(p);
+  const alt = s => s.role === 'product' ? `${p.name}, ${p.category.toLowerCase()} in a golden finish` : `${p.name} — ${SHOT_LABEL[s.role].toLowerCase()}`;
+  const figs = shots.map((s, i) => `<figure class="pdp-shot${i ? '' : ' zoom-frame'}" ${i ? '' : 'id="zoomFrame"'} data-role="${s.role}"><img ${i ? '' : 'id="detailPhoto"'} src="${s.src}" alt="${alt(s)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} ${i ? '' : imgFallback}></figure>`).join('');
+  const dots = shots.length > 1 ? `<div class="shot-dots" aria-hidden="true">${shots.map((_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('')}</div>` : '';
+  return `<div class="product-gallery"><div class="pdp-shots" data-count="${shots.length}" aria-label="${shots.length} photos of ${p.name}">${figs}</div>${dots}</div>`;
+}
+function setupShots(root) {
+  const track = root.querySelector('.pdp-shots'), dots = root.querySelectorAll('.shot-dots span');
+  if (!track || !dots.length) return;
+  track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, {passive: true});
+}
 const wornShot = p => Array.isArray(p.gallery) ? p.gallery.findIndex(g => /-(model|worn)$/.test(g)) : -1;
 function fitBlock(p) {
   const fields = FIT_FIELDS[p.category];

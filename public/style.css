@@ -796,3 +796,20 @@ nav.checkout-steps{gap:26px}
 
 /* Aqua Garden Drops on-model hero slide: keep the earring in frame when the slide is cropped */
 .slide img.aqua-worn{object-position:62% 45%}
+
+/* Product page: four-photo gallery — 2×2 on desktop, swipe on phones. */
+.product-gallery{position:static}
+.pdp-shots{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pdp-shots[data-count="1"]{grid-template-columns:1fr}
+.pdp-shot{margin:0;position:relative;overflow:hidden;background:#eee9df;aspect-ratio:4/5}
+.pdp-shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.shot-dots{display:none}
+@media(max-width:900px){
+ .pdp-shots{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .pdp-shots::-webkit-scrollbar{display:none}
+ .pdp-shot{flex:0 0 100%;scroll-snap-align:start}
+ .shot-dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+ .shot-dots span{width:6px;height:6px;border-radius:50%;background:#d8cbb8;transition:background .2s,width .2s}
+ .shot-dots span.on{background:var(--wine);width:18px;border-radius:3px}
+}
+@media(min-width:901px){.pdp-shots[data-count="3"] .pdp-shot:first-child{grid-column:1/-1;aspect-ratio:5/4}}

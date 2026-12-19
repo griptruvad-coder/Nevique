@@ -199,6 +199,7 @@ export const catalogue = [
     "gallery": [
       "nv-teal-circle",
       "nv-teal-circle-model",
+      "nv-teal-circle-look",
       "nv-teal-circle-box"
     ],
     "label": "THE NEVIQUE EDIT",
