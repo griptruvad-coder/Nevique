@@ -4,7 +4,9 @@ const money = value => '₹' + value.toLocaleString('en-IN', {minimumFractionDig
 const arrow = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>';
 const productUrl = id => slugs[id] + '.html';
 // Product photos are either local assets ("hero") or full image URLs (sample stock photography).
-const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
+// Raise PHOTO_V (and the one in scripts/seo.mjs) whenever product photos are replaced: browsers keep them for 7 days.
+const PHOTO_V = '?v=2';
+const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg' + PHOTO_V;
 const PLACEHOLDER = 'assets/placeholder.svg';
 const imgFallback = '';
 // Swap any broken product photo for the ivory monogram placeholder (no inline handlers, so CSP can stay strict).
@@ -168,10 +170,10 @@ const SHOT_LABEL = {product: 'Product', worn: 'Worn', look: 'Full look', detail:
 function galleryShots(p) {
   const all = Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [];
   const first = all[0];
-  const shots = [{src: first ? `assets/${first}.jpg` : imgSrc(p), role: 'product'}];
+  const shots = [{src: first ? `assets/${first}.jpg${PHOTO_V}` : imgSrc(p), role: 'product'}];
   const used = new Set([first]);
-  for (const [role, re] of SHOT_ROLES) { const g = all.find(x => !used.has(x) && re.test(x)); if (g) { used.add(g); shots.push({src: `assets/${g}.jpg`, role}); } }
-  for (const g of all) { if (shots.length >= 4) break; if (!used.has(g)) { used.add(g); shots.push({src: `assets/${g}.jpg`, role: /-box$/.test(g) ? 'box' : 'more'}); } }
+  for (const [role, re] of SHOT_ROLES) { const g = all.find(x => !used.has(x) && re.test(x)); if (g) { used.add(g); shots.push({src: `assets/${g}.jpg${PHOTO_V}`, role}); } }
+  for (const g of all) { if (shots.length >= 4) break; if (!used.has(g)) { used.add(g); shots.push({src: `assets/${g}.jpg${PHOTO_V}`, role: /-box$/.test(g) ? 'box' : 'more'}); } }
   return shots.slice(0, 4);
 }
 function galleryHtml(p) {
