@@ -185,7 +185,13 @@ export function studio(initial, api) {
   function preload(p) {
     const slug = api.slugOf(p),
       cfg = api.pieces[slug];
-    if (!cache.has(slug) && cfg.kind === 'necklace') cache.set(slug, Promise.resolve({ necklace: true }));
+    if (!cache.has(slug) && cfg.kind === 'necklace') {
+      // The real pendant is part of the necklace, so wait for its cutout before showing the piece.
+      const load = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+      cache.set(slug, Promise.all([cfg.art && load(cfg.art), cfg.disc && load(cfg.disc)])
+        .then(([art, disc]) => { cfg.artImage = art; cfg.discImage = disc; return { necklace: true }; })
+        .catch((e) => { cache.delete(slug); throw e; }));
+    }
     if (!cache.has(slug)) {
       const img = new Image();
       img.src = cfg.art;

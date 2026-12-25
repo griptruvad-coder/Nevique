@@ -49,7 +49,7 @@ function card(p) {
   return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag${p.badge === 'New in' ? ' new' : ''}">${p.badge ? p.badge.toUpperCase() : p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
 }
 // Alternate categories across featured rows, keeping new SKUs discoverable.
-const featuredOrder = [18,12,27,15,19,20,24,13,25,22,16,21,26,23,17,14];
+const featuredOrder = [32,18,30,33,12,35,31,15,37,27,34,19,36,20,38,24,41,13,40,25,39,22,28,16,42,21,29,26,23,17,14];
 const featuredRank = id => featuredOrder.includes(id) ? featuredOrder.indexOf(id) : featuredOrder.length;
 function setCount(text) {
   if ($('#resultCount')) $('#resultCount').textContent = text;
@@ -68,7 +68,7 @@ function renderCatalogue() {
   else if (sort === 'featured') list.sort((a,b) => featuredRank(a.id) - featuredRank(b.id) || a.id - b.id);
   // A search that names a piece puts that piece first.
   if (query && sort === 'featured') list.sort((a, b) => b.name.toLowerCase().includes(query) - a.name.toLowerCase().includes(query));
-  else list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
+  else if (sort === 'low' || sort === 'high') list.sort((a, b) => sort === 'low' ? a.price - b.price : b.price - a.price);
   const shown = document.querySelector('main.home8') && !query && !wishlist ? list.slice(0, 8) : list;
   if (!list.length && category !== 'All' && !products.some(p => p.category === category)) { setCount('0 pieces'); $('#products').innerHTML = `<div class="empty-state coming-soon"><h3>Coming soon.</h3><p>New ${category.toLowerCase()} are being photographed and land here soon. Until then, explore our <a href="earrings.html">earrings</a> and <a href="necklaces.html">necklaces</a>.</p></div>`; return; }
   $('#products').innerHTML = list.length ? shown.map(card).join('') + (shown.length < list.length ? `<a class="view-all" href="collection.html">View all ${list.length} pieces ${arrow}</a>` : '') : '<div class="empty-state"><h3>Nothing here just yet.</h3><p>Try another search, or save a piece with its heart button.</p><button class="text-link" data-reset>Explore all pieces →</button></div>';

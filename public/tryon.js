@@ -27,7 +27,20 @@
     'golden-branch-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/leaf-branch.png', artWidth: .13, artTop: .04},
     'ruby-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/ruby-heart.png', artWidth: .09},
     'butterfly-rose-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/butterfly-rose.png', artWidth: .16},
-    'evergreen-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-pendant.png', artWidth: .12}
+    'evergreen-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-pendant.png', artWidth: .12},
+    'red-rose-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/red-rose-heart-pendant.png', artWidth: 0.19},
+    'starlit-planet-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/starlit-planet-pendant.png', artWidth: 0.17},
+    'dragonfly-pond-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/dragonfly-pond-pendant.png', artWidth: 0.225},
+    'rainbow-drop-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/rainbow-drop-pendant.png', artWidth: 0.13},
+    'heart-halo-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/heart-halo-pendant.png', artWidth: 0.16},
+    'v-solitaire-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/v-solitaire-pendant.png', artWidth: 0.12},
+    'green-tulip-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-tulip-pendant.png', artWidth: 0.1},
+    'icy-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/icy-heart-pendant.png', artWidth: 0.155},
+    'sculpted-heart-necklace': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/sculpted-heart-necklace.png', artWidth: 0.19},
+    'golden-drop-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/golden-drop-pendant.png', artWidth: 0.17},
+    'tulip-lariat': {kind: 'necklace', chains: [{len: .16}], art: 'assets/tryon/tulip-lariat.png', artWidth: .2},
+    'sunlit-coin-necklace': {kind: 'necklace', chains: [{len: .26}], art: 'assets/tryon/sunlit-coin-necklace.png', disc: 'assets/tryon/sunlit-coin-disc.png', artWidth: .036},
+    'liquid-gold-chain': {kind: 'necklace', chains: [{len: .22, weight: 1.6}]}
   };
   const GOLD = {hi: '#fff3c9', light: '#f1d27a', mid: '#cfa040', deep: '#8f6a1e', dark: '#5d430f'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -238,10 +251,10 @@
       const C = {x: N.x, y: N.y + g.H * ch.len};
       const Q = {x: 2 * C.x - (A.x + B.x) / 2, y: 2 * C.y - (A.y + B.y) / 2};
       drawChain(c, A, Q, B, Math.max(1.4, u * .0085 * (ch.weight || 1)), u, ch.beads);
-      if (ch.pendant) {
+      if (ch.pendant || art[piece.slug]) {
         c.save(); c.translate(C.x, C.y);
         if (art[piece.slug] && ch === cfg.chains[cfg.chains.length - 1]) drawArt(c, art[piece.slug], u, cfg.artWidth || .14);
-        else PENDANTS[ch.pendant](c, u, t);
+        else if (ch.pendant) PENDANTS[ch.pendant](c, u, t);
         c.restore();
       }
       lowest = Math.max(lowest, C.y + (ch.pendant ? u * .14 : 0));

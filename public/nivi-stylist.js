@@ -146,7 +146,7 @@ export function wantedTones(t) {
 }
 
 // Product names: each piece is found by its distinctive words ("aqua garden", "chandelier", "ruby").
-const STOP = new Set(['the', 'drops', 'studs', 'pendant', 'heart', 'aqua', 'petal', 'gold', 'golden']);
+const STOP = new Set(['the', 'drops', 'studs', 'pendant', 'heart', 'aqua', 'petal', 'gold', 'golden', 'chain', 'necklace']);
 export function findProducts(t, catalog) {
   const found = [];
   for (const p of catalog) {

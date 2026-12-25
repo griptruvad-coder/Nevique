@@ -73,9 +73,9 @@ test('login attempts are rate limited per client', async () => {
 test('catalogue lists only NEVIQUE\'s own photographed pieces', async () => {
   const call = setup();
   const {products} = (await call('products')).data;
-  assert.equal(products.length, 18);
+  assert.equal(products.length, 31);
   assert.equal(products.filter(p => p.category === 'Earrings').length, 15);
-  assert.equal(products.filter(p => p.category === 'Necklaces').length, 3);
+  assert.equal(products.filter(p => p.category === 'Necklaces').length, 16);
   assert.ok(products.every(p => p.id >= 12 && !/unsplash/.test(p.image)));
 });
 

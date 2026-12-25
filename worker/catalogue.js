@@ -3,7 +3,7 @@
 // Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Every piece: stainless steel with an anti-tarnish gold-tone finish (not solid gold), hypoallergenic per the owner. Override `material` per piece if one differs.
-// TODO(owner): ids 12–27 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
+// TODO(owner): ids 12–42 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
 // Ids 0–11 (stock-photo samples) were retired in Dec 2026; seed() deactivates any product row not listed here.
 export const catalogue = [
   {
@@ -570,6 +570,502 @@ export const catalogue = [
     ],
     "stock": 20,
     "sku": "NV-NK-030",
+    "badge": "New in",
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
+  },
+  {
+    "id": 30,
+    "form": "pendant",
+    "look": "statement",
+    "tones": [
+      "clear"
+    ],
+    "feature": {
+      "en": "two crystal tulips on a slider chain",
+      "hl": "slider chain ke dono siron pe crystal tulip",
+      "hi": "स्लाइडर चेन के दोनों सिरों पर क्रिस्टल ट्यूलिप"
+    },
+    "name": "The Tulip Lariat",
+    "category": "Necklaces",
+    "price": 149900,
+    "image": "nv-lariat",
+    "gallery": [
+      "nv-lariat",
+      "nv-lariat-model",
+      "nv-lariat-look",
+      "nv-lariat-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Slide it, style it, make it yours.",
+    "description": "A liquid snake chain that slips through a small gold slider and falls into two uneven tails, each ending in a crystal tulip. The back closes with an extender.",
+    "styleWith": "Deep necklines, an open-back dress or a plain silk saree.",
+    "slug": "tulip-lariat",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-031",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish with crystal accents"
+  },
+  {
+    "id": 31,
+    "form": "pendant",
+    "look": "statement",
+    "tones": [
+      "clear"
+    ],
+    "feature": {
+      "en": "polished gold discs and tiny crystals along the chain",
+      "hl": "poori chain pe chamakti gold discs aur chhote crystals",
+      "hi": "पूरी चेन पर चमकती गोल्ड डिस्क और छोटे क्रिस्टल"
+    },
+    "name": "The Sunlit Coin Necklace",
+    "category": "Necklaces",
+    "price": 149900,
+    "image": "nv-coin",
+    "gallery": [
+      "nv-coin",
+      "nv-coin-model",
+      "nv-coin-look",
+      "nv-coin-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Catches the light from every side.",
+    "description": "Six mirror-polished gold discs, growing larger towards the centre, alternate with tiny bezel-set crystals along a fine beaded chain. Comes with an extender.",
+    "styleWith": "A white shirt, a boat-neck blouse or a plain kurta.",
+    "slug": "sunlit-coin-necklace",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-032",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish with crystal accents"
+  },
+  {
+    "id": 32,
+    "form": "pendant",
+    "look": "statement",
+    "tones": [
+      "red",
+      "clear",
+      "pearl"
+    ],
+    "feature": {
+      "en": "a red enamel rose inside a sparkling heart",
+      "hl": "chamakte heart ke andar laal gulab",
+      "hi": "चमकते हार्ट के अंदर लाल गुलाब"
+    },
+    "name": "The Red Rose Heart Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-rose",
+    "gallery": [
+      "nv-rose",
+      "nv-rose-model",
+      "nv-rose-look",
+      "nv-rose-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "For the one who loves out loud.",
+    "description": "A glossy red enamel rose climbs through an open heart lined with sparkling stones and three little pearl-finish beads, on a gold-tone link chain.",
+    "styleWith": "A little black dress, an ivory saree or date-night red.",
+    "slug": "red-rose-heart-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-033",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish with enamel, crystal and pearl-finish accents"
+  },
+  {
+    "id": 33,
+    "form": "pendant",
+    "look": "statement",
+    "tones": [
+      "blue",
+      "clear"
+    ],
+    "feature": {
+      "en": "a ringed blue planet, a crescent and a butterfly",
+      "hl": "neela planet, chaand aur chhoti titli",
+      "hi": "नीला ग्रह, चाँद और छोटी तितली"
+    },
+    "name": "The Starlit Planet Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-galaxy",
+    "gallery": [
+      "nv-galaxy",
+      "nv-galaxy-model",
+      "nv-galaxy-look",
+      "nv-galaxy-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Your own small universe.",
+    "description": "A deep blue ringed planet, a gold crescent and a pink-stoned butterfly orbit together beneath a sparkling star.",
+    "styleWith": "Navy, black or soft lilac, day or night.",
+    "slug": "starlit-planet-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-034",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish with glass and crystal accents"
+  },
+  {
+    "id": 34,
+    "form": "pendant",
+    "look": "statement",
+    "tones": [
+      "aqua",
+      "pearl"
+    ],
+    "feature": {
+      "en": "a gold dragonfly on pink and teal enamel",
+      "hl": "pink aur teal enamel pe gold dragonfly",
+      "hi": "गुलाबी और टील इनेमल पर गोल्ड ड्रैगनफ्लाई"
+    },
+    "name": "The Dragonfly Pond Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-dragonfly",
+    "gallery": [
+      "nv-dragonfly",
+      "nv-dragonfly-model",
+      "nv-dragonfly-look",
+      "nv-dragonfly-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A quiet pond, painted in enamel.",
+    "description": "A gold dragonfly rests over a pebble of pink and teal enamel, with a pearl-finish stone, a scatter of crystals and a stone-set bail.",
+    "styleWith": "Pastel kurtas, white linen and summer dresses.",
+    "slug": "dragonfly-pond-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-035",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with enamel and crystal accents"
+  },
+  {
+    "id": 35,
+    "form": "pendant",
+    "look": "balanced",
+    "tones": [
+      "green",
+      "red"
+    ],
+    "feature": {
+      "en": "a colour-shifting teardrop crystal",
+      "hl": "rang badalta teardrop crystal",
+      "hi": "रंग बदलता टियरड्रॉप क्रिस्टल"
+    },
+    "name": "The Rainbow Drop Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-rainbow",
+    "gallery": [
+      "nv-rainbow",
+      "nv-rainbow-model",
+      "nv-rainbow-look",
+      "nv-rainbow-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Every colour, in one drop.",
+    "description": "A faceted teardrop crystal that shifts from green to violet to amber as it moves, held in a smooth gold frame.",
+    "styleWith": "Black, ivory or any solid colour that lets it shine.",
+    "slug": "rainbow-drop-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-036",
+    "badge": "Signature",
+    "material": "Stainless steel, gold-tone finish with glass crystal"
+  },
+  {
+    "id": 36,
+    "form": "pendant",
+    "look": "balanced",
+    "tones": [
+      "pearl",
+      "clear"
+    ],
+    "feature": {
+      "en": "a shell-finish heart above a ring with one bright crystal",
+      "hl": "seep jaise heart ke neeche ring aur bada crystal",
+      "hi": "सीप जैसे हार्ट के नीचे रिंग और बड़ा क्रिस्टल"
+    },
+    "name": "The Heart Halo Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-orbit",
+    "gallery": [
+      "nv-orbit",
+      "nv-orbit-model",
+      "nv-orbit-look",
+      "nv-orbit-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "A promise, on a chain.",
+    "description": "A shell-finish heart holds a double gold ring, with one large round crystal set at its edge.",
+    "styleWith": "Open collars, soft knits and evening dresses.",
+    "slug": "heart-halo-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "party",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-037",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with shell-finish and crystal accents"
+  },
+  {
+    "id": 37,
+    "form": "pendant",
+    "look": "balanced",
+    "tones": [
+      "clear"
+    ],
+    "feature": {
+      "en": "a sparkling V with a large round crystal",
+      "hl": "chamakta V aur uske neeche bada round crystal",
+      "hi": "चमकता V और उसके नीचे बड़ा गोल क्रिस्टल"
+    },
+    "name": "The V Solitaire Pendant",
+    "category": "Necklaces",
+    "price": 129900,
+    "image": "nv-vsol",
+    "gallery": [
+      "nv-vsol",
+      "nv-vsol-model",
+      "nv-vsol-look",
+      "nv-vsol-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "One letter. One bright stone.",
+    "description": "A stone-set V holds a round brilliant-cut crystal in a bold four-prong gold setting that looks just as good from the side.",
+    "styleWith": "A blazer, a V-neck or a cocktail dress.",
+    "slug": "v-solitaire-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "office",
+      "party",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-038",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with crystal accents"
+  },
+  {
+    "id": 38,
+    "form": "pendant",
+    "look": "subtle",
+    "tones": [
+      "green"
+    ],
+    "feature": {
+      "en": "a tiny tulip in deep green crystal",
+      "hl": "gehre hare crystal ka chhota tulip",
+      "hi": "गहरे हरे क्रिस्टल का छोटा ट्यूलिप"
+    },
+    "name": "The Green Tulip Pendant",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-tulip",
+    "gallery": [
+      "nv-tulip",
+      "nv-tulip-model",
+      "nv-tulip-look",
+      "nv-tulip-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Always in season.",
+    "description": "A small tulip with a deep green crystal bloom and two crystal leaves, on a fine gold-tone chain.",
+    "styleWith": "White shirts, ivory sarees and everyday kurtas.",
+    "slug": "green-tulip-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "festive"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-039",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with glass crystal"
+  },
+  {
+    "id": 39,
+    "form": "pendant",
+    "look": "subtle",
+    "tones": [
+      "clear"
+    ],
+    "feature": {
+      "en": "a faceted clear crystal heart on a fine chain",
+      "hl": "patli chain pe saaf chamakta crystal heart",
+      "hi": "पतली चेन पर साफ़ चमकता क्रिस्टल हार्ट"
+    },
+    "name": "The Icy Heart Pendant",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-clearheart",
+    "gallery": [
+      "nv-clearheart",
+      "nv-clearheart-model",
+      "nv-clearheart-look",
+      "nv-clearheart-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Clear about love.",
+    "description": "A faceted, crystal-clear heart held by slim gold prongs, resting directly on a fine chain.",
+    "styleWith": "Everyday tees, office shirts and date-night dresses.",
+    "slug": "icy-heart-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-040",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with crystal"
+  },
+  {
+    "id": 40,
+    "form": "pendant",
+    "look": "subtle",
+    "tones": [],
+    "feature": {
+      "en": "a smooth open gold heart on a beaded chain",
+      "hl": "beads wali chain pe khula gold heart",
+      "hi": "मोतियों वाली चेन पर खुला गोल्ड हार्ट"
+    },
+    "name": "The Sculpted Heart Necklace",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-openheart",
+    "gallery": [
+      "nv-openheart",
+      "nv-openheart-model",
+      "nv-openheart-look",
+      "nv-openheart-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "An open heart, always.",
+    "description": "A smooth, softly curved gold heart outline that sits in line with a fine chain dotted with polished beads.",
+    "styleWith": "Crew necks, open collars and layered chains.",
+    "slug": "sculpted-heart-necklace",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-041",
+    "badge": "New in",
+    "material": "Stainless steel, anti-tarnish gold-tone finish"
+  },
+  {
+    "id": 41,
+    "form": "pendant",
+    "look": "balanced",
+    "tones": [
+      "clear"
+    ],
+    "feature": {
+      "en": "a polished gold teardrop with one crystal",
+      "hl": "chikna gold teardrop aur ek crystal",
+      "hi": "चिकना गोल्ड टियरड्रॉप और एक क्रिस्टल"
+    },
+    "name": "The Golden Drop Pendant",
+    "category": "Necklaces",
+    "price": 109900,
+    "image": "nv-golddrop",
+    "gallery": [
+      "nv-golddrop",
+      "nv-golddrop-model",
+      "nv-golddrop-look",
+      "nv-golddrop-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Polished, with a single spark.",
+    "description": "A softly hollowed, mirror-polished gold teardrop with one round crystal near its base, on a sleek snake chain.",
+    "styleWith": "Monochrome outfits, blazers and plain silk.",
+    "slug": "golden-drop-pendant",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-042",
+    "badge": "New in",
+    "material": "Stainless steel, gold-tone finish with a crystal accent"
+  },
+  {
+    "id": 42,
+    "form": "pendant",
+    "look": "subtle",
+    "tones": [],
+    "feature": {
+      "en": "a smooth gold snake chain",
+      "hl": "chikni gold snake chain",
+      "hi": "चिकनी गोल्ड स्नेक चेन"
+    },
+    "name": "The Liquid Gold Chain",
+    "category": "Necklaces",
+    "price": 89900,
+    "image": "nv-snake",
+    "gallery": [
+      "nv-snake",
+      "nv-snake-model",
+      "nv-snake-look",
+      "nv-snake-close"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "The one you never take off.",
+    "description": "A smooth, fluid snake chain with a soft shine. Wear it alone or use it as the base for your layers.",
+    "styleWith": "Anything with a neckline, and any pendant you love.",
+    "slug": "liquid-gold-chain",
+    "finish": "Gold tone",
+    "occasions": [
+      "daily",
+      "office",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-NK-043",
     "badge": "New in",
     "material": "Stainless steel, anti-tarnish gold-tone finish"
   }

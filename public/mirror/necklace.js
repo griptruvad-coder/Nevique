@@ -1,6 +1,6 @@
 // Necklaces in Mirror Studio. Geometry comes from the face (chin, width, jaw contour) and,
 // when the shoulders are in view, from MediaPipe Pose (shoulder landmarks 11 and 12).
-// The chain is drawn (no photographed necklace cutouts exist yet), lit from the sampled
+// The chain is drawn (pendants are photographed cutouts, set by the studio as cfg.artImage), lit from the sampled
 // scene, shaded in the wearer's own skin tone, and passes behind the jaw, neck and hair.
 import { clamp } from './fit.js';
 import { shadowTone } from './render.js';
@@ -147,14 +147,15 @@ function chain(c, A, Q, B, w, beads, tone) {
     c.moveTo(A.x, A.y);
     c.quadraticCurveTo(Q.x, Q.y, B.x, B.y);
   };
-  // Fade both ends: that is where the chain turns behind the neck.
+  // Fade both ends as the chain rises behind the neck. Measured by height above the lowest point, so
+  // a turned head (one short side, one long) keeps both halves of the chain.
+  const M = lerp(A, B, 0.5),
+    low = lerp(M, Q, 0.5);
   const fade = (rgb, alpha = 1) => {
-    const g = c.createLinearGradient(A.x, A.y, B.x, B.y);
-    const col = (a) => `rgba(${rgb},${a * alpha})`;
-    g.addColorStop(0, col(0));
-    g.addColorStop(0.16, col(1));
-    g.addColorStop(0.84, col(1));
-    g.addColorStop(1, col(0));
+    const g = c.createLinearGradient(M.x, M.y, low.x, low.y);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(0.22, `rgba(${rgb},${alpha})`);
+    g.addColorStop(1, `rgba(${rgb},${alpha})`);
     return g;
   };
   c.lineCap = 'round';
@@ -201,6 +202,21 @@ function chain(c, A, Q, B, w, beads, tone) {
     }
 }
 
+// A cut-out of the real piece, hung from its top centre. width is a fraction of face width.
+function hang(ctx, img, x, y, width, scene, u) {
+  if (!img?.naturalWidth) return;
+  const w = u * width,
+    h = (w * img.naturalHeight) / img.naturalWidth;
+  ctx.save();
+  ctx.shadowColor = shadowTone(scene)(0.35);
+  ctx.shadowBlur = u * 0.03;
+  ctx.shadowOffsetY = u * 0.012;
+  ctx.drawImage(img, x - w / 2, y - u * 0.006, w, h);
+  ctx.restore();
+}
+// Charms spaced along the chain, mirrored about its lowest point: [distance from centre, width, which art].
+const STATIONS = [[0.14, 0.066, 'disc'], [0.21, 0.028, 'art'], [0.27, 0.058, 'disc'], [0.33, 0.028, 'art'], [0.38, 0.05, 'disc']];
+
 // Returns 1 when the necklace was drawn inside the frame, else 0.
 export function paintNecklace(ctx, w, h, pose, cfg, scene, mask, flip, scale = 1, offset = null) {
   ctx.clearRect(0, 0, w, h);
@@ -218,7 +234,15 @@ export function paintNecklace(ctx, w, h, pose, cfg, scene, mask, flip, scale = 1
       C = bottom(n, ch.len, offset);
     const Q = { x: 2 * C.x - (A.x + B.x) / 2, y: 2 * C.y - (A.y + B.y) / 2 };
     chain(ctx, A, Q, B, Math.max(1.3, u * 0.0085 * (ch.weight || 1)), ch.beads, tone);
-    if (ch.pendant && PENDANTS[ch.pendant]) {
+    if (cfg.artImage && ch === cfg.chains[cfg.chains.length - 1]) {
+      if (cfg.discImage)
+        for (const [d, wide, kind] of STATIONS)
+          for (const k of [0.5 - d, 0.5 + d])
+            hang(ctx, kind === 'disc' ? cfg.discImage : cfg.artImage,
+              (1 - k) * (1 - k) * A.x + 2 * (1 - k) * k * Q.x + k * k * B.x,
+              (1 - k) * (1 - k) * A.y + 2 * (1 - k) * k * Q.y + k * k * B.y, wide * scale, scene, u);
+      hang(ctx, cfg.artImage, C.x, C.y, (cfg.artWidth || 0.14) * scale, scene, u);
+    } else if (ch.pendant && PENDANTS[ch.pendant]) {
       ctx.save();
       ctx.translate(C.x, C.y);
       ctx.scale(scale, scale);
