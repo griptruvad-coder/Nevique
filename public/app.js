@@ -5,7 +5,7 @@ const arrow = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d
 const productUrl = id => slugs[id] + '.html';
 // Product photos are either local assets ("hero") or full image URLs (sample stock photography).
 // Raise PHOTO_V (and the one in scripts/seo.mjs) whenever product photos are replaced: browsers keep them for 7 days.
-const PHOTO_V = '?v=2';
+const PHOTO_V = '?v=3';
 const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg' + PHOTO_V;
 const PLACEHOLDER = 'assets/placeholder.svg';
 const imgFallback = '';
@@ -163,7 +163,7 @@ const FIT_FIELDS = {
   Necklaces: [['chainLength', 'Chain length'], ['extender', 'Extender'], ['pendantSize', 'Pendant size']]
 };
 // ---- Product page: four-photo gallery ----
-// Slot order: product → worn close-up → full look → detail. Roles come from the asset name suffix
+// Slot order: product → worn close-up → full look → detail. Necklaces open on the worn close-up instead. Roles come from the asset name suffix
 // (-model/-worn, -look, -detail/-close); empty slots fall back to the piece's other real photos (box, full chain).
 const SHOT_ROLES = [['worn', /-(model|worn)$/], ['look', /-look$/], ['detail', /-(detail|close)$/]];
 const SHOT_LABEL = {product: 'Product', worn: 'Worn', look: 'Full look', detail: 'Detail', box: 'In the gift box', more: 'Another view'};
@@ -174,7 +174,9 @@ function galleryShots(p) {
   const used = new Set([first]);
   for (const [role, re] of SHOT_ROLES) { const g = all.find(x => !used.has(x) && re.test(x)); if (g) { used.add(g); shots.push({src: `assets/${g}.jpg${PHOTO_V}`, role}); } }
   for (const g of all) { if (shots.length >= 4) break; if (!used.has(g)) { used.add(g); shots.push({src: `assets/${g}.jpg${PHOTO_V}`, role: /-box$/.test(g) ? 'box' : 'more'}); } }
-  return shots.slice(0, 4);
+  const top = shots.slice(0, 4);
+  if (p.category === 'Necklaces') top.sort((a, b) => (b.role === 'worn') - (a.role === 'worn'));
+  return top;
 }
 function galleryHtml(p) {
   const shots = galleryShots(p);

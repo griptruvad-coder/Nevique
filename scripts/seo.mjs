@@ -14,7 +14,7 @@ const today = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = p => /^https?:/.test(p) ? p : SITE + '/' + p.replace(/^\//, '');
 const rupees = paise => '₹' + (paise / 100).toLocaleString('en-IN');
-const PHOTO_V = '?v=2'; // keep in step with public/app.js
+const PHOTO_V = '?v=3'; // keep in step with public/app.js
 const imgOf = p => /^https:/.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
 const CONTACT_EMAIL = config.contactEmail;
 const GRIEVANCE_EMAIL = config.grievanceOfficer.email || CONTACT_EMAIL;
@@ -133,9 +133,11 @@ function page({headHtml, main, scripts = SCRIPTS}) {
 // ---------- Product pages ----------
 const DETAIL_ROWS = p => [['Material', p.material || config.material], ...(config.nickelFree ? [['Skin-friendly', 'Nickel-free']] : []), ...(config.hypoallergenic ? [['Skin-friendly', 'Hypoallergenic']] : []), ...(p.category === 'Rings' ? [['Fit', 'US sizes 6, 7 and 8']] : []), ['Wear it for', p.occasions.map(o => ({daily: 'Everyday', office: 'Office', party: 'Evenings', festive: 'Festive', wedding: 'Weddings'}[o] || o)).join(', ')]];
 function productMain(p) {
+  // Necklaces open on the worn photo, the same first slot as galleryShots() in public/app.js.
+  const worn = p.category === 'Necklaces' && (p.gallery || []).find(g => /-(model|worn)$/.test(g));
   const cat = CATEGORIES[p.category];
   return `<main id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${cat.file}">${p.category}</a> / <span aria-current="page">${esc(p.name)}</span></nav>` +
-    `<section class="section product-page" id="productPage" data-id="${p.id}"><div class="product-gallery"><img id="detailPhoto" src="${esc(imgOf(p) + PHOTO_V)}" alt="${esc(p.name)}, ${p.category.toLowerCase()} in a golden finish" width="1000" height="1250"></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}</div><h1>${esc(p.name)}</h1><div class="product-price">${p.mrp > p.price ? `<s class="mrp">${rupees(p.mrp)}</s>` : ''}<span class="now">${rupees(p.price)}</span>${p.mrp > p.price ? `<span class="off-badge">${Math.round((1 - p.price / p.mrp) * 100)}% OFF</span>` : ''}<small>Inclusive of all taxes</small></div><p class="material-note">${esc(config.materialNote)}</p>${p.tagline ? `<p class="product-tagline">${esc(p.tagline)}</p>` : ''}<p>${esc(p.description)}</p>${p.styleWith ? `<p class="style-with"><b>Style it with:</b> ${esc(p.styleWith)}</p>` : ''}<table class="spec-table">${DETAIL_ROWS(p).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>` +
+    `<section class="section product-page" id="productPage" data-id="${p.id}"><div class="product-gallery"><img id="detailPhoto" src="${esc((worn ? `assets/${worn}.jpg` : imgOf(p)) + PHOTO_V)}" alt="${esc(p.name)}${worn ? ' — worn' : `, ${p.category.toLowerCase()} in a golden finish`}" width="1000" height="1250"></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}</div><h1>${esc(p.name)}</h1><div class="product-price">${p.mrp > p.price ? `<s class="mrp">${rupees(p.mrp)}</s>` : ''}<span class="now">${rupees(p.price)}</span>${p.mrp > p.price ? `<span class="off-badge">${Math.round((1 - p.price / p.mrp) * 100)}% OFF</span>` : ''}<small>Inclusive of all taxes</small></div><p class="material-note">${esc(config.materialNote)}</p>${p.tagline ? `<p class="product-tagline">${esc(p.tagline)}</p>` : ''}<p>${esc(p.description)}</p>${p.styleWith ? `<p class="style-with"><b>Style it with:</b> ${esc(p.styleWith)}</p>` : ''}<table class="spec-table">${DETAIL_ROWS(p).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>` +
     `<section class="section pdp-extra" id="completeLook" hidden></section><section class="section reviews" id="reviews" data-id="${p.id}"></section><section class="section related"><div class="section-heading"><div><div class="eyebrow">BETTER TOGETHER</div><h2>Complete <em>the look.</em></h2></div><a href="${cat.file}">More ${p.category.toLowerCase()} →</a></div><div class="products" id="relatedProducts"></div></section><section class="section recent" id="recentlyViewed" hidden></section></main>`;
 }
 for (const p of catalogue) {
