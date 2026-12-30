@@ -100,7 +100,7 @@ Catalogue: Everyday Band description now reads "warm golden finish". Hosted D1 s
 
 Before launch:
 - The private-styling form is a preview: it only remembers the request on that browser and sends the number nowhere. Wire it to WhatsApp Business / a real endpoint and add consent wording before collecting numbers.
-- Do not describe pieces as gold, 18K or "high quality gold" unless the supplier confirms the metal and plating. Copy currently says "golden finish".
+- Never use the word "gold" in customer-facing copy (owner, 30 Dec 2026): say polished, warm-toned, or name the metal (stainless steel). Keep the "not precious metal" line.
 
 ## Edition 10: accounts + 12-piece sample catalogue
 Accounts

@@ -12,7 +12,8 @@ const escape = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').r
 const version = 'v1'; // Publish new filenames when changing art. Keep earlier URLs usable.
 
 function metadata(path, key, label, type = 'website') {
-  const relative = 'assets/social/' + key + '-' + version + '.jpg';
+  const v2 = 'assets/social/' + key + '-v2.jpg';
+  const relative = existsSync('public/' + v2) ? v2 : 'assets/social/' + key + '-' + version + '.jpg';
   if (!existsSync('public/' + relative)) throw Error('Missing preview: ' + relative);
   const image = absolute(relative);
   const alt = label + " — NEVIQUE. Don't imagine it. Wear it.";
@@ -37,10 +38,10 @@ function patch(file,tags) {
       .replace('</head>', () => tags + '</head>'));
   if (next !== html) writeFileSync(path,next);
 }
-patch('index.html',metadata('/','home','Gold-tone Doorknocker Drops on burgundy silk'));
+patch('index.html',metadata('/','home','Doorknocker Drops on burgundy silk'));
 for (const product of catalogue) {
   const file = product.slug + '.html';
-  const key = existsSync('public/assets/social/' + product.slug + '-' + version + '.jpg') ? product.slug : 'home';
+  const key = ['v2', version].some(v => existsSync('public/assets/social/' + product.slug + '-' + v + '.jpg')) ? product.slug : 'home';
   patch(file,metadata(file,key,key === 'home' ? 'Nevique jewellery' : product.name,'product'));
 }
 

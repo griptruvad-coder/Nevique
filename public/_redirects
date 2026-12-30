@@ -23,4 +23,11 @@
 /wrist-chain  /collection.html  301
 /heritage-bangles.html  /collection.html  301
 /heritage-bangles  /collection.html  301
+# Renamed pieces (30 Dec 2026)
+/golden-branch-drops.html  /blossom-branch-drops.html  301
+/golden-branch-drops  /blossom-branch-drops.html  301
+/golden-drop-pendant.html  /spark-drop-pendant.html  301
+/golden-drop-pendant  /spark-drop-pendant.html  301
+/liquid-gold-chain.html  /liquid-silk-chain.html  301
+/liquid-gold-chain  /liquid-silk-chain.html  301
 /api/*  https://nevique.onrender.com/api/:splat  200

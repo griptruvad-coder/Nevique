@@ -6,7 +6,7 @@ import {reply, createSession, parseBudget, detectLang} from '../public/nivi-styl
 
 const facets = JSON.parse(fs.readFileSync('public/catalogue.json', 'utf8'));
 const catalog = facets.pieces.map(p => ({...p, inStock: true}));
-const policy = {material: 'Stainless steel, anti-tarnish gold-tone finish', materialNote: 'not solid gold', hypoallergenic: true,
+const policy = {material: 'Stainless steel, anti-tarnish polished finish', materialNote: 'not precious metal', hypoallergenic: true,
   shippingLong: 'Shipping is free on every prepaid order across India.', dispatchNote: 'Orders are dispatched in 1–2 business days and usually arrive 3–5 business days later.', exchangeShort: '7-day exchange', whatsapp: '919958177554'};
 const byId = id => catalog.find(p => p.id === id);
 const picksOf = r => (r.messages.find(m => m.type === 'picks') || {items: []}).items.map(i => ({...byId(i.id), reason: i.reason}));
@@ -125,7 +125,7 @@ test('(5) every piece has a product page, and Try It On only where tryon.js has 
     assert.equal(p.tryOn, /\bart: 'assets\/tryon\//.test(line), p.slug);
     if (p.tryOn) assert.ok(fs.existsSync('public/' + line.match(/art: '([^']+)'/)[1]), p.slug + ' cut-out exists');
   }
-  assert.equal(facets.pieces.find(p => p.slug === 'filigree-bloom-drops').tryOn, false);
+  assert.equal(facets.pieces.find(p => p.slug === 'filigree-bloom-drops').tryOn, true);
   assert.deepEqual(facets.chapters.map(c => c.name), ['Earrings', 'Necklaces'], 'no empty chapters');
 });
 

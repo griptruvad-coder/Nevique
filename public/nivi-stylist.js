@@ -259,17 +259,17 @@ const L = {
   },
 };
 const WORD = {
-  en: {colour: {black: 'black', white: 'white', ivory: 'ivory', red: 'red', maroon: 'maroon', pink: 'pink', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', pastel: 'pastel', grey: 'grey', gold: 'gold', print: 'printed'},
+  en: {colour: {black: 'black', white: 'white', ivory: 'ivory', red: 'red', maroon: 'maroon', pink: 'pink', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', pastel: 'pastel', grey: 'grey', gold: 'champagne', print: 'printed'},
     outfit: {saree: 'saree', lehenga: 'lehenga', suit: 'suit', kurta: 'kurta', dress: 'dress', western: 'outfit', formal: 'formals'},
     occasion: {wedding: 'a wedding', festive: 'a festive day', party: 'an evening out', office: 'the office', daily: 'every day'},
     look: {subtle: 'subtle', balanced: '', statement: 'statement'}, cat: {Earrings: 'earrings', Necklaces: 'necklaces'}, piece: 'pieces',
     under: b => `under ${b}`, over: b => `above ${b}`, between: (a, b) => `between ${a} and ${b}`},
-  hl: {colour: {black: 'black', white: 'white', ivory: 'ivory', red: 'red', maroon: 'maroon', pink: 'pink', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', pastel: 'pastel', grey: 'grey', gold: 'gold', print: 'printed'},
+  hl: {colour: {black: 'black', white: 'white', ivory: 'ivory', red: 'red', maroon: 'maroon', pink: 'pink', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', pastel: 'pastel', grey: 'grey', gold: 'champagne', print: 'printed'},
     outfit: {saree: 'saree', lehenga: 'lehenga', suit: 'suit', kurta: 'kurta', dress: 'dress', western: 'outfit', formal: 'formals'},
     occasion: {wedding: 'shaadi', festive: 'tyohaar', party: 'party', office: 'office', daily: 'roz'},
     look: {subtle: 'halke', balanced: '', statement: 'statement'}, cat: {Earrings: 'earrings', Necklaces: 'necklace'}, piece: 'pieces',
     under: b => `${b} se kam me`, over: b => `${b} se upar`, between: (a, b) => `${a}–${b} me`},
-  hi: {colour: {black: 'काली', white: 'सफ़ेद', ivory: 'आइवरी', red: 'लाल', maroon: 'मरून', pink: 'गुलाबी', blue: 'नीली', green: 'हरी', yellow: 'पीली', orange: 'नारंगी', purple: 'बैंगनी', pastel: 'पेस्टल', grey: 'ग्रे', gold: 'सुनहरी', print: 'प्रिंटेड'},
+  hi: {colour: {black: 'काली', white: 'सफ़ेद', ivory: 'आइवरी', red: 'लाल', maroon: 'मरून', pink: 'गुलाबी', blue: 'नीली', green: 'हरी', yellow: 'पीली', orange: 'नारंगी', purple: 'बैंगनी', pastel: 'पेस्टल', grey: 'ग्रे', gold: 'शैम्पेन', print: 'प्रिंटेड'},
     outfit: {saree: 'साड़ी', lehenga: 'लहंगा', suit: 'सूट', kurta: 'कुर्ता', dress: 'ड्रेस', western: 'आउटफ़िट', formal: 'फ़ॉर्मल'},
     occasion: {wedding: 'शादी', festive: 'त्योहार', party: 'पार्टी', office: 'ऑफिस', daily: 'रोज़'},
     look: {subtle: 'हल्के', balanced: '', statement: 'बोल्ड'}, cat: {Earrings: 'ईयररिंग्स', Necklaces: 'नेकलेस'}, piece: 'पीस',
@@ -345,7 +345,7 @@ function reasonFor(p, why, s, lang) {
     if (why.includes('colour') && fit) return `${f} ${fit} के साथ खूब खिलेगा।`;
     if (look === 'subtle') return `${f} — हल्का और सलीकेदार${occ ? `, ${occ} के लिए सही` : ''}।`;
     if (look === 'statement') return `${f} — अकेला ही पूरा लुक बना देता है${occ ? `, ${occ} के लिए` : ''}।`;
-    if (why.includes('gold-on') && fit) return `${f}; सादा सुनहरा ${fit} पर साफ़ उभरता है।`;
+    if (why.includes('gold-on') && fit) return `${f}; सादा पॉलिश्ड ${fit} पर साफ़ उभरता है।`;
     if (s.flow === 'gift') return `${f} — ज़्यादातर कपड़ों के साथ चल जाता है, गिफ्ट के लिए आसान।`;
     if (occ) return `${f} — ${occ} के लिए बना है।`;
     return `${f}, आपके बजट में।`;
@@ -354,23 +354,23 @@ function reasonFor(p, why, s, lang) {
   return reasonEn(f, why, look, occ, fit, s);
 }
 function reasonHl(f, why, look, occ, fit, s) {
-  if (why.includes('tone') && !fit) return `${f}, bilkul ${s.tones.includes('gold') ? 'plain gold' : s.tones[0]} jaisa aapne bola${occ ? `, ${occ} ke liye` : ''}.`;
+  if (why.includes('tone') && !fit) return `${f}, bilkul ${s.tones.includes('gold') ? 'plain polished' : s.tones[0]} jaisa aapne bola${occ ? `, ${occ} ke liye` : ''}.`;
   {
     if (why.includes('colour') && fit) return `${f} ${fit} ke saath bahut khilega.`;
     if (look === 'subtle') return `${f}: halka aur classy${occ ? `, ${occ} ke liye perfect` : ''}.`;
     if (look === 'statement') return `${f}: akela hi poora look bana deta hai${occ ? `, ${occ} ke liye` : ''}.`;
-    if (why.includes('gold-on') && fit) return `${f}; plain gold ${fit} pe saaf ubharta hai.`;
+    if (why.includes('gold-on') && fit) return `${f}; plain polished metal ${fit} pe saaf ubharta hai.`;
     if (s.flow === 'gift') return `${f}: zyadatar outfits ke saath chal jaata hai, gift ke liye easy.`;
     if (occ) return `${f}: ${occ} ke liye bana hai.`;
     return `${f}, aapke budget me.`;
   }
 }
 function reasonEn(f, why, look, occ, fit, s) {
-  if (why.includes('tone') && !fit) return `${cap(f)}, just the ${s.tones.includes('gold') ? 'all-gold look' : s.tones[0] + ' you asked for'}${occ ? `, ${OCC_EN[s.occasion]}` : ''}.`;
+  if (why.includes('tone') && !fit) return `${cap(f)}, just the ${s.tones.includes('gold') ? 'plain polished look' : s.tones[0] + ' you asked for'}${occ ? `, ${OCC_EN[s.occasion]}` : ''}.`;
   if (why.includes('colour') && fit) return `${cap(f)} that stands out against ${article(fit)}.`;
   if (look === 'subtle') return `${cap(f)}: understated${occ ? ` enough for ${occ}` : ''}, still catches the light.`;
   if (look === 'statement') return `${cap(f)}: makes the look on its own${occ ? ` at ${occ}` : ''}.`;
-  if (why.includes('gold-on') && fit) return `${cap(f)}; plain gold reads clean against ${article(fit)}.`;
+  if (why.includes('gold-on') && fit) return `${cap(f)}; polished metal reads clean against ${article(fit)}.`;
   if (s.flow === 'gift') return `${cap(f)}: goes with most outfits, so it's an easy gift.`;
   if (occ) return `${cap(f)}, made for ${occ}.`;
   return `${cap(f)}, inside your budget.`;
@@ -566,7 +566,7 @@ export function tradeOff(a, b, lang = 'en') {
     if (!sameLook) lines.push(`${quiet.name} ज़्यादा हल्का और रोज़ पहनने लायक है; ${loud.name} ज़्यादा ध्यान खींचता है, ख़ास मौकों के लिए।`);
     else lines.push(`दोनों का लुक एक जैसा ${WORD.hi.look[a.look] || 'संतुलित'} है, फ़र्क डिज़ाइन में है।`);
     if (a.form !== b.form) { const st = a.form === 'stud' ? a : b.form === 'stud' ? b : null; if (st) lines.push(`${st.name} कान से सटा रहता है; दूसरा नीचे लटकता है और हिलता है।`); }
-    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} सादा सुनहरा है, हर रंग के साथ चलेगा; ${c.name} में रंगीन स्टोन है, कपड़ों से मिलाना होगा।`); }
+    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} सादा पॉलिश्ड है, हर रंग के साथ चलेगा; ${c.name} में रंगीन स्टोन है, कपड़ों से मिलाना होगा।`); }
     lines.push(diff ? `${cheaper.name} ${money(diff)} सस्ता है।` : 'दोनों का दाम बराबर है।');
     if (!sameLook) lines.push(`रोज़ के लिए ${quiet.name}; एक बड़े मौके के लिए ${loud.name}।`);
     else if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`हर कपड़े के लिए एक जोड़ी चाहिए तो ${g.name}; रंग पसंद है तो ${c.name}।`); }
@@ -575,7 +575,7 @@ export function tradeOff(a, b, lang = 'en') {
     if (!sameLook) lines.push(`${quiet.name} zyada halka hai, roz pehen sakte ho; ${loud.name} zyada dhyaan kheenchta hai, khaas mauke ke liye.`);
     else lines.push(`Dono ka look ek jaisa hai, farak design me hai.`);
     if (a.form !== b.form) { const st = a.form === 'stud' ? a : b.form === 'stud' ? b : null; if (st) lines.push(`${st.name} kaan se chipka rehta hai; doosra latakta hai aur move karta hai.`); }
-    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} plain gold hai, har rang ke saath chalega; ${c.name} me coloured stone hai, outfit se match karna padega.`); }
+    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} plain polished hai, har rang ke saath chalega; ${c.name} me coloured stone hai, outfit se match karna padega.`); }
     lines.push(diff ? `${cheaper.name} ${money(diff)} sasta hai.` : 'Dono ka price same hai.');
     if (!sameLook) lines.push(`Roz ke liye ${quiet.name}; ek bade occasion ke liye ${loud.name}.`);
     else if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`Har outfit ke liye ek pair chahiye to ${g.name}; rang pasand hai to ${c.name}.`); }
@@ -584,7 +584,7 @@ export function tradeOff(a, b, lang = 'en') {
     if (!sameLook) lines.push(`${quiet.name} is the quieter, wear-it-weekly choice; ${loud.name} makes more of a statement and earns its place at bigger occasions.`);
     else lines.push(`Both sit at the same level of drama, so this is about design rather than volume.`);
     if (a.form !== b.form) { const st = a.form === 'stud' ? a : b.form === 'stud' ? b : null; if (st) lines.push(`${st.name} sits close to the ear; the other hangs and moves when you do.`); }
-    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} is all gold, so it goes with any outfit; ${c.name} has a coloured stone you'll want to match to what you wear.`); }
+    if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`${g.name} is plain polished metal, so it goes with any outfit; ${c.name} has a coloured stone you'll want to match to what you wear.`); }
     lines.push(diff ? `${cheaper.name} costs ${money(diff)} less.` : 'They cost the same.');
     if (!sameLook) lines.push(`Pick ${quiet.name} if you'll reach for it often; pick ${loud.name} for one big day.`);
     else if (col(a).length !== col(b).length) { const g = col(a).length ? b : a, c = g === a ? b : a; lines.push(`Pick ${g.name} if you want one pair for everything; pick ${c.name} if you love the colour.`); }

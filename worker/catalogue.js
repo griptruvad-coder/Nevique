@@ -2,8 +2,8 @@
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
 // Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
 // Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
-// Every piece: stainless steel with an anti-tarnish gold-tone finish (not solid gold), hypoallergenic per the owner. Override `material` per piece if one differs.
-// TODO(owner): ids 12–42 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
+// Every piece: stainless steel with an anti-tarnish polished finish (not precious metal), hypoallergenic per the owner. Override `material` per piece if one differs.
+// TODO(owner): ids 12–44 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
 // Ids 0–11 (stock-photo samples) were retired in Dec 2026; seed() deactivates any product row not listed here.
 export const catalogue = [
   {
@@ -11,7 +11,7 @@ export const catalogue = [
     "form": "stud",
     "look": "statement",
     "tones": [],
-    "feature": {"en":"a five-petal polished gold bloom","hl":"paanch petals wala polished gold phool","hi":"पाँच पंखुड़ियों वाला चमकदार गोल्ड फूल"},
+    "feature": {"en":"a five-petal polished bloom","hl":"paanch petals wala polished phool","hi":"पाँच पंखुड़ियों वाला चमकदार फूल"},
     "name": "The Petal Bloom Studs",
     "category": "Earrings",
     "price": 129900,
@@ -24,10 +24,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Elegance in full bloom.",
-    "description": "Five beautifully curved petals come together in a luminous floral silhouette. The polished golden surface reflects light across each petal, bringing a touch of romance to modern dressing.",
+    "description": "Five beautifully curved petals come together in a luminous floral silhouette. The polished surface reflects light across each petal, bringing a touch of romance to modern dressing.",
     "styleWith": "A silk saree, floral dress or an elegant evening outfit.",
     "slug": "petal-bloom-studs",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -42,7 +42,7 @@ export const catalogue = [
     "form": "stud",
     "look": "statement",
     "tones": [],
-    "feature": {"en":"a rippled gold disc, half polished, half hammered","hl":"aadha polished, aadha hammered gold disc","hi":"आधी चमकदार, आधी हैमर्ड गोल्ड डिस्क"},
+    "feature": {"en":"a rippled disc, half polished, half hammered","hl":"aadha polished, aadha hammered disc","hi":"आधी चमकदार, आधी हैमर्ड डिस्क"},
     "name": "The Molten Disc Studs",
     "category": "Earrings",
     "price": 149900,
@@ -58,7 +58,7 @@ export const catalogue = [
     "description": "An expressive disc silhouette with contrasting polished and textured surfaces. Inspired by the organic appearance of molten metal, these earrings turn simplicity into something extraordinary.",
     "styleWith": "Neutral tailoring, monochrome outfits and clean necklines.",
     "slug": "molten-disc-studs",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -73,7 +73,7 @@ export const catalogue = [
     "form": "stud",
     "look": "balanced",
     "tones": [],
-    "feature": {"en":"two plump polished gold domes","hl":"do chikne gold domes","hi":"दो चिकने गोल्ड डोम"},
+    "feature": {"en":"two plump polished domes","hl":"do chikne domes","hi":"दो चिकने डोम"},
     "name": "The Twin Dome Studs",
     "category": "Earrings",
     "price": 119900,
@@ -89,7 +89,7 @@ export const catalogue = [
     "description": "Two rounded, polished forms create a bold yet beautifully balanced silhouette. A contemporary statement for days when your jewellery deserves to do the talking.",
     "styleWith": "Oversized shirts, structured blazers and minimal accessories.",
     "slug": "twin-dome-studs",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -104,7 +104,7 @@ export const catalogue = [
     "form": "drop",
     "look": "statement",
     "tones": [],
-    "feature": {"en":"a rounded gold tab with a swinging frame","hl":"gol gold tab ke neeche jhoolta frame","hi":"गोल गोल्ड टैब के नीचे झूलता फ्रेम"},
+    "feature": {"en":"a rounded tab with a swinging frame","hl":"gol tab ke neeche jhoolta frame","hi":"गोल टैब के नीचे झूलता फ्रेम"},
     "name": "The Doorknocker Drops",
     "category": "Earrings",
     "price": 159900,
@@ -117,10 +117,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Made to make an entrance.",
-    "description": "A sculptural frame suspended from a rounded golden top creates an expressive silhouette with graceful movement. A modern interpretation of vintage statement jewellery.",
+    "description": "A sculptural frame suspended from a rounded polished top creates an expressive silhouette with graceful movement. A modern interpretation of vintage statement jewellery.",
     "styleWith": "An off-shoulder dress, sleek bun or evening saree.",
     "slug": "doorknocker-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -135,7 +135,7 @@ export const catalogue = [
     "form": "stud",
     "look": "subtle",
     "tones": [],
-    "feature": {"en":"a small puffed gold heart","hl":"chhota sa phoola hua gold heart","hi":"छोटा सा फूला हुआ गोल्ड हार्ट"},
+    "feature": {"en":"a small puffed heart","hl":"chhota sa phoola hua heart","hi":"छोटा सा फूला हुआ हार्ट"},
     "name": "The Puffed Heart Studs",
     "category": "Earrings",
     "price": 99900,
@@ -148,10 +148,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A little love, just for you.",
-    "description": "Soft curves and a dimensional heart silhouette meet a radiant golden finish. Playful, romantic and unmistakably charming — a beautiful reminder that love begins with yourself.",
+    "description": "Soft curves and a dimensional heart silhouette meet a radiant polished finish. Playful, romantic and unmistakably charming — a beautiful reminder that love begins with yourself.",
     "styleWith": "A casual dress, soft knits or your favourite date-night outfit.",
     "slug": "puffed-heart-studs",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -166,7 +166,7 @@ export const catalogue = [
     "form": "stud",
     "look": "balanced",
     "tones": [],
-    "feature": {"en":"a hand-hammered gold rectangle","hl":"hammered texture wala gold rectangle","hi":"हैमर्ड टेक्सचर वाला गोल्ड रेक्टैंगल"},
+    "feature": {"en":"a hand-hammered rectangle","hl":"hammered texture wala rectangle","hi":"हैमर्ड टेक्सचर वाला रेक्टैंगल"},
     "name": "The Hammered Leaf Studs",
     "category": "Earrings",
     "price": 139900,
@@ -182,7 +182,7 @@ export const catalogue = [
     "description": "An organic silhouette with irregular edges and a beautifully textured surface. These expressive studs celebrate the beauty of unexpected details and individuality.",
     "styleWith": "Earthy tones, linen co-ords and minimalist evening wear.",
     "slug": "hammered-leaf-studs",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -197,7 +197,7 @@ export const catalogue = [
     "form": "drop",
     "look": "statement",
     "tones": ["aqua"],
-    "feature": {"en":"a gold hoop of aqua crystals and a mint blossom","hl":"aqua crystals aur mint phool wala gold hoop","hi":"एक्वा क्रिस्टल और मिंट फूल वाला गोल्ड हूप"},
+    "feature": {"en":"a hoop of aqua crystals and a mint blossom","hl":"aqua crystals aur mint phool wala hoop","hi":"एक्वा क्रिस्टल और मिंट फूल वाला हूप"},
     "name": "The Aqua Garden Drops",
     "category": "Earrings",
     "price": 149900,
@@ -210,10 +210,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A garden in full bloom.",
-    "description": "A hammered gold-tone hoop set with faceted aqua crystals, sparkling stones and a soft mint blossom, hung from a round crystal stud.",
+    "description": "A hammered hoop set with faceted aqua crystals, sparkling stones and a soft mint blossom, hung from a round crystal stud.",
     "styleWith": "A white kurta, a linen dress or a pastel saree.",
     "slug": "aqua-garden-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -222,28 +222,30 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-019",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal and enamel accents"
   },
   {
     "id": 19,
     "form": "drop",
     "look": "statement",
     "tones": ["pearl"],
-    "feature": {"en":"an open-wire gold flower with a pearl and trailing chains","hl":"pearl wala open-wire gold phool aur latakti chains","hi":"मोती वाला ओपन-वायर गोल्ड फूल और लटकती चेन"},
+    "feature": {"en":"an open-wire flower with a pearl and trailing chains","hl":"pearl wala open-wire phool aur latakti chains","hi":"मोती वाला ओपन-वायर फूल और लटकती चेन"},
     "name": "The Filigree Bloom Drops",
     "category": "Earrings",
     "price": 179900,
     "image": "nv-filigree",
     "gallery": [
       "nv-filigree",
+      "nv-filigree-model",
+      "nv-filigree-look",
       "nv-filigree-box"
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Light as a petal, impossible to miss.",
-    "description": "An open-wire gold flower with a pearl centre, trailing two fine chains of smaller blossoms that move as you do.",
+    "description": "An open-wire flower with a pearl centre, trailing two fine chains of smaller blossoms that move as you do.",
     "styleWith": "Hair swept up, a bare neckline and a festive drape.",
     "slug": "filigree-bloom-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "festive",
       "wedding",
@@ -252,14 +254,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-020",
     "badge": "Signature",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 20,
     "form": "drop",
     "look": "statement",
     "tones": ["green"],
-    "feature": {"en":"a faceted green crystal heart under a gold heart frame","hl":"gold frame ke neeche faceted green crystal heart","hi":"गोल्ड फ्रेम के नीचे हरा क्रिस्टल हार्ट"},
+    "feature": {"en":"a faceted green crystal heart under a heart frame","hl":"frame ke neeche faceted green crystal heart","hi":"फ्रेम के नीचे हरा क्रिस्टल हार्ट"},
     "name": "The Emerald Heart Drops",
     "category": "Earrings",
     "price": 139900,
@@ -272,10 +274,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A little romance in green.",
-    "description": "An open gold heart with a green crystal butterfly, a shell-finish flower and a tiny pearl, finished with a faceted green crystal heart.",
+    "description": "An open heart with a green crystal butterfly, a shell-finish flower and a tiny pearl, finished with a faceted green crystal heart.",
     "styleWith": "Ivory, black or deep green, worn with your hair tucked back.",
     "slug": "emerald-heart-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -284,7 +286,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-021",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal and enamel accents"
   },
   {
     "id": 21,
@@ -307,7 +309,7 @@ export const catalogue = [
     "description": "A cushion-cut aqua crystal stud above pearl-finish leaves, a shimmering shell flower and a matte mint blossom.",
     "styleWith": "Pastels, florals and a low bun.",
     "slug": "aqua-petal-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -316,14 +318,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-022",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal and enamel accents"
   },
   {
     "id": 22,
     "form": "drop",
     "look": "statement",
     "tones": ["blue"],
-    "feature": {"en":"a deep blue crystal heart under a gold heart frame","hl":"gold frame ke neeche gehra neela crystal heart","hi":"गोल्ड फ्रेम के नीचे गहरा नीला क्रिस्टल हार्ट"},
+    "feature": {"en":"a deep blue crystal heart under a heart frame","hl":"frame ke neeche gehra neela crystal heart","hi":"फ्रेम के नीचे गहरा नीला क्रिस्टल हार्ट"},
     "name": "The Sapphire Heart Drops",
     "category": "Earrings",
     "price": 139900,
@@ -336,10 +338,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Deep blue, lightly worn.",
-    "description": "An open gold heart with a blue crystal butterfly, a shell-finish flower and a pearl, finished with a faceted midnight-blue crystal heart.",
+    "description": "An open heart with a blue crystal butterfly, a shell-finish flower and a pearl, finished with a faceted midnight-blue crystal heart.",
     "styleWith": "Navy, white or silver-grey, for evenings out.",
     "slug": "sapphire-heart-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -348,14 +350,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-023",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with glass crystal and enamel accents"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal and enamel accents"
   },
   {
     "id": 23,
     "form": "drop",
     "look": "subtle",
     "tones": ["clear"],
-    "feature": {"en":"a slender gold vine with a small sparkling bow","hl":"patli gold bel aur chhota chamakta bow","hi":"पतली गोल्ड बेल और छोटा चमकता बो"},
+    "feature": {"en":"a slender vine with a small sparkling bow","hl":"patli bel aur chhota chamakta bow","hi":"पतली बेल और छोटा चमकता बो"},
     "name": "The Blossom Vine Drops",
     "category": "Earrings",
     "price": 119900,
@@ -368,10 +370,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Delicate, with a little sparkle.",
-    "description": "A gold flower stud with a sparkling stone bow, a slender vine and a tiny bezel-set stone at the end.",
+    "description": "A flower stud with a sparkling stone bow, a slender vine and a tiny bezel-set stone at the end.",
     "styleWith": "Office shirts, summer dresses and everyday kurtas.",
     "slug": "blossom-vine-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -380,28 +382,30 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-024",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 24,
     "form": "drop",
     "look": "statement",
     "tones": ["pearl"],
-    "feature": {"en":"two brushed gold flowers with pearl centres","hl":"pearl centre wale do brushed gold phool","hi":"मोती वाले दो ब्रश्ड गोल्ड फूल"},
+    "feature": {"en":"two brushed flowers with pearl centres","hl":"pearl centre wale do brushed phool","hi":"मोती वाले दो ब्रश्ड फूल"},
     "name": "The Pearl Petal Drops",
     "category": "Earrings",
     "price": 169900,
     "image": "nv-matte-flower",
     "gallery": [
       "nv-matte-flower",
+      "nv-matte-flower-model",
+      "nv-matte-flower-look",
       "nv-matte-flower-box"
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "The flower that steals the room.",
-    "description": "Two soft-brushed gold flowers, each with a pearl centre, one small and one large, for a bold floral statement.",
+    "description": "Two soft-brushed flowers, each with a pearl centre, one small and one large, for a bold floral statement.",
     "styleWith": "A solid colour outfit and nothing else at the neck.",
     "slug": "pearl-petal-drops",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -410,14 +414,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-025",
     "badge": "Signature",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 25,
     "form": "drop",
     "look": "balanced",
     "tones": ["clear"],
-    "feature": {"en":"an open gold teardrop with three swinging tassels","hl":"teen jhoolte tassels wala open gold teardrop","hi":"तीन झूलते टैसल वाला गोल्ड टियरड्रॉप"},
+    "feature": {"en":"an open teardrop with three swinging tassels","hl":"teen jhoolte tassels wala open teardrop","hi":"तीन झूलते टैसल वाला टियरड्रॉप"},
     "name": "The Teardrop Chandelier",
     "category": "Earrings",
     "price": 129900,
@@ -430,10 +434,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Movement in every step.",
-    "description": "An open teardrop frame with a sparkling stone at its heart and three wavy gold tassels that swing as you move.",
+    "description": "An open teardrop frame with a sparkling stone at its heart and three wavy tassels that swing as you move.",
     "styleWith": "Lehengas, sarees and festive suits.",
     "slug": "teardrop-chandelier",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "festive",
       "wedding",
@@ -442,15 +446,15 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-026",
     "badge": "Signature",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 26,
     "form": "drop",
     "look": "balanced",
     "tones": ["clear"],
-    "feature": {"en":"a cut-out branch of gold leaves with one sparkling stone","hl":"gold pattiyon ki daali aur ek chamakta stone","hi":"सुनहरी पत्तियों की डाली और एक चमकता स्टोन"},
-    "name": "The Golden Branch Drops",
+    "feature": {"en":"a cut-out branch of leaves with one sparkling stone","hl":"pattiyon ki daali aur ek chamakta stone","hi":"पत्तियों की डाली और एक चमकता स्टोन"},
+    "name": "The Blossom Branch Drops",
     "category": "Earrings",
     "price": 119900,
     "image": "nv-leaf-branch",
@@ -461,11 +465,11 @@ export const catalogue = [
       "nv-leaf-branch-box"
     ],
     "label": "THE NEVIQUE EDIT",
-    "tagline": "A branch from a golden garden.",
-    "description": "A cut-out branch of gold leaves with a small flower and a sparkling pear-cut stone, hung below a round stud and textured beads.",
+    "tagline": "A branch from a secret garden.",
+    "description": "A cut-out branch of leaves with a small flower and a sparkling pear-cut stone, hung below a round stud and textured beads.",
     "styleWith": "Earthy tones, cotton sarees and weekend dresses.",
-    "slug": "golden-branch-drops",
-    "finish": "Gold tone",
+    "slug": "blossom-branch-drops",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -474,7 +478,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-ER-027",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 27,
@@ -495,10 +499,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A small heart that says a lot.",
-    "description": "A faceted ruby-red stone heart on a fine gold-tone chain, with an extender so it sits just where you like it.",
+    "description": "A faceted ruby-red stone heart on a fine polished chain, with an extender so it sits just where you like it.",
     "styleWith": "Open necklines, everyday tees and date-night dresses.",
     "slug": "ruby-heart-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -507,14 +511,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-028",
     "badge": "Signature",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 28,
     "form": "pendant",
     "look": "statement",
     "tones": ["pearl", "clear"],
-    "feature": {"en":"a mother-of-pearl butterfly over a gold rose, ringed with crystals","hl":"gold gulab ke upar seep jaisi titli, chaaron taraf crystals","hi":"सुनहरे गुलाब के ऊपर सीप जैसी तितली, चारों ओर क्रिस्टल"},
+    "feature": {"en":"a mother-of-pearl butterfly over a rose, ringed with crystals","hl":"gulab ke upar seep jaisi titli, chaaron taraf crystals","hi":"गुलाब के ऊपर सीप जैसी तितली, चारों ओर क्रिस्टल"},
     "name": "The Butterfly Rose Pendant",
     "category": "Necklaces",
     "price": 129900,
@@ -527,10 +531,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Where the garden comes to rest.",
-    "description": "A pearly white butterfly sits at the top of an open gold ring set with four sparkling crystals, with a sculpted gold rose at its base. It hangs from a bold paperclip-link chain with an extender.",
+    "description": "A pearly white butterfly sits at the top of an open ring set with four sparkling crystals, with a sculpted rose at its base. It hangs from a bold paperclip-link chain with an extender.",
     "styleWith": "Pastel kurtas, summer dresses and a crisp white shirt.",
     "slug": "butterfly-rose-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -539,14 +543,14 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-029",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 29,
     "form": "pendant",
     "look": "subtle",
     "tones": ["green"],
-    "feature": {"en":"a glossy green heart framed in gold on a beaded chain","hl":"gold frame mein chamakta hara heart, beads wali chain","hi":"सुनहरे फ्रेम में चमकता हरा हार्ट, मोतियों वाली चेन"},
+    "feature": {"en":"a glossy green heart framed in a polished rim on a beaded chain","hl":"frame mein chamakta hara heart, beads wali chain","hi":"फ्रेम में चमकता हरा हार्ट, मोतियों वाली चेन"},
     "name": "The Evergreen Heart Pendant",
     "category": "Necklaces",
     "price": 109900,
@@ -559,10 +563,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Keep it close. Keep it green.",
-    "description": "A smooth, glossy green heart in a clean gold frame, hung on a fine snake chain dotted with tiny gold beads. Comes with an extender so you can set the length.",
+    "description": "A smooth, glossy green heart in a clean polished frame, hung on a fine snake chain dotted with tiny polished beads. Comes with an extender so you can set the length.",
     "styleWith": "White tees, ivory sarees and festive greens.",
     "slug": "evergreen-heart-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -571,7 +575,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-030",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 30,
@@ -597,10 +601,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Slide it, style it, make it yours.",
-    "description": "A liquid snake chain that slips through a small gold slider and falls into two uneven tails, each ending in a crystal tulip. The back closes with an extender.",
+    "description": "A liquid snake chain that slips through a small slider and falls into two uneven tails, each ending in a crystal tulip. The back closes with an extender.",
     "styleWith": "Deep necklines, an open-back dress or a plain silk saree.",
     "slug": "tulip-lariat",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -609,7 +613,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-031",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with crystal accents"
   },
   {
     "id": 31,
@@ -619,9 +623,9 @@ export const catalogue = [
       "clear"
     ],
     "feature": {
-      "en": "polished gold discs and tiny crystals along the chain",
-      "hl": "poori chain pe chamakti gold discs aur chhote crystals",
-      "hi": "पूरी चेन पर चमकती गोल्ड डिस्क और छोटे क्रिस्टल"
+      "en": "polished discs and tiny crystals along the chain",
+      "hl": "poori chain pe chamakti discs aur chhote crystals",
+      "hi": "पूरी चेन पर चमकती डिस्क और छोटे क्रिस्टल"
     },
     "name": "The Sunlit Coin Necklace",
     "category": "Necklaces",
@@ -635,10 +639,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Catches the light from every side.",
-    "description": "Six mirror-polished gold discs, growing larger towards the centre, alternate with tiny bezel-set crystals along a fine beaded chain. Comes with an extender.",
+    "description": "Six mirror-polished discs, growing larger towards the centre, alternate with tiny bezel-set crystals along a fine beaded chain. Comes with an extender.",
     "styleWith": "A white shirt, a boat-neck blouse or a plain kurta.",
     "slug": "sunlit-coin-necklace",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -647,7 +651,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-032",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with crystal accents"
   },
   {
     "id": 32,
@@ -675,10 +679,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "For the one who loves out loud.",
-    "description": "A glossy red enamel rose climbs through an open heart lined with sparkling stones and three little pearl-finish beads, on a gold-tone link chain.",
+    "description": "A glossy red enamel rose climbs through an open heart lined with sparkling stones and three little pearl-finish beads, on a polished link chain.",
     "styleWith": "A little black dress, an ivory saree or date-night red.",
     "slug": "red-rose-heart-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -687,7 +691,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-033",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with enamel, crystal and pearl-finish accents"
+    "material": "Stainless steel, anti-tarnish polished finish with enamel, crystal and pearl-finish accents"
   },
   {
     "id": 33,
@@ -714,10 +718,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Your own small universe.",
-    "description": "A deep blue ringed planet, a gold crescent and a pink-stoned butterfly orbit together beneath a sparkling star.",
+    "description": "A deep blue ringed planet, a crescent and a pink-stoned butterfly orbit together beneath a sparkling star.",
     "styleWith": "Navy, black or soft lilac, day or night.",
     "slug": "starlit-planet-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -726,7 +730,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-034",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with glass and crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with glass and crystal accents"
   },
   {
     "id": 34,
@@ -737,9 +741,9 @@ export const catalogue = [
       "pearl"
     ],
     "feature": {
-      "en": "a gold dragonfly on pink and teal enamel",
-      "hl": "pink aur teal enamel pe gold dragonfly",
-      "hi": "गुलाबी और टील इनेमल पर गोल्ड ड्रैगनफ्लाई"
+      "en": "a dragonfly on pink and teal enamel",
+      "hl": "pink aur teal enamel pe dragonfly",
+      "hi": "गुलाबी और टील इनेमल पर ड्रैगनफ्लाई"
     },
     "name": "The Dragonfly Pond Pendant",
     "category": "Necklaces",
@@ -753,10 +757,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A quiet pond, painted in enamel.",
-    "description": "A gold dragonfly rests over a pebble of pink and teal enamel, with a pearl-finish stone, a scatter of crystals and a stone-set bail.",
+    "description": "A sculpted dragonfly rests over a pebble of pink and teal enamel, with a pearl-finish stone, a scatter of crystals and a stone-set bail.",
     "styleWith": "Pastel kurtas, white linen and summer dresses.",
     "slug": "dragonfly-pond-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -765,7 +769,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-035",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with enamel and crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with enamel and crystal accents"
   },
   {
     "id": 35,
@@ -792,10 +796,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Every colour, in one drop.",
-    "description": "A faceted teardrop crystal that shifts from green to violet to amber as it moves, held in a smooth gold frame.",
+    "description": "A faceted teardrop crystal that shifts from green to violet to amber as it moves, held in a smooth polished frame.",
     "styleWith": "Black, ivory or any solid colour that lets it shine.",
     "slug": "rainbow-drop-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "party",
       "festive",
@@ -804,7 +808,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-036",
     "badge": "Signature",
-    "material": "Stainless steel, gold-tone finish with glass crystal"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal"
   },
   {
     "id": 36,
@@ -831,10 +835,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "A promise, on a chain.",
-    "description": "A shell-finish heart holds a double gold ring, with one large round crystal set at its edge.",
+    "description": "A shell-finish heart holds a double ring, with one large round crystal set at its edge.",
     "styleWith": "Open collars, soft knits and evening dresses.",
     "slug": "heart-halo-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "party",
@@ -843,7 +847,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-037",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with shell-finish and crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with shell-finish and crystal accents"
   },
   {
     "id": 37,
@@ -869,10 +873,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "One letter. One bright stone.",
-    "description": "A stone-set V holds a round brilliant-cut crystal in a bold four-prong gold setting that looks just as good from the side.",
+    "description": "A stone-set V holds a round brilliant-cut crystal in a bold four-prong setting that looks just as good from the side.",
     "styleWith": "A blazer, a V-neck or a cocktail dress.",
     "slug": "v-solitaire-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "office",
       "party",
@@ -881,7 +885,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-038",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with crystal accents"
+    "material": "Stainless steel, anti-tarnish polished finish with crystal accents"
   },
   {
     "id": 38,
@@ -907,10 +911,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Always in season.",
-    "description": "A small tulip with a deep green crystal bloom and two crystal leaves, on a fine gold-tone chain.",
+    "description": "A small tulip with a deep green crystal bloom and two crystal leaves, on a fine polished chain.",
     "styleWith": "White shirts, ivory sarees and everyday kurtas.",
     "slug": "green-tulip-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -919,7 +923,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-039",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with glass crystal"
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal"
   },
   {
     "id": 39,
@@ -945,10 +949,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Clear about love.",
-    "description": "A faceted, crystal-clear heart held by slim gold prongs, resting directly on a fine chain.",
+    "description": "A faceted, crystal-clear heart held by slim prongs, resting directly on a fine chain.",
     "styleWith": "Everyday tees, office shirts and date-night dresses.",
     "slug": "icy-heart-pendant",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -957,7 +961,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-040",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with crystal"
+    "material": "Stainless steel, anti-tarnish polished finish with crystal"
   },
   {
     "id": 40,
@@ -965,9 +969,9 @@ export const catalogue = [
     "look": "subtle",
     "tones": [],
     "feature": {
-      "en": "a smooth open gold heart on a beaded chain",
-      "hl": "beads wali chain pe khula gold heart",
-      "hi": "मोतियों वाली चेन पर खुला गोल्ड हार्ट"
+      "en": "a smooth open heart on a beaded chain",
+      "hl": "beads wali chain pe khula heart",
+      "hi": "मोतियों वाली चेन पर खुला हार्ट"
     },
     "name": "The Sculpted Heart Necklace",
     "category": "Necklaces",
@@ -981,10 +985,10 @@ export const catalogue = [
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "An open heart, always.",
-    "description": "A smooth, softly curved gold heart outline that sits in line with a fine chain dotted with polished beads.",
+    "description": "A smooth, softly curved heart outline that sits in line with a fine chain dotted with polished beads.",
     "styleWith": "Crew necks, open collars and layered chains.",
     "slug": "sculpted-heart-necklace",
-    "finish": "Gold tone",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -993,7 +997,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-041",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
   },
   {
     "id": 41,
@@ -1003,26 +1007,26 @@ export const catalogue = [
       "clear"
     ],
     "feature": {
-      "en": "a polished gold teardrop with one crystal",
-      "hl": "chikna gold teardrop aur ek crystal",
-      "hi": "चिकना गोल्ड टियरड्रॉप और एक क्रिस्टल"
+      "en": "a polished teardrop with one crystal",
+      "hl": "chikna teardrop aur ek crystal",
+      "hi": "चिकना टियरड्रॉप और एक क्रिस्टल"
     },
-    "name": "The Golden Drop Pendant",
+    "name": "The Spark Drop Pendant",
     "category": "Necklaces",
     "price": 109900,
-    "image": "nv-golddrop",
+    "image": "nv-sparkdrop",
     "gallery": [
-      "nv-golddrop",
-      "nv-golddrop-model",
-      "nv-golddrop-look",
-      "nv-golddrop-close"
+      "nv-sparkdrop",
+      "nv-sparkdrop-model",
+      "nv-sparkdrop-look",
+      "nv-sparkdrop-close"
     ],
     "label": "THE NEVIQUE EDIT",
     "tagline": "Polished, with a single spark.",
-    "description": "A softly hollowed, mirror-polished gold teardrop with one round crystal near its base, on a sleek snake chain.",
+    "description": "A softly hollowed, mirror-polished teardrop with one round crystal near its base, on a sleek snake chain.",
     "styleWith": "Monochrome outfits, blazers and plain silk.",
-    "slug": "golden-drop-pendant",
-    "finish": "Gold tone",
+    "slug": "spark-drop-pendant",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -1031,7 +1035,7 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-042",
     "badge": "New in",
-    "material": "Stainless steel, gold-tone finish with a crystal accent"
+    "material": "Stainless steel, anti-tarnish polished finish with a crystal accent"
   },
   {
     "id": 42,
@@ -1039,11 +1043,11 @@ export const catalogue = [
     "look": "subtle",
     "tones": [],
     "feature": {
-      "en": "a smooth gold snake chain",
-      "hl": "chikni gold snake chain",
-      "hi": "चिकनी गोल्ड स्नेक चेन"
+      "en": "a smooth snake chain",
+      "hl": "chikni snake chain",
+      "hi": "चिकनी स्नेक चेन"
     },
-    "name": "The Liquid Gold Chain",
+    "name": "The Liquid Silk Chain",
     "category": "Necklaces",
     "price": 89900,
     "image": "nv-snake",
@@ -1057,8 +1061,8 @@ export const catalogue = [
     "tagline": "The one you never take off.",
     "description": "A smooth, fluid snake chain with a soft shine. Wear it alone or use it as the base for your layers.",
     "styleWith": "Anything with a neckline, and any pendant you love.",
-    "slug": "liquid-gold-chain",
-    "finish": "Gold tone",
+    "slug": "liquid-silk-chain",
+    "finish": "Warm tone",
     "occasions": [
       "daily",
       "office",
@@ -1067,6 +1071,68 @@ export const catalogue = [
     "stock": 20,
     "sku": "NV-NK-043",
     "badge": "New in",
-    "material": "Stainless steel, anti-tarnish gold-tone finish"
+    "material": "Stainless steel, anti-tarnish polished finish"
+  },
+  {
+    "id": 43,
+    "form": "drop",
+    "look": "statement",
+    "tones": ["aqua"],
+    "feature": {"en":"a blue enamel orchid over a violet crystal flower","hl":"neela enamel orchid aur neeche violet crystal phool","hi":"नीला इनेमल ऑर्किड और नीचे बैंगनी क्रिस्टल फूल"},
+    "name": "The Orchid Prism Drops",
+    "category": "Earrings",
+    "price": 149900,
+    "image": "nv-orchid",
+    "gallery": [
+      "nv-orchid",
+      "nv-orchid-model",
+      "nv-orchid-look",
+      "nv-orchid-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "An orchid that holds the light.",
+    "description": "Layered enamel petals in mint, silver-blue and ocean blue, set with two aqua stones. Below them swings a faceted flower crystal that shifts from violet to sea green as you move.",
+    "styleWith": "A pastel saree, a navy dress or a plain white kurta.",
+    "slug": "orchid-prism-drops",
+    "finish": "Warm tone",
+    "occasions": [
+      "party",
+      "festive",
+      "wedding"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-044",
+    "badge": "New in",
+    "material": "Stainless steel, anti-tarnish polished finish with glass crystal and enamel accents"
+  },
+  {
+    "id": 44,
+    "form": "drop",
+    "look": "balanced",
+    "tones": [],
+    "feature": {"en":"a hinged hoop with two open ovals and a swinging starfish","hl":"hoop ke neeche do oval aur jhoolti starfish","hi":"हूप के नीचे दो ओवल और झूलती स्टारफ़िश"},
+    "name": "The Starfish Drops",
+    "category": "Earrings",
+    "price": 129900,
+    "image": "nv-starfish",
+    "gallery": [
+      "nv-starfish",
+      "nv-starfish-model",
+      "nv-starfish-look",
+      "nv-starfish-box"
+    ],
+    "label": "THE NEVIQUE EDIT",
+    "tagline": "Keep the seaside with you.",
+    "description": "A snug hinged hoop, two softly brushed open ovals and a little starfish at the end. Long, light-catching and always in motion.",
+    "styleWith": "Linen dresses, off-shoulder tops and holiday evenings.",
+    "slug": "starfish-drops",
+    "finish": "Warm tone",
+    "occasions": [
+      "daily",
+      "party"
+    ],
+    "stock": 20,
+    "sku": "NV-ER-045",
+    "badge": "New in"
   }
-].map(p => ({material: 'Stainless steel, anti-tarnish gold-tone finish', ...p}));
+].map(p => ({material: 'Stainless steel, anti-tarnish polished finish', ...p}));

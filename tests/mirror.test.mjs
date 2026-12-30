@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 test('every mapped earring points at a PNG cut-out', () => {
   const src = readFileSync('public/tryon.js', 'utf8');
   const entries = [...src.matchAll(/'([a-z-]+)': \{kind: 'earring'.*?art: '([^']+)'/g)];
-  assert.equal(entries.length, 13);
+  assert.equal(entries.length, 17);
   for (const [, slug, url] of entries) {
     assert.ok(catalogue.find((p) => p.slug === slug));
     assert.equal(readFileSync('public/' + url).toString('hex', 0, 8), '89504e470d0a1a0a');

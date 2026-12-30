@@ -14,7 +14,7 @@ const today = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = p => /^https?:/.test(p) ? p : SITE + '/' + p.replace(/^\//, '');
 const rupees = paise => '₹' + (paise / 100).toLocaleString('en-IN');
-const PHOTO_V = '?v=3'; // keep in step with public/app.js
+const PHOTO_V = '?v=4'; // keep in step with public/app.js
 const imgOf = p => /^https:/.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
 const CONTACT_EMAIL = config.contactEmail;
 const GRIEVANCE_EMAIL = config.grievanceOfficer.email || CONTACT_EMAIL;
@@ -32,19 +32,19 @@ const legalLine = () => [esc(config.businessName), esc(config.ownerLine), config
 const ldScript = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 export const CATEGORIES = {
-  Earrings: {file: 'earrings.html', singular: 'Earrings', title: 'Golden Earrings for Women — Hoops, Studs & Drops', h1: 'Earrings, <em>considered.</em>',
+  Earrings: {file: 'earrings.html', singular: 'Earrings', title: 'Earrings for Women — Hoops, Studs & Drops', h1: 'Earrings, <em>considered.</em>',
     intro: 'Hoops for the commute, studs for the boardroom and drops for the evening. Every pair is chosen to be worn often and kept for years.',
     seo: ['Finding the right pair', 'Start with how you live. Studs and small hoops sit close to the ear and stay comfortable from the first meeting to the last call. Sculpted drops add movement and light for dinners and celebrations. If you are building a collection, begin with one everyday pair and one pair for occasions, then add texture.'],
     faq: [['Which earrings can I wear every day?', 'Smaller hoops and studs are the easiest to wear daily. They are light, sit close to the ear and work with both work and weekend outfits.'], ['How should I store my earrings?', 'Keep each pair separately in a dry pouch or lined box, away from perfume and moisture. This keeps the finish bright and stops pieces scratching each other.']]},
-  Necklaces: {file: 'necklaces.html', singular: 'Necklace', title: 'Golden Necklaces & Pendants for Women', h1: 'Necklaces, <em>luminous.</em>',
+  Necklaces: {file: 'necklaces.html', singular: 'Necklace', title: 'Necklaces & Pendants for Women', h1: 'Necklaces, <em>luminous.</em>',
     intro: 'Fine chains to wear alone, pendants with a single flash of colour, and statement pieces for the moments that call for them.',
     seo: ['How to layer necklaces', 'Begin with a fine chain that sits just below the collarbone. Add a pendant a few centimetres lower, then finish with a longer or bolder piece. Keep the finishes consistent and let one piece lead.'],
     faq: [['What necklace length suits an open neckline?', 'Shorter chains and pendants that sit around the collarbone frame an open or V neckline best. Longer pieces work well over high necklines.'], ['Can I wear a pendant every day?', 'Yes. Choose a fine chain and a compact pendant, take it off before bathing or exercise, and wipe it with a soft cloth after wearing.']]},
-  Rings: {file: 'rings.html', singular: 'Ring', title: 'Golden Rings for Women — Bands, Signets & Statement Rings', h1: 'Rings, <em>your signature.</em>',
+  Rings: {file: 'rings.html', singular: 'Ring', title: 'Rings for Women — Bands, Signets & Statement Rings', h1: 'Rings, <em>your signature.</em>',
     intro: 'Clean bands to stack, a modern signet to make your own and detailed rings for the days worth remembering.',
     seo: ['Finding your ring size', 'Measure a ring that already fits the finger you plan to wear it on, then compare its inside diameter with our size guide. Fingers are slightly larger in the evening and in warm weather, so measure then for the most comfortable fit.'],
     faq: [['How do I find my ring size?', 'Use the size guide on our care page. Measure the inside diameter of a ring that already fits, or ask our stylist on WhatsApp for help.'], ['Can I stack different rings?', 'Yes. Pair a plain band with one textured or detailed ring, and keep the finish consistent for a polished stack.']]},
-  Bracelets: {file: 'bracelets.html', singular: 'Bracelet', title: 'Golden Bracelets & Bangles for Women', h1: 'Bracelets, <em>stacked.</em>',
+  Bracelets: {file: 'bracelets.html', singular: 'Bracelet', title: 'Bracelets & Bangles for Women', h1: 'Bracelets, <em>stacked.</em>',
     intro: 'Delicate chains that catch the light, sculpted links and festive bangles made for celebrations.',
     seo: ['Building a wrist stack', 'Pair one structured piece, such as a bangle or link bracelet, with a finer chain. Wear the stack on the wrist without a watch, or let a single bracelet sit beside your watch for an understated look.'],
     faq: [['Bracelet or bangle — which is right for me?', 'Bracelets with a clasp sit closer to the wrist and suit everyday wear. Bangles slide on and make more of a statement, especially in a stack for festive occasions.'], ['How do I keep bracelets looking new?', 'Take them off before washing your hands or applying lotion, and store them flat in a lined box.']]}
@@ -55,25 +55,25 @@ export const HOME_FAQ = [
   ['How do I care for my jewellery?', 'Put it on last and take it off first. Keep it away from perfume, lotion and water, wipe it with a soft cloth after wearing and store each piece separately in a dry pouch or lined box.'],
   ['Do you offer gift packaging?', 'Every piece is presented in the ivory NEVIQUE box. You can add a handwritten note when you place your order.'],
   ['Can someone help me choose?', 'Yes. Request private styling and a NEVIQUE stylist will suggest three pieces for your occasion, outfit or the person you are buying for.'],
-  ['Will it irritate sensitive ears?', 'NEVIQUE pieces are hypoallergenic stainless steel with an anti-tarnish gold-tone finish.'],
+  ['Will it irritate sensitive ears?', 'NEVIQUE pieces are hypoallergenic stainless steel with an anti-tarnish polished finish.'],
   ['What is your returns policy?', 'We offer a 7-day exchange: request it within 7 days of delivery for an unused piece in its original box, and swap it for another piece. We do not give refunds for a change of mind. If a piece arrives damaged, defective or wrong, we replace it free, or refund you in full if a replacement is out of stock.'],
   ['How much is shipping?', SHIP.long + ' ' + DISPATCH_NOTE],
-  ['Is NEVIQUE jewellery real gold?', `No. NEVIQUE pieces are fashion jewellery: ${config.material.charAt(0).toLowerCase() + config.material.slice(1)}. They are not solid gold and are not sold as precious metal.`]
+  ['What is NEVIQUE jewellery made of?', `NEVIQUE pieces are fashion jewellery: ${config.material.charAt(0).toLowerCase() + config.material.slice(1)}. They are not made of, or sold as, precious metal.`]
 ];
 
-const productTitle = p => `${p.name} — Golden ${CATEGORIES[p.category].singular} for Women | ${BRAND}`;
-const productDesc = p => `${p.description} ${rupees(p.price)}. Gold-tone brass, presented in the ivory ${BRAND} gift box.`.slice(0, 300);
+const productTitle = p => `${p.name} — ${CATEGORIES[p.category].singular} for Women | ${BRAND}`;
+const productDesc = p => `${p.description} ${rupees(p.price)}. Stainless steel with an anti-tarnish finish, presented in the ivory ${BRAND} gift box.`.slice(0, 300);
 
 const PAGES = {
-  'index.html': {title: `${BRAND} — ${config.tagline} | Golden Jewellery for Women`, desc: `${BRAND} designs golden earrings and necklaces to be worn every day and kept for years. Gift-boxed, with private styling on WhatsApp.`, path: '', priority: '1.0'},
-  'collection.html': {title: `The Collection — Earrings & Necklaces | ${BRAND}`, desc: `Explore every ${BRAND} piece: golden earrings and necklaces for everyday wear, evenings and celebrations.`, priority: '0.9'},
+  'index.html': {title: `${BRAND} — ${config.tagline} | Earrings & Necklaces for Women`, desc: `${BRAND} designs earrings and necklaces to be worn every day and kept for years. Gift-boxed, with private styling on WhatsApp.`, path: '', priority: '1.0'},
+  'collection.html': {title: `The Collection — Earrings & Necklaces | ${BRAND}`, desc: `Explore every ${BRAND} piece: earrings and necklaces for everyday wear, evenings and celebrations.`, priority: '0.9'},
   'gifting.html': {title: `Jewellery Gifts for Her — The Gift Edit | ${BRAND}`, desc: 'Thoughtful jewellery gifts, presented in the ivory NEVIQUE box with a handwritten note. Find a piece for birthdays, anniversaries and celebrations.', priority: '0.8'},
-  'edit.html': {title: `The Golden Hour Edit | ${BRAND}`, desc: 'Warm gold, considered shapes. A curated edit of NEVIQUE pieces for long evenings and slow weekends.', priority: '0.7'},
-  'story.html': {title: `Our Story — Dr Neena Katoch & ${BRAND}`, desc: `How Dr Neena Katoch brought healing and creativity together to found ${BRAND}: gold-tone stainless steel jewellery, designed in New Delhi and crafted with heart.`, priority: '0.6'},
-  'catalogue.html': {title: `The Signature Catalogue — Every Piece, Every Chapter | ${BRAND}`, desc: `Browse the ${BRAND} catalogue: golden earrings and necklaces chapter by chapter, with prices and the moments each piece is made for.`, priority: '0.85', generated: true},
+  'edit.html': {title: `The Sunset Edit | ${BRAND}`, desc: 'Warm light, considered shapes. A curated edit of NEVIQUE pieces for long evenings and slow weekends.', priority: '0.7'},
+  'story.html': {title: `Our Story — Dr Neena Katoch & ${BRAND}`, desc: `How Dr Neena Katoch brought healing and creativity together to found ${BRAND}: stainless steel jewellery, designed in New Delhi and crafted with heart.`, priority: '0.6'},
+  'catalogue.html': {title: `The Signature Catalogue — Every Piece, Every Chapter | ${BRAND}`, desc: `Browse the ${BRAND} catalogue: earrings and necklaces chapter by chapter, with prices and the moments each piece is made for.`, priority: '0.85', generated: true},
   'stylist.html': {title: `Personal Jewellery Stylist | ${BRAND}`, desc: 'Tell us the occasion and your style. The NEVIQUE stylist suggests pieces and complete pairings from the collection.', priority: '0.6'},
   'care.html': {title: `Jewellery Care & FAQs | ${BRAND}`, desc: 'How to care for your NEVIQUE jewellery and get answers before you shop.', priority: '0.5'},
-  'export.html': {title: `Export & Wholesale — Handcrafted Brass Jewellery from India | ${BRAND}`, desc: `${BRAND} supplies handcrafted brass earrings, rings and bracelets with a gold-tone finish to retailers, boutiques and brands. Send a wholesale or export enquiry.`, priority: '0.7'},
+  'export.html': {title: `Export & Wholesale — Handcrafted Brass Jewellery from India | ${BRAND}`, desc: `${BRAND} supplies handcrafted brass earrings, rings and bracelets with a polished finish to retailers, boutiques and brands. Send a wholesale or export enquiry.`, priority: '0.7'},
   'contact.html': {title: `Contact Us | ${BRAND}`, desc: `Get in touch with ${BRAND} for help with pieces, sizing, gifting and orders.`, priority: '0.4'},
   'shipping.html': {title: `Shipping & Delivery | ${BRAND}`, desc: `Dispatch in 1–2 business days, delivery in 3–5 days across India, cash on delivery and order tracking for ${BRAND} orders.`, priority: '0.3'},
   'refund.html': {title: `Returns, Exchange & Cancellation | ${BRAND}`, desc: `7-day exchange, free replacement for damaged or wrong items, cancellations and refunds for ${BRAND} orders.`, priority: '0.3'},
@@ -83,7 +83,7 @@ const PAGES = {
   'checkout.html': {title: `Your Bag | ${BRAND}`, desc: `Review your ${BRAND} bag, add delivery details and a handwritten gift note.`, noindex: true},
   'signin.html': {title: `Sign In or Create an Account | ${BRAND}`, desc: `Sign in to ${BRAND} to keep your bag, wishlist and orders on every device.`, noindex: true},
   'admin.html': {title: `Store Admin | ${BRAND}`, desc: `Orders, subscribers and reviews for the ${BRAND} store team.`, noindex: true},
-  '404.html': {title: `Page Not Found | ${BRAND}`, desc: `This page could not be found. Explore golden earrings and necklaces from ${BRAND}.`, noindex: true}
+  '404.html': {title: `Page Not Found | ${BRAND}`, desc: `This page could not be found. Explore earrings and necklaces from ${BRAND}.`, noindex: true}
 };
 
 function head({title, desc, path, image = config.ogImage, type = 'website', noindex = false, ld = [], fonts = '', css = []}) {
@@ -117,8 +117,8 @@ const footer = () => {
     `<div class="footer-grid"><div class="footer-brand"><a href="index.html" class="wordmark"><img src="assets/logo.svg" alt="${BRAND}" width="1147" height="473" loading="lazy"></a><p>Made to be worn. Every day.</p></div>` +
     `<div><h3>Shop</h3>${cats.map(([c, m]) => `<a href="${m.file}">${c}</a>`).join('')}<a href="collection.html">All jewellery</a><a href="catalogue.html">The catalogue</a><a href="gifting.html">Gifting</a></div>` +
     `<div><h3>Client care</h3><a href="contact.html">Contact us</a><a href="stylist.html">Personal styling</a><a href="care.html">Jewellery care</a><a href="shipping.html">Shipping & delivery</a><a href="refund.html">Returns & exchange</a><a href="account.html">Track your order</a></div>` +
-    `<div><h3>${BRAND}</h3><a href="story.html">Our story</a><a href="export.html">Export & wholesale</a><a href="edit.html">The golden hour edit</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms & conditions</a>${config.ga4Id || config.metaPixelId ? '<a href="#" data-consent-open>Cookie preferences</a>' : ''}</div></div>` +
-    `<nav class="popular" aria-label="Popular searches"><h3>Popular searches</h3><p>${catalogue.map(p => `<a href="${p.slug}.html">${esc(p.name.replace(/^The /, ''))}</a>`).join('')}<a href="earrings.html">Golden drop earrings</a><a href="necklaces.html">Pendant necklaces</a><a href="gifting.html">Jewellery gifts for her</a></p></nav>` +
+    `<div><h3>${BRAND}</h3><a href="story.html">Our story</a><a href="export.html">Export & wholesale</a><a href="edit.html">The sunset edit</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms & conditions</a>${config.ga4Id || config.metaPixelId ? '<a href="#" data-consent-open>Cookie preferences</a>' : ''}</div></div>` +
+    `<nav class="popular" aria-label="Popular searches"><h3>Popular searches</h3><p>${catalogue.map(p => `<a href="${p.slug}.html">${esc(p.name.replace(/^The /, ''))}</a>`).join('')}<a href="earrings.html">Drop earrings</a><a href="necklaces.html">Pendant necklaces</a><a href="gifting.html">Jewellery gifts for her</a></p></nav>` +
     `<div class="footer-bar"><div class="social-links">${SOCIAL.map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${name}">${SOCIAL_ICONS[name]}</a>`).join('')}<a href="contact.html#whatsapp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.2A8.5 8.5 0 1 1 20 11.5Z"/><path d="m8 7 2 3-1 1c1 2 2 3 4 4l1-1 3 2c-1 3-4 2-7 0S5 9 8 7Z"/></svg></a><a href="mailto:${esc(CONTACT_EMAIL)}" aria-label="Email ${esc(CONTACT_EMAIL)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} ${BRAND} · All rights reserved</span><span>INDIA · INR ₹</span></div><p class="footer-legal">${legalLine()}</p></div></footer>`;
 };
 
@@ -137,7 +137,7 @@ function productMain(p) {
   const worn = p.category === 'Necklaces' && (p.gallery || []).find(g => /-(model|worn)$/.test(g));
   const cat = CATEGORIES[p.category];
   return `<main id="main"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="${cat.file}">${p.category}</a> / <span aria-current="page">${esc(p.name)}</span></nav>` +
-    `<section class="section product-page" id="productPage" data-id="${p.id}"><div class="product-gallery"><img id="detailPhoto" src="${esc((worn ? `assets/${worn}.jpg` : imgOf(p)) + PHOTO_V)}" alt="${esc(p.name)}${worn ? ' — worn' : `, ${p.category.toLowerCase()} in a golden finish`}" width="1000" height="1250"></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}</div><h1>${esc(p.name)}</h1><div class="product-price">${p.mrp > p.price ? `<s class="mrp">${rupees(p.mrp)}</s>` : ''}<span class="now">${rupees(p.price)}</span>${p.mrp > p.price ? `<span class="off-badge">${Math.round((1 - p.price / p.mrp) * 100)}% OFF</span>` : ''}<small>Inclusive of all taxes</small></div><p class="material-note">${esc(config.materialNote)}</p>${p.tagline ? `<p class="product-tagline">${esc(p.tagline)}</p>` : ''}<p>${esc(p.description)}</p>${p.styleWith ? `<p class="style-with"><b>Style it with:</b> ${esc(p.styleWith)}</p>` : ''}<table class="spec-table">${DETAIL_ROWS(p).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>` +
+    `<section class="section product-page" id="productPage" data-id="${p.id}"><div class="product-gallery"><img id="detailPhoto" src="${esc((worn ? `assets/${worn}.jpg` : imgOf(p)) + PHOTO_V)}" alt="${esc(p.name)}${worn ? ' — worn' : `, ${p.category.toLowerCase()} in a polished finish`}" width="1000" height="1250"></div><div class="product-copy"><div class="eyebrow">${p.category.toUpperCase()}</div><h1>${esc(p.name)}</h1><div class="product-price">${p.mrp > p.price ? `<s class="mrp">${rupees(p.mrp)}</s>` : ''}<span class="now">${rupees(p.price)}</span>${p.mrp > p.price ? `<span class="off-badge">${Math.round((1 - p.price / p.mrp) * 100)}% OFF</span>` : ''}<small>Inclusive of all taxes</small></div><p class="material-note">${esc(config.materialNote)}</p>${p.tagline ? `<p class="product-tagline">${esc(p.tagline)}</p>` : ''}<p>${esc(p.description)}</p>${p.styleWith ? `<p class="style-with"><b>Style it with:</b> ${esc(p.styleWith)}</p>` : ''}<table class="spec-table">${DETAIL_ROWS(p).map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>` +
     `<section class="section pdp-extra" id="completeLook" hidden></section><section class="section reviews" id="reviews" data-id="${p.id}"></section><section class="section related"><div class="section-heading"><div><div class="eyebrow">BETTER TOGETHER</div><h2>Complete <em>the look.</em></h2></div><a href="${cat.file}">More ${p.category.toLowerCase()} →</a></div><div class="products" id="relatedProducts"></div></section><section class="section recent" id="recentlyViewed" hidden></section></main>`;
 }
 for (const p of catalogue) {
@@ -179,7 +179,7 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
   const chaptersHtml = chapters.filter(ch => ch.items.length).map(ch => `<section class="cat-chapter" id="${ch.id}" aria-labelledby="ch-${ch.id}"><div class="cat-chapter-head"><span class="cat-roman" aria-hidden="true">${ch.roman}</span><div><div class="eyebrow">CHAPTER ${ch.roman} · ${pad(ch.items.length)} PIECES</div><h2 id="ch-${ch.id}">${ch.c.h1}</h2><p>${esc(ch.c.intro)}</p></div>${niviSvg('nivi nivi-peek')}</div><div class="cat-grid">${ch.items.map(pieceHtml).join('')}</div></section>`).join('');
   const usedOcc = Object.keys(OCC).filter(o => catalogue.some(p => p.occasions.includes(o)));
   const main = `<main id="main" class="catalogue-page">` +
-    `<section class="cat-cover"><div class="cat-cover-copy"><div class="eyebrow">THE ${BRAND} CATALOGUE · VOL. 01 · ${new Date().getFullYear()}</div><h1>The Signature <em>Catalogue.</em></h1><p>${catalogue.length} pieces, ${chapters.length} chapters. Golden finishes made to be worn every day and kept for years.</p><div class="cat-actions"><a class="cta light" href="#contents">Begin browsing <span>↓</span></a><button class="cat-print" type="button" id="catPrint">Save as PDF</button></div></div>` +
+    `<section class="cat-cover"><div class="cat-cover-copy"><div class="eyebrow">THE ${BRAND} CATALOGUE · VOL. 01 · ${new Date().getFullYear()}</div><h1>The Signature <em>Catalogue.</em></h1><p>${catalogue.length} pieces, ${chapters.length} chapters. Polished finishes made to be worn every day and kept for years.</p><div class="cat-actions"><a class="cta light" href="#contents">Begin browsing <span>↓</span></a><button class="cat-print" type="button" id="catPrint">Save as PDF</button></div></div>` +
     `<div class="cat-cover-buddy"><p class="nivi-say">Hi, I'm Nivi! Let me show you around ✨</p>${niviSvg('nivi nivi-xl')}<span class="nivi-shadow" aria-hidden="true"></span></div></section>` +
     `<nav class="cat-contents" id="contents" aria-label="Catalogue chapters"><div class="eyebrow">CONTENTS</div><ol>${chapters.filter(ch => ch.items.length).map(ch => `<li><a href="#${ch.id}"><span class="cat-roman">${ch.roman}</span><span>${ch.name}</span><small>${pad(ch.items.length)} pieces</small><span aria-hidden="true">→</span></a></li>`).join('')}</ol></nav>` +
     `<div class="cat-filter" role="group" aria-label="Filter the catalogue by moment"><button type="button" class="active" data-occ="all" aria-pressed="true">All moments</button>${usedOcc.map(o => `<button type="button" data-occ="${o}" aria-pressed="false">${OCC[o]}</button>`).join('')}</div><p class="cat-count" id="catCount" role="status"></p>` +

@@ -17,14 +17,16 @@
     'puffed-heart-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/heart.png', artWidth: .13, artTop: .45},
     'hammered-leaf-studs': {kind: 'earring', draw: 'stud', art: 'assets/tryon/crumple.png', artWidth: .15, artTop: .45},
     'aqua-garden-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/teal-circle.png', artWidth: .2, artTop: .04},
-    'filigree-bloom-drops': {kind: 'earring', draw: 'drop'},
+    'filigree-bloom-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/filigree.png', artWidth: .2, artTop: .2},
+    'orchid-prism-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/orchid.png', artWidth: .18, artTop: .14},
+    'starfish-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/starfish.png', artWidth: .085, artTop: .03},
     'emerald-heart-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/green-heart.png', artWidth: .17, artTop: .04},
     'aqua-petal-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/teal-square.png', artWidth: .12, artTop: .03},
     'sapphire-heart-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/blue-heart.png', artWidth: .17, artTop: .04},
     'blossom-vine-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/cz-vine.png', artWidth: .1, artTop: .04},
-    'pearl-petal-drops': {kind: 'earring', draw: 'drop'},
+    'pearl-petal-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/matte-flower.png', artWidth: .19, artTop: .12},
     'teardrop-chandelier': {kind: 'earring', draw: 'drop', art: 'assets/tryon/chandelier.png', artWidth: .15, artTop: .03},
-    'golden-branch-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/leaf-branch.png', artWidth: .13, artTop: .04},
+    'blossom-branch-drops': {kind: 'earring', draw: 'drop', art: 'assets/tryon/leaf-branch.png', artWidth: .115, artTop: .04},
     'ruby-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/ruby-heart.png', artWidth: .09},
     'butterfly-rose-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/butterfly-rose.png', artWidth: .16},
     'evergreen-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-pendant.png', artWidth: .12},
@@ -37,10 +39,10 @@
     'green-tulip-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/green-tulip-pendant.png', artWidth: 0.1},
     'icy-heart-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/icy-heart-pendant.png', artWidth: 0.155},
     'sculpted-heart-necklace': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/sculpted-heart-necklace.png', artWidth: 0.19},
-    'golden-drop-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/golden-drop-pendant.png', artWidth: 0.17},
+    'spark-drop-pendant': {kind: 'necklace', chains: [{len: .3}], art: 'assets/tryon/spark-drop-pendant.png', artWidth: 0.17},
     'tulip-lariat': {kind: 'necklace', chains: [{len: .16}], art: 'assets/tryon/tulip-lariat.png', artWidth: .2},
     'sunlit-coin-necklace': {kind: 'necklace', chains: [{len: .26}], art: 'assets/tryon/sunlit-coin-necklace.png', disc: 'assets/tryon/sunlit-coin-disc.png', artWidth: .036},
-    'liquid-gold-chain': {kind: 'necklace', chains: [{len: .22, weight: 1.6}]}
+    'liquid-silk-chain': {kind: 'necklace', chains: [{len: .22, weight: 1.6}]}
   };
   const GOLD = {hi: '#fff3c9', light: '#f1d27a', mid: '#cfa040', deep: '#8f6a1e', dark: '#5d430f'};
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;

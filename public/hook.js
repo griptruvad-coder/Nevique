@@ -48,7 +48,7 @@
 
   /* ---------- Shop by moment ---------- */
   const moments = [
-    {occ: 'daily', img: 'nv-knocker-1', title: 'Gold that <em>keeps up.</em>', line: 'Coffee run to the late meeting, without a second thought.'},
+    {occ: 'daily', img: 'nv-knocker-1', title: 'Everyday, <em>elevated.</em>', line: 'Coffee run to the late meeting, without a second thought.'},
     {occ: 'office', img: 'nv-teal-circle', title: 'Quietly <em>powerful.</em>', line: 'Polished enough for the boardroom. Easy enough for the commute.'},
     {occ: 'party', img: 'nv-red-heart', title: 'Made for the <em>second glance.</em>', line: 'One flash of colour. Let it do the talking.'},
     {occ: 'wedding', img: 'nv-chandelier', title: 'Shine without <em>trying.</em>', line: 'Light enough to dance in. Bright enough for every photo.'}

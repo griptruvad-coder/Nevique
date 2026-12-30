@@ -12,7 +12,7 @@
 export default {
   siteUrl: 'https://nevique.com',
   brand: 'NEVIQUE',
-  tagline: 'Gold that keeps up with you',
+  tagline: 'Jewellery that keeps up with you',
   locale: 'en_IN',
   currency: 'INR',
   ogImage: 'assets/on-model.jpg',
@@ -55,8 +55,8 @@ export default {
   freeShippingThreshold: 0,
 
   // ---- Product truth ----
-  material: 'Stainless steel, anti-tarnish gold-tone finish',
-  materialNote: 'Gold-tone stainless steel · hypoallergenic · not solid gold',
+  material: 'Stainless steel, anti-tarnish polished finish',
+  materialNote: 'Stainless steel · hypoallergenic · fashion jewellery, not precious metal',
   // Owner-stated 17 Dec 2026: pieces are stainless steel and hypoallergenic. Shown as a chip and a Details row.
   hypoallergenic: true,
   // Turned off 17 Dec 2026 at the owner's request: no nickel-free claim on the site.

@@ -5,7 +5,7 @@ const arrow = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d
 const productUrl = id => slugs[id] + '.html';
 // Product photos are either local assets ("hero") or full image URLs (sample stock photography).
 // Raise PHOTO_V (and the one in scripts/seo.mjs) whenever product photos are replaced: browsers keep them for 7 days.
-const PHOTO_V = '?v=3';
+const PHOTO_V = '?v=4';
 const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg' + PHOTO_V;
 const PLACEHOLDER = 'assets/placeholder.svg';
 const imgFallback = '';
@@ -180,7 +180,7 @@ function galleryShots(p) {
 }
 function galleryHtml(p) {
   const shots = galleryShots(p);
-  const alt = s => s.role === 'product' ? `${p.name}, ${p.category.toLowerCase()} in a golden finish` : `${p.name} — ${SHOT_LABEL[s.role].toLowerCase()}`;
+  const alt = s => s.role === 'product' ? `${p.name}, ${p.category.toLowerCase()} in a polished finish` : `${p.name} — ${SHOT_LABEL[s.role].toLowerCase()}`;
   const figs = shots.map((s, i) => `<figure class="pdp-shot${i ? '' : ' zoom-frame'}" ${i ? '' : 'id="zoomFrame"'} data-role="${s.role}"><img ${i ? '' : 'id="detailPhoto"'} src="${s.src}" alt="${alt(s)}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} ${i ? '' : imgFallback}></figure>`).join('');
   const dots = shots.length > 1 ? `<div class="shot-dots" aria-hidden="true">${shots.map((_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('')}</div>` : '';
   return `<div class="product-gallery"><div class="pdp-shots" data-count="${shots.length}" aria-label="${shots.length} photos of ${p.name}">${figs}</div>${dots}</div>`;
