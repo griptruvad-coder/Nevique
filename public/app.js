@@ -5,7 +5,7 @@ const arrow = '<svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d
 const productUrl = id => slugs[id] + '.html';
 // Product photos are either local assets ("hero") or full image URLs (sample stock photography).
 // Raise PHOTO_V (and the one in scripts/seo.mjs) whenever product photos are replaced: browsers keep them for 7 days.
-const PHOTO_V = '?v=4';
+const PHOTO_V = '?v=5';
 const imgSrc = p => /^https:\/\//.test(p.image) ? p.image : 'assets/' + p.image + '.jpg' + PHOTO_V;
 const PLACEHOLDER = 'assets/placeholder.svg';
 const imgFallback = '';

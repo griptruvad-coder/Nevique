@@ -14,7 +14,7 @@ const today = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = p => /^https?:/.test(p) ? p : SITE + '/' + p.replace(/^\//, '');
 const rupees = paise => '₹' + (paise / 100).toLocaleString('en-IN');
-const PHOTO_V = '?v=4'; // keep in step with public/app.js
+const PHOTO_V = '?v=5'; // keep in step with public/app.js
 const imgOf = p => /^https:/.test(p.image) ? p.image : 'assets/' + p.image + '.jpg';
 const CONTACT_EMAIL = config.contactEmail;
 const GRIEVANCE_EMAIL = config.grievanceOfficer.email || CONTACT_EMAIL;
