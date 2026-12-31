@@ -1,7 +1,7 @@
-// Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
-// Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
-// Optional `mrp` (integer paise): the real printed MRP. When it is higher than `price`, the product page shows it struck through with the % off.
-// Only set an MRP the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
+// Optional `mrp` (integer paise): the original price. When it is higher than `price`, the site shows it struck through with the % off.
+// Only set an original price the piece is genuinely sold at or labelled with — an invented "was" price is misleading under Indian consumer law.
+// `price` here is what customers are charged: seed() copies it to the database, so change prices in this file.
+// New Year offer (owner's price list, 31 Dec 2026): 30% off all necklaces. To end it, set `price` back to `mrp`, delete `mrp`, and empty offerStrip in site.config.mjs.
 // Every piece: stainless steel with an anti-tarnish polished finish (not precious metal), hypoallergenic per the owner. Override `material` per piece if one differs.
 // TODO(owner): ids 12–44 are NEVIQUE's own photographed pieces; names, prices and materials are placeholders to confirm.
 // Ids 0–11 (stock-photo samples) were retired in Dec 2026; seed() deactivates any product row not listed here.
@@ -488,7 +488,8 @@ export const catalogue = [
     "feature": {"en":"a small ruby-red stone heart on a fine chain","hl":"patli chain pe chhota ruby-red heart","hi":"पतली चेन पर छोटा रूबी-लाल हार्ट"},
     "name": "The Ruby Heart Pendant",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 55900,
+    "mrp": 79900,
     "image": "nv-red-heart",
     "gallery": [
       "nv-red-heart",
@@ -521,7 +522,8 @@ export const catalogue = [
     "feature": {"en":"a mother-of-pearl butterfly over a rose, ringed with crystals","hl":"gulab ke upar seep jaisi titli, chaaron taraf crystals","hi":"गुलाब के ऊपर सीप जैसी तितली, चारों ओर क्रिस्टल"},
     "name": "The Butterfly Rose Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 97900,
+    "mrp": 139900,
     "image": "nv-butterfly-rose",
     "gallery": [
       "nv-butterfly-rose",
@@ -553,7 +555,8 @@ export const catalogue = [
     "feature": {"en":"a glossy green heart framed in a polished rim on a beaded chain","hl":"frame mein chamakta hara heart, beads wali chain","hi":"फ्रेम में चमकता हरा हार्ट, मोतियों वाली चेन"},
     "name": "The Evergreen Heart Pendant",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 90900,
+    "mrp": 129900,
     "image": "nv-green-pendant",
     "gallery": [
       "nv-green-pendant",
@@ -591,7 +594,8 @@ export const catalogue = [
     },
     "name": "The Tulip Lariat",
     "category": "Necklaces",
-    "price": 149900,
+    "price": 76900,
+    "mrp": 109900,
     "image": "nv-lariat",
     "gallery": [
       "nv-lariat",
@@ -629,7 +633,8 @@ export const catalogue = [
     },
     "name": "The Sunlit Coin Necklace",
     "category": "Necklaces",
-    "price": 149900,
+    "price": 83900,
+    "mrp": 119900,
     "image": "nv-coin",
     "gallery": [
       "nv-coin",
@@ -669,7 +674,8 @@ export const catalogue = [
     },
     "name": "The Red Rose Heart Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 69900,
+    "mrp": 99900,
     "image": "nv-rose",
     "gallery": [
       "nv-rose",
@@ -708,7 +714,8 @@ export const catalogue = [
     },
     "name": "The Starlit Planet Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 90900,
+    "mrp": 129900,
     "image": "nv-galaxy",
     "gallery": [
       "nv-galaxy",
@@ -747,7 +754,8 @@ export const catalogue = [
     },
     "name": "The Dragonfly Pond Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 69900,
+    "mrp": 99900,
     "image": "nv-dragonfly",
     "gallery": [
       "nv-dragonfly",
@@ -786,7 +794,8 @@ export const catalogue = [
     },
     "name": "The Rainbow Drop Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 69900,
+    "mrp": 99900,
     "image": "nv-rainbow",
     "gallery": [
       "nv-rainbow",
@@ -825,7 +834,8 @@ export const catalogue = [
     },
     "name": "The Heart Halo Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 125900,
+    "mrp": 179900,
     "image": "nv-orbit",
     "gallery": [
       "nv-orbit",
@@ -863,7 +873,8 @@ export const catalogue = [
     },
     "name": "The V Solitaire Pendant",
     "category": "Necklaces",
-    "price": 129900,
+    "price": 76900,
+    "mrp": 109900,
     "image": "nv-vsol",
     "gallery": [
       "nv-vsol",
@@ -901,7 +912,8 @@ export const catalogue = [
     },
     "name": "The Green Tulip Pendant",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 69900,
+    "mrp": 99900,
     "image": "nv-tulip",
     "gallery": [
       "nv-tulip",
@@ -939,7 +951,8 @@ export const catalogue = [
     },
     "name": "The Icy Heart Pendant",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 76900,
+    "mrp": 109900,
     "image": "nv-clearheart",
     "gallery": [
       "nv-clearheart",
@@ -975,7 +988,8 @@ export const catalogue = [
     },
     "name": "The Sculpted Heart Necklace",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 76900,
+    "mrp": 109900,
     "image": "nv-openheart",
     "gallery": [
       "nv-openheart",
@@ -1013,7 +1027,8 @@ export const catalogue = [
     },
     "name": "The Spark Drop Pendant",
     "category": "Necklaces",
-    "price": 109900,
+    "price": 111900,
+    "mrp": 159900,
     "image": "nv-sparkdrop",
     "gallery": [
       "nv-sparkdrop",
@@ -1049,7 +1064,8 @@ export const catalogue = [
     },
     "name": "The Liquid Silk Chain",
     "category": "Necklaces",
-    "price": 89900,
+    "price": 76900,
+    "mrp": 109900,
     "image": "nv-snake",
     "gallery": [
       "nv-snake",

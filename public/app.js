@@ -48,7 +48,7 @@ function toast(message) {
 }
 function card(p) {
   const saved = wishes.includes(p.id);
-  return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag${p.badge === 'New in' ? ' new' : ''}">${p.badge ? p.badge.toUpperCase() : p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span>${money(p.price)}</span></div></article>`;
+  return `<article><div class="product-image"><a class="product-photo" href="${productUrl(p.id)}" aria-label="View ${p.name}"><img src="${imgSrc(p)}" loading="lazy" alt="${p.name}" ${imgFallback}></a><span class="tag${p.badge === 'New in' ? ' new' : ''}">${p.badge ? p.badge.toUpperCase() : p.category.toUpperCase()}</span><button class="heart" data-wish="${p.id}" aria-label="${saved ? 'Remove' : 'Save'} ${p.name}" aria-pressed="${saved}"><svg viewBox="0 0 24 24" ${saved ? 'style="fill:currentColor"' : ''}><path d="M12 21 3 12C-3 4 7-2 12 6c5-8 15-2 9 6Z"/></svg></button><a class="quick-add" href="${productUrl(p.id)}">DISCOVER PIECE ${arrow}</a></div><a class="product-name" href="${productUrl(p.id)}">${p.name}</a><div class="product-meta"><span>${p.category}</span><span class="card-price">${priceHtml(p)}</span></div></article>`;
 }
 // Alternate categories across featured rows, keeping new SKUs discoverable.
 const featuredOrder = [32,18,30,33,12,35,31,15,37,27,34,19,36,20,38,24,41,13,40,25,39,22,28,16,42,21,29,26,23,17,14];
@@ -208,7 +208,7 @@ function fitBlock(p) {
 // ---- Product page: MRP, perk chips and offers ----
 function priceHtml(p) {
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
-  return (off ? `<s class="mrp" aria-label="MRP ${money(p.mrp)}">${money(p.mrp)}</s>` : '') + `<span class="now">${money(p.price)}</span>` + (off >= 1 ? `<span class="off-badge">${off}% OFF</span>` : '');
+  return (off ? `<s class="mrp" aria-label="Original price ${money(p.mrp)}">${money(p.mrp)}</s>` : '') + `<span class="now">${money(p.price)}</span>` + (off >= 1 ? `<span class="off-badge">${off}% OFF</span>` : '');
 }
 const PERK_ICONS = {
   tarnish: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2Z"/>',
@@ -255,7 +255,7 @@ async function renderPdpOffers() {
 }
 function bagLine(item, index) {
   const p = byId(item.id);
-  return `<div class="bag-item"><a href="${productUrl(p.id)}"><img src="${imgSrc(p)}" alt="${p.name}" ${imgFallback}></a><div><a href="${productUrl(p.id)}"><strong>${p.name}</strong></a><p>${item.size}<br>${money(p.price)}</p><div class="quantity"><button data-quantity="${index}" data-delta="-1" aria-label="Decrease ${p.name} quantity">−</button><span>${item.qty}</span><button data-quantity="${index}" data-delta="1" aria-label="Increase ${p.name} quantity" ${item.qty >= 99 ? 'disabled' : ''}>+</button><button class="remove" data-remove="${index}">Remove</button></div></div><span class="line-total">${money(p.price * item.qty)}</span></div>`;
+  return `<div class="bag-item"><a href="${productUrl(p.id)}"><img src="${imgSrc(p)}" alt="${p.name}" ${imgFallback}></a><div><a href="${productUrl(p.id)}"><strong>${p.name}</strong></a><p>${item.size}<br>${p.mrp > p.price ? `<s class="mrp">${money(p.mrp)}</s> ` : ''}${money(p.price)}</p><div class="quantity"><button data-quantity="${index}" data-delta="-1" aria-label="Decrease ${p.name} quantity">−</button><span>${item.qty}</span><button data-quantity="${index}" data-delta="1" aria-label="Increase ${p.name} quantity" ${item.qty >= 99 ? 'disabled' : ''}>+</button><button class="remove" data-remove="${index}">Remove</button></div></div><span class="line-total">${money(p.price * item.qty)}</span></div>`;
 }
 function subtotal() { return cart.reduce((sum, item) => sum + byId(item.id).price * item.qty, 0); }
 function renderBag() {

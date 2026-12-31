@@ -54,6 +54,10 @@ export default {
   // so a non-zero value here also needs a shipping fee added to the server's quote() before it is true.
   freeShippingThreshold: 0,
 
+  // ---- Offer strip (thin line above the header on every shop page) ----
+  // Empty text = no strip.
+  offerStrip: {text: 'New Year Special · 30% off all necklaces', href: 'necklaces.html'},
+
   // ---- Product truth ----
   material: 'Stainless steel, anti-tarnish polished finish',
   materialNote: 'Stainless steel · hypoallergenic · fashion jewellery, not precious metal',

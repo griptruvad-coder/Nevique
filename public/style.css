@@ -813,3 +813,12 @@ nav.checkout-steps{gap:26px}
  .shot-dots span.on{background:var(--wine);width:18px;border-radius:3px}
 }
 @media(min-width:901px){.pdp-shots[data-count="3"] .pdp-shot:first-child{grid-column:1/-1;aspect-ratio:5/4}}
+
+/* Offers: strip above the header, struck original price on cards, bag and catalogue */
+.offer-strip{display:block;background:var(--wine);color:#fff;text-align:center;font:500 12.5px/1.4 'DM Sans',sans-serif;letter-spacing:.3px;padding:9px 16px;text-decoration:none}
+.offer-strip:hover{text-decoration:underline}
+.card-price{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.card-price .mrp,.bag-item .mrp,.cat-price .mrp{color:var(--muted);font-size:.88em;font-weight:400}
+.card-price .off-badge{color:var(--wine);font:600 11px/1 'DM Sans',sans-serif;letter-spacing:.2px}
+@media(max-width:480px){.product-meta:has(.off-badge)>span:first-child{display:none}.card-price{gap:5px}}
+@media print{.offer-strip{display:none}}

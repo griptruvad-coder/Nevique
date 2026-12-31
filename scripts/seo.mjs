@@ -174,7 +174,7 @@ for (const [name, c] of Object.entries(CATEGORIES)) {
     n++;
     return `<article class="cat-piece" data-occasions="${p.occasions.join(' ')}"><a class="cat-photo" href="${p.slug}.html" tabindex="-1" aria-hidden="true"><img src="${esc(imgOf(p) + PHOTO_V)}" alt="" loading="lazy" width="1000" height="1250"><span class="cat-no">Nº ${pad(n)}</span>${p.badge ? `<span class="cat-badge">${esc(p.badge)}</span>` : ''}</a>` +
       `<div class="cat-copy"><div class="eyebrow">${esc(p.label)}</div><h3><a href="${p.slug}.html">${esc(p.name)}</a></h3><p>${esc(p.description)}</p><ul class="cat-tags" aria-label="Made for">${p.occasions.map(o => `<li>${OCC[o] || esc(o)}</li>`).join('')}</ul>` +
-      `<div class="cat-foot"><span class="cat-price">${rupees(p.price)}</span><a class="cat-link" href="${p.slug}.html" aria-label="Discover ${esc(p.name)}">Discover →</a></div></div></article>`;
+      `<div class="cat-foot"><span class="cat-price">${p.mrp > p.price ? `<s class="mrp">${rupees(p.mrp)}</s> ` : ''}${rupees(p.price)}</span><a class="cat-link" href="${p.slug}.html" aria-label="Discover ${esc(p.name)}">Discover →</a></div></div></article>`;
   };
   const chaptersHtml = chapters.filter(ch => ch.items.length).map(ch => `<section class="cat-chapter" id="${ch.id}" aria-labelledby="ch-${ch.id}"><div class="cat-chapter-head"><span class="cat-roman" aria-hidden="true">${ch.roman}</span><div><div class="eyebrow">CHAPTER ${ch.roman} · ${pad(ch.items.length)} PIECES</div><h2 id="ch-${ch.id}">${ch.c.h1}</h2><p>${esc(ch.c.intro)}</p></div>${niviSvg('nivi nivi-peek')}</div><div class="cat-grid">${ch.items.map(pieceHtml).join('')}</div></section>`).join('');
   const usedOcc = Object.keys(OCC).filter(o => catalogue.some(p => p.occasions.includes(o)));
@@ -282,3 +282,10 @@ console.log(`SEO: ${catalogue.length} product pages, ${Object.keys(CATEGORIES).l
 
 // Apply the same preview metadata as the static Netlify build.
 await import('./social.mjs');
+// ---------- Offer strip ----------
+for (const f of readdirSync('public').filter(f => f.endsWith('.html') && f !== 'admin.html')) {
+  const before = readFileSync('public/' + f, 'utf8');
+  const strip = config.offerStrip?.text ? `<a class="offer-strip" href="${esc(config.offerStrip.href)}">${esc(config.offerStrip.text)}</a>` : '';
+  const after = before.replace(/<a class="offer-strip"[^>]*>[^<]*<\/a>/g, '').replace('<header', strip + '<header');
+  if (after !== before) writeFileSync('public/' + f, after);
+}
